@@ -30,14 +30,14 @@ window.SITE_DATA = {
       "about": "Home",
       "research": "Research",
       "publications": "Publications",
-      "opportunities": "Student Mentoring",
+      "opportunities": "Openings",
       "journals": "Journal Tiers"
     },
     "zh": {
       "about": "首页",
       "research": "研究方向",
       "publications": "论著发表",
-      "opportunities": "学生培养",
+      "opportunities": "加入我们",
       "journals": "期刊分级"
     }
   },
@@ -3199,8 +3199,8 @@ window.SITE_DATA = {
   "opportunities": {
     "intro": {
       "title": {
-        "en": "Student Mentoring",
-        "zh": "学生培养"
+        "en": "Openings",
+        "zh": "加入我们"
       },
       "lead": {
         "en": "Motivated graduate and undergraduate students interested in ground-motion simulation, seismic site effects, soil–structure interaction, and physics-guided AI for disaster mitigation are warmly welcome to get in touch.",

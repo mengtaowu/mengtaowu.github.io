@@ -10,7 +10,7 @@ Static bilingual (`EN / 中文`) academic homepage for **Dr. Mengtao Wu**, Assoc
   - **Theme II**: Complex Geo-Environments and Seismic Hazards (`复杂地质环境与岩土地震灾害`)
   - **Theme III**: Onshore, Underground and Offshore Infrastructure (`陆地、地下与海洋基础设施抗震`)
 - **`publications.html` (`Publications` / `论著发表`)**: 7×3 representative journal cover wall, Science Press monograph & industry standard, curated journal articles with full 95-paper searchable archive modal, multi-style citation & BibTeX/EndNote/RIS export, companion datasets & reproducible code, and granted patents & registered software packages.
-- **`opportunities.html` (`Student Mentoring` / `学生培养`)**: Graduate & interdisciplinary undergraduate openings, co-authored student research, competition & thesis achievements, teaching, and contact information.
+- **`opportunities.html` (`Openings` / `加入我们`)**: Graduate & interdisciplinary undergraduate openings, co-authored student research, competition & thesis achievements, teaching, and contact information.
 - **`journals.html` (`Journal Tiers` / `期刊分级`)**: Searchable Sichuan University high-quality journal grading query (`A–E`) cross-referenced with CAS, Xinrui, CCF, and JCR metrics.
 
 ## Configuration & Deployment

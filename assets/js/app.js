@@ -596,14 +596,14 @@
       about: "Mengtao Wu | Sichuan University",
       research: "Research | Mengtao Wu — Sichuan University",
       publications: "Publications | Mengtao Wu — Sichuan University",
-      opportunities: "Student Mentoring | Mengtao Wu — Sichuan University",
+      opportunities: "Openings | Mengtao Wu — Sichuan University",
       journals: "Journal Tiers | Mengtao Wu — Sichuan University"
     };
     const mapZh = {
       about: "吴孟桃|四川大学个人学术主页",
       research: "研究方向|吴孟桃—四川大学",
       publications: "论著发表|吴孟桃—四川大学",
-      opportunities: "学生培养|吴孟桃—四川大学",
+      opportunities: "加入我们|吴孟桃—四川大学",
       journals: "期刊分级|吴孟桃—四川大学"
     };
     try {
