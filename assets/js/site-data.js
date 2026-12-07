@@ -19,7 +19,9 @@ window.SITE_CONFIG = {
   },
   "analytics": {
     "mapmyvisitorsId": "1HGxWVdYGYWQgL-yC2uxSrTvOK9c_Hme_ii3pN2fxxA",
+    "mapmyvisitorsProjectId": "2252382",
     "mapmyvisitorsWeb": "https://mapmyvisitors.com/web/1c9y6",
+    "enableSiteCounter": true,
     "clustrmapsId": "",
     "goatcounterCode": "",
     "baiduTongjiId": ""

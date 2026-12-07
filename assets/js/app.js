@@ -677,6 +677,9 @@
         localStorage.setItem("theme", nextDark ? "dark" : "light");
       } catch (e) {}
       renderHeader();
+      if ((document.body.dataset.page || "about") === "about") {
+        mountVisitorMap(document.getElementById("pageRoot"));
+      }
     });
 
     const langBtn = document.getElementById("langToggle");
@@ -2357,7 +2360,30 @@
     });
   }
 
-  /* Visitor analytics (all IDs live in SITE_CONFIG.analytics; empty = disabled). */
+  /* Visitor analytics & real-time geographic dashboard (all IDs live in SITE_CONFIG.analytics). */
+  const COUNTRY_ZH = {
+    CN: "中国", HK: "中国香港", TW: "中国台湾", MO: "中国澳门",
+    US: "美国", GB: "英国", CA: "加拿大", AU: "澳大利亚", SG: "新加坡",
+    JP: "日本", KR: "韩国", DE: "德国", FR: "法国", IT: "意大利",
+    CH: "瑞士", NL: "荷兰", SE: "瑞典", NO: "挪威", DK: "丹麦",
+    ES: "西班牙",NZ: "新西兰", IN: "印度", AE: "阿联酋"
+  };
+
+  function isoToFlag(cc) {
+    const code = String(cc || "").trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(code)) return "🌐";
+    return String.fromCodePoint(code.charCodeAt(0) + 127397, code.charCodeAt(1) + 127397);
+  }
+
+  const visitorState = {
+    pv: null,
+    uv: null,
+    mmvPv: null,
+    regions: new Map(),
+    sessionGeo: null,
+    jsonpLoaded: false
+  };
+
   function renderVisitorMap() {
     const A = CFG.analytics || {};
     if (!A.mapmyvisitorsId && !A.clustrmapsId) return "";
@@ -2365,19 +2391,62 @@
     if (A.mapmyvisitorsId) {
       const id = encodeURIComponent(A.mapmyvisitorsId);
       const webUrl = A.mapmyvisitorsWeb || "https://mapmyvisitors.com/";
+      const projId = A.mapmyvisitorsProjectId || "";
       return `
         <section class="section visitor-map-section">
           <div class="section-header">
-            <h2 class="section-title">${zh ? "全球访客分布" : "Global Visitors"}</h2>
-            <span class="section-sub">${zh ? "按国家与地区实时统计" : "Real-time geographic distribution"}</span>
+            <h2 class="section-title">${zh ? "全球访客与访问统计" : "Global Reach & Visitor Analytics"}</h2>
+            <span class="section-sub">${zh ? "按国家与地区实时统计" : "Real-time traffic & geographic distribution"}</span>
           </div>
-          <div class="visitor-map-wrap">
-            <div class="visitor-map" id="visitorMapSlot" data-mmv-id="${escapeAttr(id)}" data-mmv-web="${escapeAttr(webUrl)}">
-              <noscript>
-                <a href="${escapeAttr(webUrl)}" target="_blank" rel="noopener noreferrer" title="${zh ? "查看访客统计" : "View visitor statistics"}">
-                  <img src="https://mapmyvisitors.com/map.png?d=${id}&cl=ffffff" alt="${zh ? "网站访客分布图" : "Visitor map"}" />
-                </a>
-              </noscript>
+          <div class="visitor-dashboard">
+            <div class="visitor-map-pane">
+              <div class="visitor-pane-head">
+                <span class="visitor-pane-eyebrow"><span class="visitor-live-dot"></span>${zh ? "全球访客实时分布图" : "WORLDWIDE VISITOR DISTRIBUTION"}</span>
+                <a class="card-more-btn" href="${escapeAttr(webUrl)}" target="_blank" rel="noopener noreferrer">${zh ? "详细统计 ↗" : "Full Report ↗"}</a>
+              </div>
+              <div class="visitor-map-stage">
+                <div class="visitor-map" id="visitorMapSlot" data-mmv-id="${escapeAttr(id)}" data-mmv-pid="${escapeAttr(projId)}" data-mmv-web="${escapeAttr(webUrl)}">
+                  <noscript>
+                    <a href="${escapeAttr(webUrl)}" target="_blank" rel="noopener noreferrer" title="${zh ? "查看访客统计" : "View visitor statistics"}">
+                      <img src="https://mapmyvisitors.com/map.png?d=${id}&cl=cfd8e3&co=ffffff&ct=1d3f69" alt="${zh ? "网站访客分布图" : "Visitor map"}" />
+                    </a>
+                  </noscript>
+                </div>
+              </div>
+              <div class="visitor-map-legend">
+                <span><i class="vdot vdot-recent"></i>${zh ? "当前/近期活跃访问" : "Active / recent session"}</span>
+                <span><i class="vdot vdot-hist"></i>${zh ? "历史来访节点" : "Recorded locations"}</span>
+                <span class="visitor-legend-hint">${zh ? "悬停红点查看城市与地区" : "Hover markers for city / region"}</span>
+              </div>
+            </div>
+            <div class="visitor-stats-pane">
+              <div class="visitor-pane-head">
+                <span class="visitor-pane-eyebrow">${zh ? "全站访问概览" : "SITE TRAFFIC OVERVIEW"}</span>
+                <span class="visitor-since">${zh ? "2026.12起" : "Since Dec 2026"}</span>
+              </div>
+              <div class="visitor-kpi-grid">
+                <div class="visitor-kpi">
+                  <div class="visitor-kpi-val" id="vkpiPv">—</div>
+                  <div class="visitor-kpi-lbl">${zh ? "总浏览量 PV" : "Total Pageviews"}</div>
+                </div>
+                <div class="visitor-kpi">
+                  <div class="visitor-kpi-val" id="vkpiUv">—</div>
+                  <div class="visitor-kpi-lbl">${zh ? "独立访客 UV" : "Unique Visitors"}</div>
+                </div>
+                <div class="visitor-kpi">
+                  <div class="visitor-kpi-val" id="vkpiCountries">—</div>
+                  <div class="visitor-kpi-lbl">${zh ? "国家与地区" : "Countries / Regions"}</div>
+                </div>
+              </div>
+              <div class="visitor-regions-block">
+                <div class="visitor-regions-title">${zh ? "活跃来访国家与地区" : "Active Visitor Countries & Regions"}</div>
+                <ul class="visitor-region-list" id="visitorRegionList">
+                  <li class="visitor-region-empty">${zh ? "正在同步实时地域分布…" : "Loading live regional data…"}</li>
+                </ul>
+              </div>
+              <div class="visitor-session-foot" id="visitorSessionFoot">
+                <span>${zh ? "统计范围：全站5个页面实时累计" : "Scope: Live count across all 5 site pages"}</span>
+              </div>
             </div>
           </div>
         </section>`;
@@ -2395,16 +2464,244 @@
       </section>`;
   }
 
+  function updateVisitorStatsDom() {
+    const zh = currentLang === "zh";
+    const pvEl = document.getElementById("vkpiPv");
+    const uvEl = document.getElementById("vkpiUv");
+    const ctEl = document.getElementById("vkpiCountries");
+    const listEl = document.getElementById("visitorRegionList");
+    const footEl = document.getElementById("visitorSessionFoot");
+    if (!pvEl || !listEl) return;
+
+    const merged = new Map();
+    visitorState.regions.forEach((val, key) => {
+      merged.set(key, { code: val.code, nameEn: val.nameEn, hits: val.hits });
+    });
+    if (visitorState.sessionGeo && visitorState.sessionGeo.code) {
+      const g = visitorState.sessionGeo;
+      const prev = merged.get(g.code);
+      if (prev) {
+        prev.hits = Math.max(prev.hits, 1);
+      } else {
+        merged.set(g.code, { code: g.code, nameEn: g.country, hits: 1 });
+      }
+    }
+
+    const sorted = Array.from(merged.values()).sort((a, b) => b.hits - a.hits);
+    const sumHits = sorted.reduce((acc, r) => acc + r.hits, 0);
+    const bestPv = Math.max(visitorState.pv || 0, visitorState.mmvPv || 0, sumHits, 1);
+    const bestUv = Math.max(visitorState.uv || 0, sorted.length, 1);
+    const countryCount = Math.max(sorted.length, 1);
+
+    pvEl.textContent = bestPv.toLocaleString();
+    uvEl.textContent = bestUv.toLocaleString();
+    ctEl.textContent = countryCount.toLocaleString();
+
+    if (sorted.length) {
+      const totalForPct = Math.max(sumHits, 1);
+      listEl.innerHTML = sorted
+        .slice(0, 5)
+        .map((r) => {
+          const label = zh ? COUNTRY_ZH[r.code] || r.nameEn : r.nameEn;
+          const pct = Math.max(8, Math.round((r.hits / totalForPct) * 100));
+          return `
+            <li class="visitor-region-row">
+              <div class="visitor-region-head">
+                <span class="visitor-region-name"><span class="visitor-flag">${isoToFlag(r.code)}</span>${escapeAttr(label)}</span>
+                <span class="visitor-region-count">${r.hits} ${zh ? "次" : r.hits === 1 ? "visit" : "visits"}</span>
+              </div>
+              <div class="visitor-bar-track"><div class="visitor-bar-fill" style="width:${Math.min(100, pct)}%"></div></div>
+            </li>`;
+        })
+        .join("");
+    } else {
+      listEl.innerHTML = `<li class="visitor-region-empty">${zh ? "已开启全球访客地域记录，新访客到达后自动汇总国家与城市。" : "Global region tracking is active; countries populate automatically as visitors arrive."}</li>`;
+    }
+
+    if (footEl) {
+      if (visitorState.sessionGeo && visitorState.sessionGeo.country) {
+        const g = visitorState.sessionGeo;
+        const cName = zh ? COUNTRY_ZH[g.code] || g.country : g.country;
+        const locStr = g.city && g.city !== g.country ? `${g.city}, ${cName}` : cName;
+        footEl.innerHTML = `<span>${zh ? "当前访问位置：" : "Current session: "}<strong>${isoToFlag(g.code)} ${escapeAttr(locStr)}</strong></span>`;
+      } else {
+        footEl.innerHTML = `<span>${zh ? "统计范围：全站5个页面实时累计" : "Scope: Live count across all 5 site pages"}</span>`;
+      }
+    }
+  }
+
+  function syncLiveMapMarkers() {
+    try {
+      const jq = window.vmap_jq;
+      if (!jq) return false;
+      const mapEl = jq(".mapmyvisitors-map");
+      if (!mapEl.length || typeof mapEl.vectorMap !== "function") return false;
+      const mapObj = mapEl.vectorMap("get", "mapObject");
+      if (!mapObj || !mapObj.markers) return false;
+
+      // Remove MapMyVisitors fallback Atlantic [28, -68] 'unknown location' marker
+      const toRemove = [];
+      Object.keys(mapObj.markers).forEach((k) => {
+        const mk = mapObj.markers[k];
+        const cfg = (mk && mk.config) || {};
+        const nm = String(cfg.name || "").toLowerCase();
+        const ll = cfg.latLng || [];
+        if (nm.includes("unknown location") || (Math.abs(Number(ll[0]) - 28) < 1 && Math.abs(Number(ll[1]) + 68) < 1)) {
+          toRemove.push(k);
+        }
+      });
+      if (toRemove.length && typeof mapObj.removeMarkers === "function") {
+        mapObj.removeMarkers(toRemove);
+      }
+
+      // Read total pageviews injected into .mapmyvisitors-visitors
+      const rawTxt = jq(".mapmyvisitors-visitors").text() || "";
+      const mPv = rawTxt.match(/([\d,]+)/);
+      if (mPv) {
+        const n = Number(mPv[1].replace(/,/g, ""));
+        if (n > 0) {
+          visitorState.mmvPv = Math.max(visitorState.mmvPv || 0, n);
+          updateVisitorStatsDom();
+        }
+      }
+
+      // Ensure current resolved visitor city/country appears cleanly on the map
+      const g = visitorState.sessionGeo;
+      if (g && typeof g.lat === "number" && !Number.isNaN(g.lat) && typeof g.lon === "number" && !Number.isNaN(g.lon) && !mapObj.markers.live_current_session) {
+        const label = g.city ? `${g.city}, ${g.country}` : g.country;
+        mapObj.addMarker("live_current_session", {
+          latLng: [g.lat, g.lon],
+          name: label,
+          style: { fill: "#c0392b", stroke: "#ffffff", "stroke-width": 1.6, r: 5.5 }
+        });
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function fetchLiveVisitorFeeds(projId) {
+    // 1. Live session geolocation (cached per browser session)
+    if (!visitorState.sessionGeo) {
+      try {
+        const cached = sessionStorage.getItem("visitor_geo_v1");
+        if (cached) visitorState.sessionGeo = JSON.parse(cached);
+      } catch (e) {}
+    }
+    if (!visitorState.sessionGeo && window.fetch) {
+      const applyGeo = (code, country, city, lat, lon) => {
+        if (!code) return false;
+        visitorState.sessionGeo = {
+          code: String(code).toUpperCase(),
+          country: country || code,
+          city: city || "",
+          lat: Number.isFinite(lat) ? lat : null,
+          lon: Number.isFinite(lon) ? lon : null
+        };
+        try {
+          sessionStorage.setItem("visitor_geo_v1", JSON.stringify(visitorState.sessionGeo));
+        } catch (e) {}
+        updateVisitorStatsDom();
+        syncLiveMapMarkers();
+        return true;
+      };
+      fetch("https://get.geojs.io/v1/ip/geo.json")
+        .then((r) => r.json())
+        .then((d) => {
+          if (!d || !applyGeo(d.country_code, d.country, d.city || d.region, parseFloat(d.latitude), parseFloat(d.longitude))) {
+            throw new Error("fallback");
+          }
+        })
+        .catch(() => {
+          fetch("https://ipwho.is/")
+            .then((r) => r.json())
+            .then((d) => {
+              if (d && d.success) {
+                applyGeo(d.country_code, d.country, d.city || d.region, Number(d.latitude), Number(d.longitude));
+              }
+            })
+            .catch(() => {});
+        });
+    }
+
+    if (visitorState.jsonpLoaded) {
+      updateVisitorStatsDom();
+      return;
+    }
+    visitorState.jsonpLoaded = true;
+
+    // 2. Site-wide persistent PV/UV via Busuanzi JSONP (production host only; skip shared localhost bucket)
+    const A = CFG.analytics || {};
+    const host = window.location.hostname;
+    const isLocal = !host || host === "localhost" || host === "127.0.0.1";
+    if (A.enableSiteCounter !== false && !isLocal && window.location.protocol !== "file:") {
+      const cbName = "BszCb_" + Math.floor(Math.random() * 1e6);
+      window[cbName] = function (data) {
+        if (data) {
+          if (Number(data.site_pv) > 0) visitorState.pv = Number(data.site_pv);
+          if (Number(data.site_uv) > 0) visitorState.uv = Number(data.site_uv);
+          updateVisitorStatsDom();
+        }
+        try { delete window[cbName]; } catch (e) {}
+      };
+      const bsz = document.createElement("script");
+      bsz.async = true;
+      bsz.referrerPolicy = "no-referrer-when-downgrade";
+      bsz.src = `https://busuanzi.ibruce.info/busuanzi?jsonpCallback=${cbName}`;
+      document.head.appendChild(bsz);
+    }
+
+    // 3. MapMyVisitors live country/location breakdown via JSONP
+    if (projId && window.location.protocol !== "file:") {
+      const mmvCb = "MmvFeedCb_" + Math.floor(Math.random() * 1e6);
+      window[mmvCb] = function (payload) {
+        const str = String(payload || "");
+        const re = /addRealtimeVisitors\(\s*\d+\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*,\s*"(\d+)"\s*,\s*"([^"]*)"\s*\)/g;
+        let m;
+        while ((m = re.exec(str)) !== null) {
+          const loc = (m[1] || "").trim();
+          const hits = Number(m[4]) || 1;
+          const cc = (m[5] || m[2] || "").trim().toUpperCase();
+          if (!loc || loc.toLowerCase() === "unknown location" || !cc) continue;
+          const prev = visitorState.regions.get(cc);
+          if (prev) {
+            prev.hits += hits;
+          } else {
+            visitorState.regions.set(cc, { code: cc, nameEn: loc, hits });
+          }
+        }
+        updateVisitorStatsDom();
+        try { delete window[mmvCb]; } catch (e) {}
+      };
+      const msc = document.createElement("script");
+      msc.async = true;
+      msc.src = `https://mapmyvisitors.com/ajax/map?callback=${mmvCb}&id=${encodeURIComponent(projId)}&initial=true&mapType=widget`;
+      document.head.appendChild(msc);
+    }
+  }
+
   function mountVisitorMap(root) {
     const slot = root && root.querySelector("#visitorMapSlot");
     if (!slot) return;
     const id = slot.getAttribute("data-mmv-id");
+    const projId = slot.getAttribute("data-mmv-pid") || "";
     const webUrl = slot.getAttribute("data-mmv-web") || "https://mapmyvisitors.com/";
     if (!id) return;
+
+    const isDark = document.documentElement.classList.contains("dark");
+    const co = isDark ? "181a1f" : "ffffff";
+    const cl = isDark ? "343d4b" : "cfd8e3";
+    const ct = isDark ? "e6e4dd" : "1d3f69";
     const zh = currentLang === "zh";
+
+    updateVisitorStatsDom();
+    fetchLiveVisitorFeeds(projId);
+
+    slot.innerHTML = "";
     const renderFallbackImg = () => {
       if (slot.querySelector("#mapmyvisitors-widget") || slot.querySelector("img")) return;
-      slot.innerHTML = `<a href="${escapeAttr(webUrl)}" target="_blank" rel="noopener noreferrer" title="${zh ? "查看访客统计" : "View visitor statistics"}"><img src="https://mapmyvisitors.com/map.png?d=${escapeAttr(id)}&cl=ffffff" alt="${zh ? "网站访客分布图" : "Visitor map"}" loading="lazy" /></a>`;
+      slot.innerHTML = `<a href="${escapeAttr(webUrl)}" target="_blank" rel="noopener noreferrer" title="${zh ? "查看访客统计" : "View visitor statistics"}"><img src="https://mapmyvisitors.com/map.png?d=${escapeAttr(id)}&cl=${cl}&co=${co}&ct=${ct}&t=n" alt="${zh ? "网站访客分布图" : "Visitor map"}" loading="lazy" /></a>`;
     };
     if (window.location.protocol === "file:") {
       renderFallbackImg();
@@ -2412,14 +2709,24 @@
     }
     const oldScript = document.getElementById("mapmyvisitors");
     if (oldScript && oldScript.parentNode) oldScript.parentNode.removeChild(oldScript);
+    if (slot._mmvObserver) {
+      slot._mmvObserver.disconnect();
+      slot._mmvObserver = null;
+    }
+    if (window.MutationObserver) {
+      const obs = new MutationObserver(() => {
+        syncLiveMapMarkers();
+      });
+      obs.observe(slot, { childList: true, subtree: true, characterData: true });
+      slot._mmvObserver = obs;
+    }
     const sc = document.createElement("script");
     sc.type = "text/javascript";
     sc.id = "mapmyvisitors";
     sc.async = true;
-    sc.src = `https://mapmyvisitors.com/map.js?d=${id}&cl=ffffff&w=a`;
+    sc.src = `https://mapmyvisitors.com/map.js?d=${id}&cl=${cl}&co=${co}&ct=${ct}&w=a&t=n`;
     sc.onerror = renderFallbackImg;
     slot.appendChild(sc);
-    window.setTimeout(renderFallbackImg, 5000);
   }
 
   let analyticsLoaded = false;
@@ -2429,6 +2736,21 @@
     const A = CFG.analytics || {};
     const host = window.location.hostname;
     if (!host || host === "localhost" || host === "127.0.0.1") return;
+    const page = document.body.dataset.page || "about";
+    // Record subpage visits on MapMyVisitors & Busuanzi too (not just Home)
+    if (page !== "about") {
+      if (A.mapmyvisitorsId) {
+        const beacon = new Image();
+        beacon.referrerPolicy = "no-referrer-when-downgrade";
+        beacon.src = `https://mapmyvisitors.com/map.png?d=${encodeURIComponent(A.mapmyvisitorsId)}&cl=cfd8e3&co=ffffff`;
+      }
+      if (A.enableSiteCounter !== false) {
+        const bsz = document.createElement("script");
+        bsz.async = true;
+        bsz.src = "https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js";
+        document.body.appendChild(bsz);
+      }
+    }
     if (A.goatcounterCode) {
       const gc = document.createElement("script");
       gc.async = true;
