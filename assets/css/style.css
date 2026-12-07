@@ -2861,7 +2861,8 @@ html.dark .tier-searchbox-icon, html.dark .tier-searchbox-tag { color: #8fb3e0; 
 }
 
 /* v12 visitor map */
-.visitor-map { display: block; max-width: 520px; margin: 0 auto; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: #fff; }
+.visitor-map-wrap { max-width: 480px; margin: 0 auto; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: #2d78ad; box-shadow: var(--shadow-xs); }
+.visitor-map { display: block; width: 100%; margin: 0; overflow: hidden; }
 .visitor-map img { display: block; width: 100%; height: auto; }
 
 /* v12 live animation tiles: control bar sits above the animation instead of covering its titles */

@@ -18,6 +18,8 @@ window.SITE_CONFIG = {
     "institution": "https://acem.scu.edu.cn/info/1033/12832.htm"
   },
   "analytics": {
+    "mapmyvisitorsId": "1HGxWVdYGYWQgL-yC2uxSrTvOK9c_Hme_ii3pN2fxxA",
+    "mapmyvisitorsWeb": "https://mapmyvisitors.com/web/1c9y6",
     "clustrmapsId": "",
     "goatcounterCode": "",
     "baiduTongjiId": ""

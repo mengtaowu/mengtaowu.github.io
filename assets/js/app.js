@@ -925,6 +925,7 @@
         if (svc && svc.allVenues) openReviewerModal(svc.allVenues, btn);
       });
     });
+    mountVisitorMap(root);
   }
 
   /* ========================================================================
@@ -2359,9 +2360,29 @@
   /* Visitor analytics (all IDs live in SITE_CONFIG.analytics; empty = disabled). */
   function renderVisitorMap() {
     const A = CFG.analytics || {};
-    if (!A.clustrmapsId) return "";
-    const id = encodeURIComponent(A.clustrmapsId);
+    if (!A.mapmyvisitorsId && !A.clustrmapsId) return "";
     const zh = currentLang === "zh";
+    if (A.mapmyvisitorsId) {
+      const id = encodeURIComponent(A.mapmyvisitorsId);
+      const webUrl = A.mapmyvisitorsWeb || "https://mapmyvisitors.com/";
+      return `
+        <section class="section visitor-map-section">
+          <div class="section-header">
+            <h2 class="section-title">${zh ? "全球访客分布" : "Global Visitors"}</h2>
+            <span class="section-sub">${zh ? "按国家与地区实时统计" : "Real-time geographic distribution"}</span>
+          </div>
+          <div class="visitor-map-wrap">
+            <div class="visitor-map" id="visitorMapSlot" data-mmv-id="${escapeAttr(id)}" data-mmv-web="${escapeAttr(webUrl)}">
+              <noscript>
+                <a href="${escapeAttr(webUrl)}" target="_blank" rel="noopener noreferrer" title="${zh ? "查看访客统计" : "View visitor statistics"}">
+                  <img src="https://mapmyvisitors.com/map.png?d=${id}&cl=ffffff" alt="${zh ? "网站访客分布图" : "Visitor map"}" />
+                </a>
+              </noscript>
+            </div>
+          </div>
+        </section>`;
+    }
+    const id = encodeURIComponent(A.clustrmapsId);
     return `
       <section class="section visitor-map-section">
         <div class="section-header">
@@ -2372,6 +2393,33 @@
           <img src="https://clustrmaps.com/map_v2.png?cl=24292f&w=a&t=n&d=${id}&co=ffffff&ct=1d3f69" alt="${zh ? "网站访客分布图" : "Visitor map"}" loading="lazy" />
         </a>
       </section>`;
+  }
+
+  function mountVisitorMap(root) {
+    const slot = root && root.querySelector("#visitorMapSlot");
+    if (!slot) return;
+    const id = slot.getAttribute("data-mmv-id");
+    const webUrl = slot.getAttribute("data-mmv-web") || "https://mapmyvisitors.com/";
+    if (!id) return;
+    const zh = currentLang === "zh";
+    const renderFallbackImg = () => {
+      if (slot.querySelector("#mapmyvisitors-widget") || slot.querySelector("img")) return;
+      slot.innerHTML = `<a href="${escapeAttr(webUrl)}" target="_blank" rel="noopener noreferrer" title="${zh ? "查看访客统计" : "View visitor statistics"}"><img src="https://mapmyvisitors.com/map.png?d=${escapeAttr(id)}&cl=ffffff" alt="${zh ? "网站访客分布图" : "Visitor map"}" loading="lazy" /></a>`;
+    };
+    if (window.location.protocol === "file:") {
+      renderFallbackImg();
+      return;
+    }
+    const oldScript = document.getElementById("mapmyvisitors");
+    if (oldScript && oldScript.parentNode) oldScript.parentNode.removeChild(oldScript);
+    const sc = document.createElement("script");
+    sc.type = "text/javascript";
+    sc.id = "mapmyvisitors";
+    sc.async = true;
+    sc.src = `https://mapmyvisitors.com/map.js?d=${id}&cl=ffffff&w=a`;
+    sc.onerror = renderFallbackImg;
+    slot.appendChild(sc);
+    window.setTimeout(renderFallbackImg, 5000);
   }
 
   let analyticsLoaded = false;
