@@ -884,6 +884,24 @@ window.SITE_DATA = {
         }
       }
     ],
+    "grantsTeaching": [
+      {
+        "period": "2026–2028",
+        "title": {
+          "en": "Generative AI-Empowered Teaching Reform for Civil Engineering Seismic Courses",
+          "zh": "生成式人工智能赋能土木工程抗震类课程教学改革研究"
+        },
+        "agency": {
+          "en": "Sichuan Higher Education Association · Higher Education Research Grant (General Project)",
+          "zh": "四川省高等教育学会高等教育科学研究课题（一般课题）"
+        },
+        "code": "",
+        "role": {
+          "en": "PI",
+          "zh": "主持"
+        }
+      }
+    ],
     "mediaCredits": {
       "summary": {
         "en": "Field & engineering photography license credits (Creative Commons / USGS)",

@@ -949,6 +949,8 @@
             piSub: "国家自科面上/青年、博后国资计划及省市行业项目（13项）",
             collab: "任务负责及国际合作重大项目",
             collabSub: "国家自科联合基金重点项目与香港研究资助局优配研究金项目（3项）",
+            teachingGrants: "主持教学改革项目",
+            teachingGrantsSub: "高等教育科学研究与课程教学改革",
             grantsNav: "科研项目"
           }
         : {
@@ -961,6 +963,8 @@
             piSub: "NSFC General & Youth, National Postdoctoral Program, Provincial & Industry (13 Grants)",
             collab: "Joint Key & International Collaborative Grants",
             collabSub: "NSFC Joint Key Program & Hong Kong RGC GRF (3 Grants)",
+            teachingGrants: "Educational & Teaching Reform Grants",
+            teachingGrantsSub: "Higher Education Research & Curriculum Reform",
             grantsNav: "Funded Grants"
           };
 
@@ -971,8 +975,7 @@
           <div class="grant-title"${currentLang === "zh" && g.title.en && !g.title.zh ? ' lang="en"' : ""}>${t(g.title)}</div>
           <div class="grant-meta">
             <span>${t(g.agency)}</span>
-            <span>·</span>
-            <span class="grant-code">${g.code}</span>
+            ${g.code ? `<span>·</span><span class="grant-code">${g.code}</span>` : ""}
             <span>·</span>
             <span>${t(g.role)}</span>
           </div>
@@ -1165,6 +1168,20 @@
           ${r.grantsCollab.map(renderGrantItem).join("")}
         </div>
       </section>
+
+      ${
+        (r.grantsTeaching || []).length
+          ? `<section class="section" id="teaching-grants" style="scroll-margin-top:5rem;">
+        <div class="section-header">
+          <h2 class="section-title">${labels.teachingGrants}</h2>
+          <span class="section-sub">${labels.teachingGrantsSub}</span>
+        </div>
+        <div class="grant-list">
+          ${r.grantsTeaching.map(renderGrantItem).join("")}
+        </div>
+      </section>`
+          : ""
+      }
 
       ${
         r.mediaCredits
