@@ -75,12 +75,12 @@ window.SITE_DATA = {
       "en": [
         "Dr. Mengtao Wu is an Associate Research Fellow in the Department of Civil Engineering and MOE Key Laboratory of Deep Earth Science and Engineering at Sichuan University. His research focuses on <strong>ground-motion simulation, seismic site effects, and soil–structure interaction</strong> toward <strong>intelligent disaster prevention and mitigation and the seismic resilience of infrastructure</strong>. He earned his Ph.D. in Disaster Prevention and Mitigation Engineering at Tianjin University in 2022 under the supervision of Prof. Jianwen Liang and Prof. Zhenning Ba. He held a postdoctoral fellowship at The University of Hong Kong from 2022 to 2023 and returned as a visiting scholar in the summers of 2025 and 2026 to work with <a class='editorial-link' href='https://junyang.hku.hk/' target='_blank' rel='noopener'>Prof. Jun Yang</a>.",
         "He has published over 90 peer-reviewed papers (Scopus H-index 21; 3 ESI Highly Cited Papers including 1 ESI Hot Paper) in leading journals such as <em>Earthq. Eng. Struct. Dyn.</em>, <em>Geophys. J. Int.</em>, <em>Earthq. Spectra</em>, <em>Acta Geotech.</em>, <em>Eng. Geol.</em>, <em>Comput. Geotech.</em>, <em>Tunn. Undergr. Space Technol.</em>, <em>Eng. Struct.</em>, and <em>Ocean Eng.</em>, alongside a Science Press monograph. His analytical and multiscale numerical wavefield solutions have been adopted over 20 times as verification benchmarks by international research groups. He leads 13 national, provincial, university, and industry grants as Principal Investigator, including the National Natural Science Foundation of China General Program and Young Scientists Fund and the National Postdoctoral Program for Researcher Funding, supporting seismic design and risk evaluation for high-altitude mountain wind farms, offshore wind turbines, urban underground transit networks, and urban building clusters.",
-        "Dr. Wu serves on three committees of the Seismological Society of China covering earthquake early warning and rapid intensity reporting, engineering investigation, and earthquake disaster mitigation for infrastructure. He also serves on the Future Cities and Urban Safety Committee of the China Association for Engineering Construction Standardization. He is a guest editor of <em>Sustainability</em> and serves on seven youth editorial boards, including those of <em>Struct. Des. Tall Spec. Build.</em> and the <em>Journal of Engineering Risk</em>. He reviews grant proposals for the National Natural Science Foundation of China and the Sichuan Provincial Natural Science Foundation, and manuscripts for 40 SCI journals and AI conferences including <em>CVPR</em>, <em>AAAI</em>, <em>IJCAI</em>, and <em>ACM MM</em>."
+        "Dr. Wu serves on three committees of the Seismological Society of China covering earthquake early warning and rapid intensity reporting, engineering investigation, and earthquake disaster mitigation for infrastructure. He also serves on the Future Cities and Urban Safety Committee of the China Association for Engineering Construction Standardization. He is a guest editor of <em>Sustainability</em> and serves on seven youth editorial boards, including those of <em>Struct. Des. Tall Spec. Build.</em> and <em>J. Eng. Risk</em>. He reviews grant proposals for the National Natural Science Foundation of China and the Sichuan Provincial Natural Science Foundation, and manuscripts for 40 SCI journals and AI conferences including <em>CVPR</em>, <em>AAAI</em>, <em>IJCAI</em>, and <em>ACM MM</em>."
       ],
       "zh": [
         "吴孟桃，工学博士，现任四川大学土木工程系及深地科学与工程教育部重点实验室副研究员。主要从事<strong>面向智能防灾减灾和基础设施抗震的地震动模拟、场地地震效应与土–结构相互作用研究</strong>。2022年获天津大学防灾减灾工程及防护工程博士学位（导师：梁建文教授、巴振宁教授）；2022–2023年任香港大学土木工程系博士后研究员，并于2025年、2026年暑期赴港大任短期访问学者，与<a class='editorial-link' href='https://junyang.hku.hk/' target='_blank' rel='noopener'>杨峻教授（Jun Yang）</a>合作开展研究。",
         "在<em>Earthq. Eng. Struct. Dyn.</em>、<em>Geophys. J. Int.</em>、<em>Earthq. Spectra</em>、<em>Acta Geotech.</em>、<em>Eng. Geol.</em>、<em>Comput. Geotech.</em>、<em>Tunn. Undergr. Space Technol.</em>、<em>Eng. Struct.</em>、<em>Ocean Eng.</em>等国内外权威期刊发表学术论文90余篇（Scopus H指数21；入选科睿唯安ESI高被引论文3篇，含ESI热点论文1篇），合作出版科学出版社专著1部。主持国家自然科学基金面上项目、青年项目、国家资助博士后研究人员计划等纵横向项目13项，作为任务负责人/主研参与国家自科联合基金重点项目与香港研究资助局优配研究金项目3项，研究成果服务于川西高海拔山区风电、海上风电、城市地下轨道交通及建筑群基础设施抗震防灾。",
-        "任中国地震学会地震预警与烈度速报、工程勘察、基础设施工程防震减灾三个专委会委员，兼任中国工程建设标准化协会未来城市与城市安全专委会委员。担任<em>Sustainability</em>客座编辑及<em>Struct. Des. Tall Spec. Build.</em>、<em>Journal of Engineering Risk</em>、《工程科学与技术》《地震工程学报》等期刊青年编委。任国家及四川省自然科学基金项目评审专家，并为40本国际SCI期刊及人工智能顶会（<em>CVPR</em>、<em>AAAI</em>、<em>IJCAI</em>、<em>ACM MM</em>）审稿。"
+        "现为中国地震学会地震预警与烈度速报、工程勘察、基础设施工程防震减灾三个专委会委员及中国工程建设标准化协会未来城市与城市安全专委会委员，受聘为<em>Sustainability</em>客座编辑及<em>Struct. Des. Tall Spec. Build.</em>、<em>J. Eng. Risk</em>、《工程科学与技术》《地震工程学报》等期刊青年编委；同时作为国家及四川省自然科学基金项目评审专家，长期为40本国际SCI期刊及人工智能顶会（<em>CVPR</em>、<em>AAAI</em>、<em>IJCAI</em>、<em>ACM MM</em>）审稿。"
       ]
     },
     "metrics": [
@@ -417,11 +417,11 @@ window.SITE_DATA = {
         },
         "shortDesc": {
           "en": "Broadband wave simulation from fault rupture through layered crust to complex sites, fused with sparse station data.",
-          "zh": "模拟地震波自断层破裂经层状地壳至复杂场地的宽频传播过程，融合稀疏台站强震观测数据，快速重建区域地震动场。"
+          "zh": "模拟地震波自断层破裂经层状地壳至复杂场地的宽频传播过程，融合稀疏台站强震动观测数据，快速生成区域地震动场。"
         },
         "lead": {
-          "en": "Rupture directivity and crustal structure jointly govern the spatial variability of near-fault ground motion. Regional wavefields in layered crust are computed with the frequency–wavenumber method (FK) and transferred through the domain reduction method (DRM) into local models, where the spectral element method (SEM) resolves wave propagation across complex sites and the finite element method (FEM) captures structural response. Fusing these broadband simulations with sparse strong-motion records further enables rapid post-earthquake reconstruction of regional ground-motion fields.",
-          "zh": "近断层地震动的空间变异性受破裂方向性与地壳结构共同控制。本方向以频率–波数法（FK）求解层状地壳区域波场，经区域缩减法（DRM）将入射波场传递至局部模型，进而以谱元法（SEM）模拟复杂场地波动传播、以有限元法（FEM）求解工程结构响应；在此基础上融合宽频模拟与稀疏台站观测，发展震后区域地震动场快速重建方法。"
+          "en": "Rupture directivity and crustal structure jointly govern the spatial variability of near-fault ground motion. Regional wavefields in layered crust are computed with the frequency–wavenumber method (FK) and transferred through the domain reduction method (DRM) into local models, where the spectral element method (SEM) resolves wave propagation across complex sites and the finite element method (FEM) captures structural response. Fusing these broadband simulations with sparse strong-motion records further enables rapid post-earthquake generation of regional ground-motion fields.",
+          "zh": "近断层地震动的空间变异性受破裂方向性与地壳结构共同控制。本方向以频率–波数法（FK）求解层状地壳区域波场，经区域缩减法（DRM）将入射波场传递至局部模型，进而以谱元法（SEM）模拟复杂场地波动传播、以有限元法（FEM）求解工程结构响应；在此基础上融合宽频模拟与稀疏台站观测，发展震后区域地震动场快速生成方法。"
         },
         "pillars": [
           {
@@ -431,7 +431,7 @@ window.SITE_DATA = {
             },
             "desc": {
               "en": "Finite-fault slip inversion and broadband scenario rupture models capturing asperities and directivity.",
-              "zh": "基于强震记录反演历史地震断层滑移分布，兼顾凹凸体非均匀性、破裂方向性与上盘效应，构建设定地震宽频震源模型。"
+              "zh": "基于强震动记录反演历史地震断层滑移分布，兼顾凹凸体非均匀性、破裂方向性与上盘效应，构建设定地震宽频震源模型。"
             }
           },
           {
@@ -446,12 +446,12 @@ window.SITE_DATA = {
           },
           {
             "title": {
-              "en": "Physics-Guided Field Reconstruction",
-              "zh": "多源融合与物理引导地震动场重建"
+              "en": "Physics-Guided Field Generation",
+              "zh": "多源融合与物理引导地震动场生成"
             },
             "desc": {
-              "en": "Diffusion models guided by broadband wavefield priors and sparse station records map regional shaking.",
-              "zh": "以宽频物理模拟作为波场先验、稀疏台站观测作为幅值约束，基于生成式扩散模型快速重建高分辨率区域地震动场。"
+              "en": "Diffusion models guided by broadband wavefield priors and sparse station records generate regional shaking fields.",
+              "zh": "以宽频物理模拟作为波场先验、稀疏台站观测作为幅值约束，基于扩散模型快速生成高分辨率区域地震动场。"
             }
           }
         ],
@@ -3222,8 +3222,8 @@ window.SITE_DATA = {
     "communityPortals": [
       {
         "label": {
-          "en": "Strong-Motion & Broadband Waveform Centers",
-          "zh": "强震动与宽频地震波形数据中心"
+          "en": "Strong-Motion Databases & Waveform Centers",
+          "zh": "强震动数据库与宽频地震波形中心"
         },
         "links": [
           {
@@ -3231,7 +3231,7 @@ window.SITE_DATA = {
             "url": "https://ngawest2.berkeley.edu/",
             "desc": {
               "en": "Shallow crustal & subduction strong-motion flatfiles and target-spectrum record selection",
-              "zh": "太平洋地震工程研究中心浅源地壳与俯冲带强震记录及目标谱选波平台"
+              "zh": "太平洋地震工程研究中心浅源地壳与俯冲带强震动记录数据库及目标谱选波平台"
             }
           },
           {
@@ -3239,7 +3239,7 @@ window.SITE_DATA = {
             "url": "https://www.kyoshin.bosai.go.jp/",
             "desc": {
               "en": "Dense surface and borehole vertical-array strong-motion networks across Japan",
-              "zh": "日本防灾科研所高密度地表（K-NET）与井下台阵（KiK-net）强震观测网"
+              "zh": "日本防灾科研所高密度地表（K-NET）与井下台阵（KiK-net）强震动观测数据库"
             }
           },
           {
@@ -3247,7 +3247,7 @@ window.SITE_DATA = {
             "url": "https://www.strongmotioncenter.org/",
             "desc": {
               "en": "USGS & CGS free-field and instrumented building/bridge/geotechnical array waveforms",
-              "zh": "美国工程强震动数据中心（含自由场与建筑、桥梁、岩土结构台阵记录）"
+              "zh": "美国工程强震动数据中心（含自由场与建筑、桥梁、岩土结构台阵强震动记录）"
             }
           },
           {
@@ -3255,7 +3255,7 @@ window.SITE_DATA = {
             "url": "https://esm-db.eu/",
             "desc": {
               "en": "Pan-European & Mediterranean strong-motion waveforms and engineering intensity parameters",
-              "zh": "欧洲–地中海强震动波形与工程地震强度指标数据库"
+              "zh": "欧洲–地中海强震动数据库与工程地震动强度指标平台"
             }
           },
           {
@@ -3270,32 +3270,24 @@ window.SITE_DATA = {
       },
       {
         "label": {
-          "en": "Theoretical Seismograms & Source Inversion Packages",
-          "zh": "经典理论地震图、格林函数与震源反演程序包"
+          "en": "Source Inversion & Wavefield Modeling Packages",
+          "zh": "震源反演与地震波场模拟经典开源程序"
         },
         "links": [
           {
-            "name": "FK (fk3.4) — Prof. Lupei Zhu (SLU)",
+            "name": "gCAP / gCAP3D & H–κ — Prof. Lupei Zhu (SLU)",
             "url": "http://www.eas.slu.edu/People/LZhu/home.html",
             "desc": {
-              "en": "Frequency–wavenumber synthetic seismograms & layered half-space Green's functions (core analytical kernel in FK–SEM hybrid modeling)",
-              "zh": "朱露培教授开发：频率–波数域（FK）水平成层半空间理论格林函数与合成地震图经典程序包（FK–SEM混合方法解析内核）"
-            }
-          },
-          {
-            "name": "gCAP3D & H–κ / CCP — Prof. Lupei Zhu (SLU)",
-            "url": "http://www.eas.slu.edu/People/LZhu/home.html",
-            "desc": {
-              "en": "Generalized Cut-and-Paste (gCAP3D) waveform moment-tensor inversion, teleseismic receiver-function H–κ stacking & pssac plotting",
-              "zh": "朱露培教授开发：广义截断粘贴法（gCAP3D）震源机制矩张量反演、远震接收函数H–κ地壳厚度叠加及pssac绘图工具"
+              "en": "Generalized Cut-and-Paste (gCAP/gCAP3D) waveform moment-tensor inversion, teleseismic receiver-function H–κ stacking & pssac plotting",
+              "zh": "朱露培教授开发：广义截断粘贴法（gCAP/gCAP3D）震源机制矩张量反演、远震接收函数H–κ地壳厚度叠加及pssac绘图程序包"
             }
           },
           {
             "name": "Computer Programs in Seismology (CPS) — SLU",
             "url": "https://www.eas.slu.edu/eqc/eqc_cps/CPS/index.html",
             "desc": {
-              "en": "Prof. R. B. Herrmann's comprehensive suite for surface-wave dispersion, wavenumber integration & crustal wave propagation",
-              "zh": "圣路易斯大学R. B. Herrmann教授面波频散、波数积分合成地震图与地壳波传播开源程序集"
+              "en": "Prof. R. B. Herrmann's comprehensive suite for surface-wave dispersion, receiver functions & crustal wave propagation",
+              "zh": "圣路易斯大学R. B. Herrmann教授瑞雷/勒夫面波频散、接收函数与地壳波传播开源程序集"
             }
           },
           {
@@ -3351,7 +3343,7 @@ window.SITE_DATA = {
             "url": "https://earthquake.usgs.gov/research/software/",
             "desc": {
               "en": "Open-source strong-motion record processing (gmprocess), ShakeMap, and finite-fault modeling software",
-              "zh": "美国地质调查局强震记录自动化处理（gmprocess）、地震动场与有限断层开源程序集"
+              "zh": "美国地质调查局强震动记录自动化处理（gmprocess）、地震动场与有限断层开源程序集"
             }
           }
         ]
@@ -3446,8 +3438,8 @@ window.SITE_DATA = {
             "name": "Seismo-Learn & SeisMan Notes (Prof. Dongdong Tian)",
             "url": "https://seismo-learn.org/",
             "desc": {
-              "en": "Chinese open-source community tutorials: Seismology 101, SAC Chinese Manual (seisman.github.io), FK/gCAP build guides, HinetPy & GMT",
-              "zh": "田冬冬教授（SeisMan）主创地震“学”开源社区：科研入门教程、SAC中文参考手册、FK/gCAP编译指南、HinetPy与GMT手册"
+              "en": "Chinese open-source community tutorials: Seismology 101, SAC Chinese Manual (seisman.github.io), HinetPy & GMT manuals",
+              "zh": "田冬冬教授（SeisMan）主创地震“学”开源社区：科研入门教程、SAC中文参考手册、HinetPy与GMT绘图手册"
             }
           },
           {

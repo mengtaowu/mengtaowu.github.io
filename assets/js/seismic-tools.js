@@ -82,7 +82,7 @@
         dt,
         acc,
         labelEn: "Near-Fault Pulse-Like Broadband Record (Tp ≈ 1.35 s, PGA = 0.420g)",
-        labelZh: "近断层脉冲型宽频强震记录（Tp≈1.35s，PGA=0.420g）"
+        labelZh: "近断层脉冲型宽频强震动记录（Tp≈1.35s，PGA=0.420g）"
       };
     }
 
@@ -985,7 +985,7 @@
   }
 
   function renderBeachballSvg(mech, strike1, dip1, rake1, isZh) {
-    const W = 430, H = 245, cx = 215, cy = 117, R = 84;
+    const W = 430, H = 256, cx = 215, cy = 120, R = 84;
     function projectLower(v) {
       const z = Math.max(0, Math.min(1, v[2]));
       const h = Math.hypot(v[0], v[1]);
@@ -1048,31 +1048,49 @@
     const ptP = projectLower(mech.Pax.vec), ptT = projectLower(mech.Tax.vec);
     const clipId = "bb_" + Math.random().toString(36).slice(2, 8);
 
+    // USGS outward strike-azimuth tick marks for NP1 and NP2 (zero outer N/E/S/W collision)
+    const strikeTick = (stDeg, dDeg, rkDeg) => {
+      const az = stDeg * DEG2RAD;
+      const sx0 = cx + R * Math.sin(az), sy0 = cy - R * Math.cos(az);
+      const sx1 = cx + (R + 6) * Math.sin(az), sy1 = cy - (R + 6) * Math.cos(az);
+      const lx = cx + (R + 11) * Math.sin(az);
+      const rawLy = cy - (R + 11) * Math.cos(az);
+      const ly = Math.cos(az) > 0.65 ? rawLy - 1 : Math.cos(az) < -0.65 ? rawLy + 8 : rawLy + 3.8;
+      const anchor = Math.abs(Math.sin(az)) < 0.22 ? "middle" : Math.sin(az) > 0 ? "start" : "end";
+      return `
+        <line x1="${sx0.toFixed(1)}" y1="${sy0.toFixed(1)}" x2="${sx1.toFixed(1)}" y2="${sy1.toFixed(1)}" stroke="#141414" stroke-width="1.05" />
+        <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" font-size="10.8" fill="#1f2328">(${Math.round(stDeg)}°, ${Math.round(dDeg)}°, ${Math.round(rkDeg)}°)</text>
+      `;
+    };
+
     return `
-      <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto; font-family: 'Times New Roman', 'Songti SC', 'Noto Serif SC', Georgia, serif; background: #ffffff; display: block;">
+      <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto; font-family: Arial, Helvetica, Inter, 'Noto Sans SC', 'PingFang SC', sans-serif; background: #ffffff; display: block;">
         <defs><clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${R}" /></clipPath></defs>
         <circle cx="${cx}" cy="${cy}" r="${R}" fill="#ffffff" />
         <g clip-path="url(#${clipId})">
-          ${pathQ1 ? `<path d="${pathQ1}" fill="#33414f" fill-opacity="0.82" />` : ""}
-          ${pathQ3 ? `<path d="${pathQ3}" fill="#33414f" fill-opacity="0.82" />` : ""}
-          <polyline fill="none" stroke="#141414" stroke-width="1.25" points="${arc1}" />
-          <polyline fill="none" stroke="#141414" stroke-width="1.0" stroke-dasharray="3.5,2.5" points="${arc2}" />
+          ${pathQ1 ? `<path d="${pathQ1}" fill="#d8d8d8" />` : ""}
+          ${pathQ3 ? `<path d="${pathQ3}" fill="#d8d8d8" />` : ""}
+          <polyline fill="none" stroke="#141414" stroke-width="1.3" points="${arc1}" />
+          <polyline fill="none" stroke="#141414" stroke-width="1.15" points="${arc2}" />
+          <line x1="${cx}" y1="${cy - R}" x2="${cx}" y2="${cy - R + 4}" stroke="#525860" stroke-width="0.85" />
+          <line x1="${cx + R}" y1="${cy}" x2="${cx + R - 4}" y2="${cy}" stroke="#525860" stroke-width="0.85" />
+          <line x1="${cx}" y1="${cy + R}" x2="${cx}" y2="${cy + R - 4}" stroke="#525860" stroke-width="0.85" />
+          <line x1="${cx - R}" y1="${cy}" x2="${cx - R + 4}" y2="${cy}" stroke="#525860" stroke-width="0.85" />
         </g>
-        <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#141414" stroke-width="1.05" />
-        <line x1="${cx}" y1="${cy - R}" x2="${cx}" y2="${cy - R - 4.5}" stroke="#141414" stroke-width="0.9" />
-        <text x="${cx}" y="${cy - R - 7.5}" text-anchor="middle" font-size="10.5" fill="#141414">N</text>
-        <line x1="${cx + R}" y1="${cy}" x2="${cx + R + 4.5}" y2="${cy}" stroke="#141414" stroke-width="0.9" />
-        <text x="${cx + R + 10.5}" y="${cy + 3.5}" text-anchor="middle" font-size="10" fill="#141414">E</text>
-        <line x1="${cx}" y1="${cy + R}" x2="${cx}" y2="${cy + R + 4.5}" stroke="#141414" stroke-width="0.9" />
-        <text x="${cx}" y="${cy + R + 14.5}" text-anchor="middle" font-size="10" fill="#141414">S</text>
-        <line x1="${cx - R}" y1="${cy}" x2="${cx - R - 4.5}" y2="${cy}" stroke="#141414" stroke-width="0.9" />
-        <text x="${cx - R - 11.5}" y="${cy + 3.5}" text-anchor="middle" font-size="10" fill="#141414">W</text>
-        <circle cx="${ptP[0].toFixed(1)}" cy="${ptP[1].toFixed(1)}" r="6.2" fill="#ffffff" stroke="#141414" stroke-width="1.1" />
-        <text x="${ptP[0].toFixed(1)}" y="${(ptP[1] + 3.3).toFixed(1)}" text-anchor="middle" font-size="9.2" font-weight="600" fill="#141414">P</text>
-        <circle cx="${ptT[0].toFixed(1)}" cy="${ptT[1].toFixed(1)}" r="6.2" fill="#ffffff" stroke="#141414" stroke-width="1.1" />
-        <text x="${ptT[0].toFixed(1)}" y="${(ptT[1] + 3.3).toFixed(1)}" text-anchor="middle" font-size="9.2" font-weight="600" fill="#141414">T</text>
-        <text x="${cx}" y="${H - 4}" text-anchor="middle" font-size="10.5" fill="#141414">${
-          isZh ? `(b) 下半球等面积投影 (${Math.round(strike1)}°/${Math.round(dip1)}°/${Math.round(rake1)}°)` : `(b) Lower-hemisphere projection (${Math.round(strike1)}°/${Math.round(dip1)}°/${Math.round(rake1)}°)`
+        <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#141414" stroke-width="1.25" />
+        <g transform="translate(26, 28)">
+          <line x1="0" y1="12" x2="0" y2="-4" stroke="#1f2328" stroke-width="1.05" />
+          <polygon points="0,-7 -2.6,-1.5 2.6,-1.5" fill="#1f2328" />
+          <text x="0" y="-10" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1f2328">N</text>
+        </g>
+        ${strikeTick(strike1, dip1, rake1)}
+        ${strikeTick(mech.plane2.strike, mech.plane2.dip, mech.plane2.rake)}
+        <circle cx="${ptP[0].toFixed(1)}" cy="${ptP[1].toFixed(1)}" r="2.5" fill="#ffffff" stroke="#141414" stroke-width="1.15" />
+        <text x="${ptP[0].toFixed(1)}" y="${(ptP[1] - 5.5).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#141414" style="paint-order: stroke; stroke: #ffffff; stroke-width: 2.6px;">P</text>
+        <circle cx="${ptT[0].toFixed(1)}" cy="${ptT[1].toFixed(1)}" r="2.5" fill="#141414" />
+        <text x="${ptT[0].toFixed(1)}" y="${(ptT[1] - 5.5).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#141414" style="paint-order: stroke; stroke: #ffffff; stroke-width: 2.6px;">T</text>
+        <text x="${cx}" y="${H - 5}" text-anchor="middle" font-size="12.2" fill="#141414">${
+          isZh ? `(b) 下半球等面积投影 (${Math.round(strike1)}°/${Math.round(dip1)}°/${Math.round(rake1)}°)` : `(b) Lower-hemisphere focal sphere (${Math.round(strike1)}°/${Math.round(dip1)}°/${Math.round(rake1)}°)`
         }</text>
       </svg>
     `;
@@ -1177,11 +1195,11 @@
 
   function renderCartesianSvg(opts) {
     const W = opts.width || 430;
-    const H = opts.height || 245;
-    const padL = opts.padL || 52;
-    const padR = opts.padR || 15;
+    const H = opts.height || 256;
+    const padL = opts.padL || 58;
+    const padR = opts.padR || 16;
     const padT = opts.padT || 18;
-    const padB = opts.padB || 40;
+    const padB = opts.padB || 44;
     const pw = W - padL - padR;
     const ph = H - padT - padB;
 
@@ -1215,9 +1233,9 @@
     }
     xTicks.forEach((xv) => {
       const px = sx(xv);
-      tickParts.push(`<line x1="${px.toFixed(1)}" y1="${padT + ph}" x2="${px.toFixed(1)}" y2="${(padT + ph - 4.6).toFixed(1)}" stroke="#24292f" stroke-width="0.8" />`);
-      tickParts.push(`<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${(padT + 4.6).toFixed(1)}" stroke="#24292f" stroke-width="0.8" />`);
-      tickParts.push(`<text x="${px.toFixed(1)}" y="${padT + ph + 14.5}" text-anchor="middle" font-size="10.5" fill="#141414">${formatTick(xv)}</text>`);
+      tickParts.push(`<line x1="${px.toFixed(1)}" y1="${padT + ph}" x2="${px.toFixed(1)}" y2="${(padT + ph - 4.6).toFixed(1)}" stroke="#24292f" stroke-width="0.85" />`);
+      tickParts.push(`<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${(padT + 4.6).toFixed(1)}" stroke="#24292f" stroke-width="0.85" />`);
+      tickParts.push(`<text x="${px.toFixed(1)}" y="${padT + ph + 16}" text-anchor="middle" font-size="11.6" fill="#141414">${formatTick(xv)}</text>`);
     });
     const dyMinor = dy * 0.5;
     for (let v = Math.ceil(yMin / dyMinor - 1e-9) * dyMinor; v <= yMax + 1e-9 * dyMinor; v += dyMinor) {
@@ -1229,9 +1247,9 @@
     }
     yTicks.forEach((yv) => {
       const py = sy(yv);
-      tickParts.push(`<line x1="${padL}" y1="${py.toFixed(1)}" x2="${(padL + 4.6).toFixed(1)}" y2="${py.toFixed(1)}" stroke="#24292f" stroke-width="0.8" />`);
-      tickParts.push(`<line x1="${padL + pw}" y1="${py.toFixed(1)}" x2="${(padL + pw - 4.6).toFixed(1)}" y2="${py.toFixed(1)}" stroke="#24292f" stroke-width="0.8" />`);
-      tickParts.push(`<text x="${padL - 6}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#141414">${formatTick(yv)}</text>`);
+      tickParts.push(`<line x1="${padL}" y1="${py.toFixed(1)}" x2="${(padL + 4.6).toFixed(1)}" y2="${py.toFixed(1)}" stroke="#24292f" stroke-width="0.85" />`);
+      tickParts.push(`<line x1="${padL + pw}" y1="${py.toFixed(1)}" x2="${(padL + pw - 4.6).toFixed(1)}" y2="${py.toFixed(1)}" stroke="#24292f" stroke-width="0.85" />`);
+      tickParts.push(`<text x="${padL - 6.5}" y="${(py + 4).toFixed(1)}" text-anchor="end" font-size="11.6" fill="#141414">${formatTick(yv)}</text>`);
     });
 
     if ((!yInvert && yMin < 0 && yMax > 0) || (opts.xZeroLine && xMin < 0 && xMax > 0)) {
@@ -1257,12 +1275,12 @@
       .filter((vl) => vl.x >= xMin && vl.x <= xMax)
       .map((vl) => {
         const px = sx(vl.x);
-        const nearRight = px > padL + pw - 68;
-        const tx = nearRight ? (px - 3.8).toFixed(1) : (px + 3.8).toFixed(1);
+        const nearRight = px > padL + pw - 78;
+        const tx = nearRight ? (px - 4.0).toFixed(1) : (px + 4.0).toFixed(1);
         const anchor = nearRight ? "end" : "start";
         return `
-          <line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${padT + ph}" stroke="${vl.color || "#7a7a7a"}" stroke-width="0.8" stroke-dasharray="3.5,2.5" />
-          ${vl.label ? `<text x="${tx}" y="${padT + (vl.yOff || 13.5)}" text-anchor="${anchor}" font-size="9.8" fill="#141414" style="paint-order: stroke; stroke: #ffffff; stroke-width: 2.8px; stroke-linejoin: round;">${svgMath(vl.label)}</text>` : ""}
+          <line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${padT + ph}" stroke="${vl.color || "#7a7a7a"}" stroke-width="0.85" stroke-dasharray="3.5,2.5" />
+          ${vl.label ? `<text x="${tx}" y="${padT + (vl.yOff || 15)}" text-anchor="${anchor}" font-size="11.0" fill="#141414" style="paint-order: stroke; stroke: #ffffff; stroke-width: 2.8px; stroke-linejoin: round;">${svgMath(vl.label)}</text>` : ""}
         `;
       })
       .join("");
@@ -1291,29 +1309,29 @@
       const measureTextPx = (str) => {
         const clean = String(str).replace(/(\_|\^)\{([^}]+)\}/g, "$2").replace(/(\_|\^)([A-Za-z0-9%+-]+)/g, "$2");
         let w = 0;
-        for (const ch of clean) w += ch.charCodeAt(0) > 255 ? 10.2 : 5.2;
+        for (const ch of clean) w += ch.charCodeAt(0) > 255 ? 11.4 : 6.2;
         return w;
       };
       const maxTextW = Math.max(...legendItems.map((s) => measureTextPx(s.label)));
-      const boxW = Math.max(80, Math.round(maxTextW + 33));
-      const boxH = legendItems.length * 14.5 + 7;
+      const boxW = Math.max(88, Math.round(maxTextW + 36));
+      const boxH = legendItems.length * 16 + 8;
       const bx = opts.legendLeft ? padL + 7 : padL + pw - boxW - 7;
       const by = padT + 7;
       legendHtml =
-        `<rect x="${bx}" y="${by}" width="${boxW}" height="${boxH}" fill="#ffffff" fill-opacity="0.94" stroke="#8c939d" stroke-width="0.55" />` +
+        `<rect x="${bx}" y="${by}" width="${boxW}" height="${boxH}" fill="#ffffff" fill-opacity="0.94" stroke="#8c939d" stroke-width="0.6" />` +
         legendItems
           .map((s, idx) => {
-            const yy = by + 12.2 + idx * 14.5;
+            const yy = by + 13.5 + idx * 16;
             return `
-              <line x1="${bx + 6}" y1="${yy - 3.3}" x2="${bx + 21}" y2="${yy - 3.3}" stroke="${s.color || "#141414"}" stroke-width="${s.width || 1.4}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} />
-              <text x="${bx + 25.5}" y="${yy}" font-size="9.6" fill="#141414">${svgMath(s.label)}</text>
+              <line x1="${bx + 6}" y1="${yy - 3.6}" x2="${bx + 22}" y2="${yy - 3.6}" stroke="${s.color || "#141414"}" stroke-width="${s.width || 1.45}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} />
+              <text x="${bx + 26.5}" y="${yy}" font-size="10.8" fill="#141414">${svgMath(s.label)}</text>
             `;
           })
           .join("");
     }
 
     return `
-      <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto; font-family: 'Times New Roman', 'Songti SC', 'Noto Serif SC', Georgia, serif; background: #ffffff; display: block;">
+      <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto; font-family: Arial, Helvetica, Inter, 'Noto Sans SC', 'PingFang SC', sans-serif; background: #ffffff; display: block;">
         <defs><clipPath id="${clipId}"><rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" /></clipPath></defs>
         ${zeroParts.join("")}
         <g clip-path="url(#${clipId})">
@@ -1322,11 +1340,11 @@
           ${seriesHtml}
           ${markerDotsHtml}
         </g>
-        <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="#24292f" stroke-width="0.85" />
+        <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="#1f2328" stroke-width="0.95" />
         ${tickParts.join("")}
         ${legendHtml}
-        ${opts.xLabel ? `<text x="${(padL + pw / 2).toFixed(1)}" y="${H - 5.5}" text-anchor="middle" font-size="11.2" fill="#141414">${svgMath(opts.xLabel)}</text>` : ""}
-        ${opts.yLabel ? `<text transform="translate(13.5, ${(padT + ph / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" font-size="11.2" fill="#141414">${svgMath(opts.yLabel)}</text>` : ""}
+        ${opts.xLabel ? `<text x="${(padL + pw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="13.0" fill="#141414">${svgMath(opts.xLabel)}</text>` : ""}
+        ${opts.yLabel ? `<text transform="translate(15, ${(padT + ph / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" font-size="13.0" fill="#141414">${svgMath(opts.yLabel)}</text>` : ""}
       </svg>
     `;
   }
@@ -1359,10 +1377,10 @@
     return { ctx, w, h };
   }
 
-  const SERIF_FONT = '"Times New Roman", "Songti SC", "Noto Serif SC", Georgia, serif';
+  const SERIF_FONT = 'Arial, Helvetica, Inter, "Noto Sans SC", "PingFang SC", sans-serif';
 
   function drawRichText(ctx, str, x, y, align, sizePx, color) {
-    const basePx = sizePx || 10.2;
+    const basePx = sizePx || 11.2;
     const subPx = basePx * 0.75;
     const s = String(str);
     const re = /(\_|\^)(?:\{([^}]+)\}|([A-Za-z0-9%+-]+))/g;
@@ -1507,12 +1525,12 @@
       ctx.fillStyle = "#eae5dc";
       ctx.strokeStyle = "#141414";
       ctx.lineWidth = 1.1;
-      ctx.fillRect(massX - 27, topY - 13.5, 54, 15.5);
-      ctx.strokeRect(massX - 27, topY - 13.5, 54, 15.5);
+      ctx.fillRect(massX - 29, topY - 14.5, 58, 16.5);
+      ctx.strokeRect(massX - 29, topY - 14.5, 58, 16.5);
       ctx.fillStyle = "#141414";
-      ctx.font = `10px ${SERIF_FONT}`;
+      ctx.font = `10.5px ${SERIF_FONT}`;
       ctx.textAlign = "center";
-      ctx.fillText(`T = ${A.tp.toFixed(2)} s`, massX, topY - 2.3);
+      ctx.fillText(`T = ${A.tp.toFixed(2)} s`, massX, topY - 2.5);
 
       // Relative drift vector u(t)
       ctx.strokeStyle = "#7a7a7a";
@@ -1525,10 +1543,10 @@
       ctx.setLineDash([]);
       drawArrowLine(ctx, baseX, topY - 19, massX, topY - 19, "#23496d");
 
-      // Pure carbon-black Times New Roman annotations
-      drawRichText(ctx, `t = ${tCur.toFixed(2)} s`, 10, 14, "left", 10.2);
-      drawRichText(ctx, `S_a(T_p) = ${A.peakSa.toFixed(2)}g`, w - 10, 14, "right", 10.2);
-      drawRichText(ctx, isZh ? "(a) 单自由度振子动力时程响应" : "(a) SDOF dynamic response u(t) + u_g(t)", w / 2, h - 4, "center", 10.2);
+      // Pure carbon-black Research-matched sans-serif annotations
+      drawRichText(ctx, `t = ${tCur.toFixed(2)} s`, 10, 15, "left", 11.0);
+      drawRichText(ctx, `S_a(T_p) = ${A.peakSa.toFixed(2)}g`, w - 10, 15, "right", 11.0);
+      drawRichText(ctx, isZh ? "(a) 单自由度振子动力时程响应" : "(a) SDOF dynamic response u(t) + u_g(t)", w / 2, h - 4, "center", 11.0);
     },
 
     // 02: Multi-Period Structural Sway Array (0.25s Stiff, Tg Corner, T1 Target) under GB 50011 Spectrum
@@ -1584,11 +1602,11 @@
           ctx.fill();
         }
 
-        drawRichText(ctx, b.lbl, b.x, baseY + 21, "center", 9.8);
-        drawRichText(ctx, `${b.sd.toFixed(1)} cm`, b.x, topY - 9, "center", 9.8);
+        drawRichText(ctx, b.lbl, b.x, baseY + 21, "center", 10.4);
+        drawRichText(ctx, `${b.sd.toFixed(1)} cm`, b.x, topY - 9, "center", 10.2);
       });
 
-      drawRichText(ctx, isZh ? "(a) 不同周期振子谱位移响应对比" : "(a) Multi-period spectral drift comparison", w / 2, h - 4, "center", 10.2);
+      drawRichText(ctx, isZh ? "(a) 不同周期振子谱位移响应对比" : "(a) Multi-period spectral drift comparison", w / 2, h - 4, "center", 11.0);
     },
 
     // 03: 1D Stratified Soil Column SH-Wave Propagation & Resonance Amplification
@@ -1615,9 +1633,9 @@
         ctx.lineTo(xR, y1);
         ctx.stroke();
         ctx.fillStyle = "#3a3935";
-        ctx.font = `9.2px ${SERIF_FONT}`;
+        ctx.font = `9.8px ${SERIF_FONT}`;
         ctx.textAlign = "left";
-        if (y1 - y0 >= 12) ctx.fillText(`${ly.vs} m/s`, xL + 4, (y0 + y1) * 0.5 + 3.2);
+        if (y1 - y0 >= 12) ctx.fillText(`${ly.vs} m/s`, xL + 4, (y0 + y1) * 0.5 + 3.5);
         zCum += hh;
       });
 
@@ -1682,9 +1700,9 @@
       ctx.fill();
       ctx.stroke();
 
-      drawRichText(ctx, `f_0 = ${A.peakFreq.toFixed(2)} Hz`, 10, 14, "left", 10.2);
-      drawRichText(ctx, `|H(f_0)| = ${A.peakAmp.toFixed(2)}×`, w - 10, 14, "right", 10.2);
-      drawRichText(ctx, isZh ? "(a) 分层土柱一维 SH 波传播与放大" : "(a) 1D stratified SH-wave amplification", w / 2, h - 4, "center", 10.2);
+      drawRichText(ctx, `f_0 = ${A.peakFreq.toFixed(2)} Hz`, 10, 15, "left", 11.0);
+      drawRichText(ctx, `|H(f_0)| = ${A.peakAmp.toFixed(2)}×`, w - 10, 15, "right", 11.0);
+      drawRichText(ctx, isZh ? "(a) 分层土柱一维 SH 波传播与放大" : "(a) 1D stratified SH-wave amplification", w / 2, h - 4, "center", 11.0);
     },
 
     // 04: Slender Utility-Scale 3-Blade Wind Turbine + Coupled Monopile SSI Mode (Track-A Law 6.5)
@@ -1819,12 +1837,12 @@
       ctx.fill();
       ctx.stroke();
 
-      drawRichText(ctx, `f_{1,SSI} = ${A.f1.toFixed(3)} Hz`, 10, 14, "left", 10.2);
-      drawRichText(ctx, A.safe ? "Soft-stiff" : "Resonance!", w - 10, 14, "right", 10.2, A.safe ? "#141414" : "#9e2a2b");
-      drawRichText(ctx, isZh ? "(a) 风机叶轮旋转与塔筒–地基耦合振型" : "(a) Rotor rotation & 1st coupled SSI mode", w / 2, h - 4, "center", 10.2);
+      drawRichText(ctx, `f_{1,SSI} = ${A.f1.toFixed(3)} Hz`, 10, 15, "left", 11.0);
+      drawRichText(ctx, A.safe ? "Soft-stiff" : "Resonance!", w - 10, 15, "right", 11.0, A.safe ? "#141414" : "#9e2a2b");
+      drawRichText(ctx, isZh ? "(a) 风机叶轮旋转与塔筒–地基耦合振型" : "(a) Rotor rotation & 1st coupled SSI mode", w / 2, h - 4, "center", 11.0);
     },
 
-    // 05: Double-Couple P/S Radiation Lobes & Expanding Wavefronts around Fault Strike
+    // 05: Double-Couple P/S Radiation Lobes & Expanding Wavefronts around Fault Strike (Seismological Crimson-Red Theme)
     source: function (canvas, state, tSec, isZh) {
       const c = prepareHiDpiCanvas(canvas);
       if (!c || !state.srAnim) return;
@@ -1833,12 +1851,12 @@
       const strikeRad = (state.srAnim.strike - 90) * DEG2RAD;
       const auxRad = strikeRad + Math.PI * 0.5;
 
-      // Expanding wavefront contours in muted mineral slate
+      // Expanding wavefront contours in warm seismological crimson
       for (let ring = 0; ring < 3; ring++) {
         const prog = ((tSec * 0.42 + ring / 3 + 0.25) % 1);
         const rBase = 10 + prog * 65;
-        ctx.strokeStyle = `rgba(92, 102, 114, ${(1 - prog) * 0.45})`;
-        ctx.lineWidth = 0.9;
+        ctx.strokeStyle = `rgba(178, 34, 34, ${(1 - prog) * 0.44})`;
+        ctx.lineWidth = 0.95;
         ctx.beginPath();
         for (let k = 0; k <= 90; k++) {
           const th = (k / 90) * Math.PI * 2;
@@ -1850,11 +1868,11 @@
         ctx.stroke();
       }
 
-      // 4-lobe P-wave radiation pattern: compressional (+) Prussian navy wash, dilatational (-) dashed gray unfilled
+      // 4-lobe P-wave radiation pattern: compressional (+) seismological crimson-red (#b22222), dilatational (-) dashed slate unfilled
       [1, -1].forEach((sgn) => {
-        ctx.strokeStyle = sgn > 0 ? "#23496d" : "#5c6672";
-        ctx.lineWidth = sgn > 0 ? 1.25 : 1.0;
-        ctx.setLineDash(sgn > 0 ? [] : [3, 2.2]);
+        ctx.strokeStyle = sgn > 0 ? "#b22222" : "#5c6672";
+        ctx.lineWidth = sgn > 0 ? 1.4 : 1.05;
+        ctx.setLineDash(sgn > 0 ? [] : [3.2, 2.4]);
         ctx.beginPath();
         for (let k = 0; k <= 120; k++) {
           const th = (k / 120) * Math.PI * 2;
@@ -1865,7 +1883,7 @@
         }
         ctx.closePath();
         if (sgn > 0) {
-          ctx.fillStyle = "rgba(35, 73, 109, 0.09)";
+          ctx.fillStyle = "rgba(178, 34, 34, 0.14)";
           ctx.fill();
         }
         ctx.stroke();
@@ -1873,8 +1891,8 @@
       ctx.setLineDash([]);
 
       // Auxiliary nodal line (dashed) & Primary fault trace (solid carbon black)
-      ctx.strokeStyle = "#8c939d";
-      ctx.lineWidth = 0.8;
+      ctx.strokeStyle = "#7a7a7a";
+      ctx.lineWidth = 0.85;
       ctx.setLineDash([3, 2.5]);
       ctx.beginPath();
       ctx.moveTo(cx - 58 * Math.cos(auxRad), cy - 58 * Math.sin(auxRad));
@@ -1883,15 +1901,15 @@
       ctx.setLineDash([]);
 
       ctx.strokeStyle = "#141414";
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 1.35;
       ctx.beginPath();
       ctx.moveTo(cx - 62 * Math.cos(strikeRad), cy - 62 * Math.sin(strikeRad));
       ctx.lineTo(cx + 62 * Math.cos(strikeRad), cy + 62 * Math.sin(strikeRad));
       ctx.stroke();
 
-      drawRichText(ctx, `M_w = ${state.srAnim.mw.toFixed(1)}`, 10, 14, "left", 10.2);
-      drawRichText(ctx, `φ = ${Math.round(state.srAnim.strike)}°`, w - 10, 14, "right", 10.2);
-      drawRichText(ctx, isZh ? "(a) 双力偶震源四象限辐射花样" : "(a) Double-couple radiation pattern", w / 2, h - 4, "center", 10.2);
+      drawRichText(ctx, `M_w = ${state.srAnim.mw.toFixed(1)}`, 10, 15, "left", 11.0);
+      drawRichText(ctx, `φ = ${Math.round(state.srAnim.strike)}°`, w - 10, 15, "right", 11.0);
+      drawRichText(ctx, isZh ? "(a) 双力偶震源四象限辐射花样" : "(a) Double-couple radiation pattern", w / 2, h - 4, "center", 11.0);
     },
 
     // 06: Rayleigh Surface-Wave Retrograde Elliptical Particle-Motion Lagrangian Mesh
@@ -1976,15 +1994,15 @@
         ctx.stroke();
       });
 
-      drawArrowLine(ctx, x0 + 6, 26, x0 + 34, 26, "#141414");
+      drawArrowLine(ctx, x0 + 6, 27, x0 + 34, 27, "#141414");
       ctx.fillStyle = "#141414";
-      ctx.font = `italic 9.8px ${SERIF_FONT}`;
+      ctx.font = `italic 10.6px ${SERIF_FONT}`;
       ctx.textAlign = "left";
-      ctx.fillText("cR", x0 + 38, 29);
+      ctx.fillText("cR", x0 + 38, 30);
 
-      drawRichText(ctx, `V_R = ${state.wvAnim.vr.toFixed(0)} m/s`, 10, 14, "left", 10.2);
-      drawRichText(ctx, `λ_R = ${state.wvAnim.lamR.toFixed(1)} m`, w - 10, 14, "right", 10.2);
-      drawRichText(ctx, isZh ? "(a) 瑞利面波质点逆行椭圆运动与衰减" : "(a) Rayleigh retrograde elliptical motion", w / 2, h - 4, "center", 10.2);
+      drawRichText(ctx, `V_R = ${state.wvAnim.vr.toFixed(0)} m/s`, 10, 15, "left", 11.0);
+      drawRichText(ctx, `λ_R = ${state.wvAnim.lamR.toFixed(1)} m`, w - 10, 15, "right", 11.0);
+      drawRichText(ctx, isZh ? "(a) 瑞雷面波质点逆行椭圆运动与衰减" : "(a) Rayleigh retrograde elliptical motion", w / 2, h - 4, "center", 11.0);
     }
   };
 
@@ -2007,12 +2025,12 @@
           tab3: "03 · 分层场地 Vs30 与传递函数",
           tab4: "04 · 风机频率、SSI 与 1P/3P 共振",
           tab5: "05 · 震源定标与震源机制沙滩球",
-          tab6: "06 · 弹性波模量、瑞利波与网格边界",
+          tab6: "06 · 弹性波模量、瑞雷波与网格边界",
           liveTag: "物理模型与动力示意",
           pauseBtn: "暂停",
           playBtn: "播放",
           presetLbl: "内置示例波形",
-          pNear: "近断层脉冲强震波 (0.42g)",
+          pNear: "近断层脉冲强震动记录 (0.42g)",
           pFar: "远场宽频天然波 (0.24g)",
           pRicker: "Ricker子波脉冲 (2.0Hz)",
           uploadBtn: "导入本地波形（.AT2/.txt/.csv）",
@@ -2673,36 +2691,36 @@
         for (let i = 0; i < fft.amps.length; i++) ym = Math.max(ym, fft.amps[i]);
         leftSvg = renderCartesianSvg({
           xMin: 0, xMax: Math.min(25, fft.freqs[fft.freqs.length - 1] || 20), yMin: 0, yMax: ym * 1.12 || 0.1,
-          xLabel: isZh ? "频率 f (Hz)" : "Frequency f (Hz)",
-          yLabel: isZh ? "傅里叶幅值 |A(f)| (g·s)" : "Fourier amplitude |A(f)| (g·s)",
-          series: [{ x: fft.freqs, y: fft.amps, color: "#23496d", width: 1.2 }]
+          xLabel: isZh ? "频率 f (Hz)" : "Frequency, f (Hz)",
+          yLabel: isZh ? "傅里叶幅值 |A(f)| (g·s)" : "Fourier amplitude, |A(f)| (g·s)",
+          series: [{ x: fft.freqs, y: fft.amps, color: "#23496d", width: 1.25 }]
         });
       } else if (leftView === "vel") {
         const ym = ims.pgvCms * 1.15 || 1;
         leftSvg = renderCartesianSvg({
           xMin: 0, xMax: timeArr[n - 1] || 1, yMin: -ym, yMax: ym,
-          xLabel: isZh ? "时间 t (s)" : "Time t (s)",
-          yLabel: isZh ? "速度 v(t) (cm/s)" : "Velocity v(t) (cm/s)",
-          series: [{ x: timeArr, y: ims.velCms, color: "#23496d", width: 1.05 }]
+          xLabel: isZh ? "时间 t (s)" : "Time, t (s)",
+          yLabel: isZh ? "速度 v(t) (cm/s)" : "Velocity, v(t) (cm/s)",
+          series: [{ x: timeArr, y: ims.velCms, color: "#23496d", width: 1.1 }]
         });
       } else {
         const ym = ims.pgaG * 1.15 || 0.1;
         leftSvg = renderCartesianSvg({
           xMin: 0, xMax: timeArr[n - 1] || 1, yMin: -ym, yMax: ym,
-          xLabel: isZh ? "时间 t (s)" : "Time t (s)",
-          yLabel: isZh ? "加速度 a(t) (g)" : "Acceleration a(t) (g)",
-          vLines: [{ x: ims.t5, color: "#7a7a7a", label: "t_{5%}", yOff: 13.5 }, { x: ims.t95, color: "#7a7a7a", label: "t_{95%}", yOff: 13.5 }],
-          series: [{ x: timeArr, y: acc, color: "#141414", width: 0.95 }]
+          xLabel: isZh ? "时间 t (s)" : "Time, t (s)",
+          yLabel: isZh ? "加速度 a(t) (g)" : "Acceleration, a(t) (g)",
+          vLines: [{ x: ims.t5, color: "#7a7a7a", label: "t_{5%}", yOff: 15 }, { x: ims.t95, color: "#7a7a7a", label: "t_{95%}", yOff: 15 }],
+          series: [{ x: timeArr, y: acc, color: "#141414", width: 1.0 }]
         });
       }
       mountEl.querySelector("#gmChartLeft").innerHTML = leftSvg;
 
       let maxSp = 0;
       specSeries.forEach((sr) => { for (let i = 0; i < sr.y.length; i++) maxSp = Math.max(maxSp, sr.y[i]); });
-      const yLblMap = { sa: isZh ? "加速度反应谱 S_a (g)" : "Spectral acceleration S_a (g)", psv: "PSV (cm/s)", sd: "S_d (cm)" };
+      const yLblMap = { sa: isZh ? "加速度反应谱 S_a (g)" : "Spectral acceleration, S_a (g)", psv: "PSV (cm/s)", sd: "S_d (cm)" };
       mountEl.querySelector("#gmChartRight").innerHTML = renderCartesianSvg({
         xMin: 0, xMax: 5.0, yMin: 0, yMax: maxSp * 1.12 || 0.1,
-        xLabel: isZh ? "自振周期 T (s)" : "Period T (s)",
+        xLabel: isZh ? "自振周期 T (s)" : "Period, T (s)",
         yLabel: yLblMap[specKind],
         vLines: [{ x: tp, color: "#7a7a7a", label: `T_p = ${tp.toFixed(2)} s` }],
         series: specSeries
@@ -2811,16 +2829,16 @@
       }
       mountEl.querySelector("#cdChartLeft").innerHTML = renderCartesianSvg({
         xMin: 0, xMax: 6.0, yMin: 0, yMax: maxSa * 1.14 || 0.2,
-        xLabel: isZh ? "周期 T (s)" : "Period T (s)",
-        yLabel: isZh ? "地震影响系数 α(T) (g)" : "Spectral acceleration α(T) (g)",
-        vLines: [{ x: Tg, color: "#7a7a7a", label: `T_g = ${Tg} s`, yOff: 13.5 }, { x: t1, color: "#7a7a7a", label: `T_1 = ${t1} s`, yOff: 26 }],
+        xLabel: isZh ? "周期 T (s)" : "Period, T (s)",
+        yLabel: isZh ? "地震影响系数 α(T) (g)" : "Spectral acceleration, α(T) (g)",
+        vLines: [{ x: Tg, color: "#7a7a7a", label: `T_g = ${Tg} s`, yOff: 15 }, { x: t1, color: "#7a7a7a", label: `T_1 = ${t1} s`, yOff: 30 }],
         dots: [{ x: t1, y: alphaAtT1, color: "#141414", fill: "#ffffff" }],
         series: sLeft
       });
       mountEl.querySelector("#cdChartRight").innerHTML = renderCartesianSvg({
         xMin: 0, xMax: maxSd * 1.1 || 10, yMin: 0, yMax: maxSa * 1.14 || 0.2,
-        xLabel: isZh ? "谱位移 S_d (cm)" : "Spectral displacement S_d (cm)",
-        yLabel: isZh ? "谱加速度 S_a (g) [ADRS]" : "Spectral acceleration S_a (g) [ADRS]",
+        xLabel: isZh ? "谱位移 S_d (cm)" : "Spectral displacement, S_d (cm)",
+        yLabel: isZh ? "谱加速度 S_a (g) [ADRS]" : "Spectral acceleration, S_a (g) [ADRS]",
         dots: [{ x: sdAtT1, y: alphaAtT1, color: "#141414", fill: "#ffffff" }],
         series: sRight
       });
@@ -2905,8 +2923,8 @@
       profX.push(rock.vs, rock.vs); profZ.push(z, zMax);
       mountEl.querySelector("#stChartLeft").innerHTML = renderCartesianSvg({
         xMin: 0, xMax: Math.max(rock.vs, ...profX) * 1.12, yMin: 0, yMax: zMax, yInvert: true,
-        xLabel: isZh ? "剪切波速 V_s (m/s)" : "Shear-wave velocity V_s (m/s)",
-        yLabel: isZh ? "深度 z (m)" : "Depth z (m)",
+        xLabel: isZh ? "剪切波速 V_s (m/s)" : "Shear-wave velocity, V_s (m/s)",
+        yLabel: isZh ? "深度 z (m)" : "Depth, z (m)",
         series: [{ x: profX, y: profZ, color: "#141414", width: 1.5, label: "V_s(z)" }]
       });
 
@@ -2914,9 +2932,9 @@
       for (let i = 0; i < nF; i++) maxAmp = Math.max(maxAmp, res.hOutcrop[i], Math.min(res.hWithin[i], res.peakAmp * 1.6));
       mountEl.querySelector("#stChartRight").innerHTML = renderCartesianSvg({
         xMin: 0, xMax: 20, yMin: 0, yMax: maxAmp * 1.12,
-        xLabel: isZh ? "频率 f (Hz)" : "Frequency f (Hz)",
-        yLabel: isZh ? "传递函数幅值 |H(f)|" : "Transfer function |H(f)|",
-        vLines: [{ x: res.peakFreq, color: "#7a7a7a", label: `f_0 = ${res.peakFreq.toFixed(2)} Hz`, yOff: 14 }],
+        xLabel: isZh ? "频率 f (Hz)" : "Frequency, f (Hz)",
+        yLabel: isZh ? "传递函数幅值 |H(f)|" : "Transfer function, |H(f)|",
+        vLines: [{ x: res.peakFreq, color: "#7a7a7a", label: `f_0 = ${res.peakFreq.toFixed(2)} Hz`, yOff: 15 }],
         series: [
           { x: freqs, y: res.hOutcrop, color: "#141414", width: 1.45, label: isZh ? "露头基岩 |H|" : "Outcrop |H|" },
           { x: freqs, y: res.hWithin, color: "#9e2a2b", width: 1.25, dash: "4.5,3", label: isZh ? "内部基岩 |H|" : "Within |H|" }
@@ -2999,8 +3017,8 @@
       mountEl.querySelector("#wtChartLeft").innerHTML = renderCartesianSvg({
         xMin: 0, xMax: rEnd, yMin: 0, yMax: yTop,
         legendLeft: true,
-        xLabel: isZh ? "叶轮转速 Ω (rpm)" : "Rotor speed Ω (rpm)",
-        yLabel: isZh ? "频率 f (Hz)" : "Frequency f (Hz)",
+        xLabel: isZh ? "叶轮转速 Ω (rpm)" : "Rotor speed, Ω (rpm)",
+        yLabel: isZh ? "频率 f (Hz)" : "Frequency, f (Hz)",
         polygons: [
           { points: [[rpmMin, 0.9 * res.f1Pmin], [rpmMax, 0.9 * res.f1Pmax], [rpmMax, 1.1 * res.f1Pmax], [rpmMin, 1.1 * res.f1Pmin]], fill: "#d8cfc2", opacity: 0.42 },
           { points: [[rpmMin, 0.9 * res.f3Pmin], [rpmMax, 0.9 * res.f3Pmax], [rpmMax, 1.1 * res.f3Pmax], [rpmMin, 1.1 * res.f3Pmin]], fill: "#d8cfc2", opacity: 0.42 }
@@ -3022,8 +3040,8 @@
         xMin: -1.1, xMax: 1.15, yMin: 0, yMax: H * 1.04,
         xZeroLine: true,
         legendLeft: true,
-        xLabel: isZh ? "归一化模态振型 φ(z)" : "Normalized mode shape φ(z)",
-        yLabel: isZh ? "塔筒高度 z (m)" : "Elevation z (m)",
+        xLabel: isZh ? "归一化模态振型 φ(z)" : "Normalized mode shape, φ(z)",
+        yLabel: isZh ? "塔筒高度 z (m)" : "Elevation, z (m)",
         series: [
           { x: res.ssi.shape1, y: res.ssi.zNodes, color: "#141414", width: 1.55, label: isZh ? `一阶 (${res.ssi.f1.toFixed(2)} Hz)` : `Mode 1 (${res.ssi.f1.toFixed(2)} Hz)` },
           { x: res.ssi.shape2, y: res.ssi.zNodes, color: "#23496d", width: 1.3, dash: "5,3", label: isZh ? `二阶 (${res.ssi.f2.toFixed(2)} Hz)` : `Mode 2 (${res.ssi.f2.toFixed(2)} Hz)` }
@@ -3102,7 +3120,7 @@
       }
       mountEl.querySelector("#srChartRight").innerHTML = renderCartesianSvg({
         xMin: 0, xMax: fMaxPlot, yMin: 0, yMax: 1.14,
-        xLabel: isZh ? "频率 f (Hz)" : "Frequency f (Hz)",
+        xLabel: isZh ? "频率 f (Hz)" : "Frequency, f (Hz)",
         yLabel: isZh ? "Brune ω^{-2} 归一化震源谱" : "Normalized Brune ω^{-2} spectrum",
         vLines: [{ x: sc.fc_Hz, color: "#7a7a7a", label: `f_c = ${sc.fc_Hz.toFixed(2)} Hz` }],
         series: [
@@ -3168,7 +3186,7 @@
       const fmtDamp = (pas) => `${(pas / 1e3).toFixed(1)} kPa·s/m`;
 
       mountEl.querySelector("#wvKpiStrip").innerHTML = [
-        [isZh ? "瑞利面波速度 V<sub>R</sub>" : "Rayleigh Speed V<sub>R</sub>", `${wv.vr.toFixed(1)} m/s`, `V<sub>p</sub> = ${wv.vp.toFixed(0)} · V<sub>s</sub> = ${wv.vs.toFixed(0)}m/s`],
+        [isZh ? "瑞雷面波速度 V<sub>R</sub>" : "Rayleigh Speed V<sub>R</sub>", `${wv.vr.toFixed(1)} m/s`, `V<sub>p</sub> = ${wv.vp.toFixed(0)} · V<sub>s</sub> = ${wv.vs.toFixed(0)}m/s`],
         [isZh ? "剪切模量 G" : "Shear Modulus G", fmtMod(wv.G_GPa), `E = ${fmtMod(wv.E_GPa)} · ν = ${wv.nu.toFixed(3)}`],
         [isZh ? "体积模量 K" : "Bulk Modulus K", fmtMod(wv.K_GPa), `λ = ${fmtMod(wv.lam_GPa)} · M = ${fmtMod(wv.M_GPa)}`],
         [isZh ? "有限元网格 Δx<sub>FEM</sub>" : "FEM Mesh Δx<sub>FEM</sub>", `≤ ${wv.dxFem.toFixed(2)} m`, `SEM ≤ ${wv.dxSem.toFixed(1)}m · Δt ≤ ${(wv.dtFem * 1000).toFixed(2)}ms`],
@@ -3183,7 +3201,7 @@
       }
       mountEl.querySelector("#wvChartLeft").innerHTML = renderCartesianSvg({
         xMin: 0, xMax: 0.5, yMin: 0, yMax: 1.05, legendLeft: true,
-        xLabel: isZh ? "泊松比 ν" : "Poisson's ratio ν",
+        xLabel: isZh ? "泊松比 ν" : "Poisson's ratio, ν",
         yLabel: isZh ? "无量纲波速比" : "Wave-speed ratio",
         vLines: [{ x: wv.nu, color: "#7a7a7a", label: `ν = ${wv.nu.toFixed(3)}` }],
         dots: [{ x: wv.nu, y: wv.vrRatio, color: "#141414", fill: "#ffffff" }, { x: wv.nu, y: 1 / wv.vpVs, color: "#9e2a2b", fill: "#ffffff" }],
@@ -3201,9 +3219,9 @@
       }
       mountEl.querySelector("#wvChartRight").innerHTML = renderCartesianSvg({
         xMin: 0, xMax: fPlotMax, yMin: 0, yMax: (wv.vs / fMinPlot) * 1.08,
-        xLabel: isZh ? "频率 f (Hz)" : "Frequency f (Hz)",
-        yLabel: isZh ? "波长 λ (m)" : "Wavelength λ (m)",
-        vLines: [{ x: fmax, color: "#7a7a7a", label: `f_{max} = ${fmax} Hz`, yOff: 52 }],
+        xLabel: isZh ? "频率 f (Hz)" : "Frequency, f (Hz)",
+        yLabel: isZh ? "波长 λ (m)" : "Wavelength, λ (m)",
+        vLines: [{ x: fmax, color: "#7a7a7a", label: `f_{max} = ${fmax} Hz`, yOff: 68 }],
         dots: [{ x: fmax, y: wv.lamS, color: "#141414", fill: "#ffffff" }],
         series: [
           { x: fArr, y: lSArr, color: "#141414", width: 1.45, label: "λ_S = V_s / f" },

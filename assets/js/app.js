@@ -2031,15 +2031,15 @@
       ? {
           eyebrow: "期刊分级检索、自主开发计算工具与学术导航",
           title: "科研资源",
-          lead: "收录9,185本科技期刊的四川大学分级与多维分区检索系统，课题组自主开发的6项地震工程、波动力学与风电结构实时动力在线计算工具，以及全球强震波形、经典开源程序与风电/AI防灾资源导航。",
+          lead: "收录9,185本科技期刊的四川大学分级与多维分区检索系统，课题组自主开发的6项地震工程、波动力学与风电结构实时动力在线计算工具，以及全球强震动数据库、经典开源程序与风电/AI防灾资源导航。",
           chipTier: "川大期刊分级检索",
-          chipCalc: "自主开发在线工具 (6)",
-          chipPortals: "数据库与开源程序导航 (6类)",
+          chipCalc: "自主开发在线工具",
+          chipPortals: "数据库与开源程序导航",
           calcTitle: "地震工程、波动力学与风电结构在线计算工具（自主开发）",
           calcBadge: "SELF-DEVELOPED · 课题组自主研发",
-          calcSub: "内置6项实时物理动力动画演示 · 纯浏览器本地秒算 · 涵盖反应谱调幅、规范谱、场地传递函数、风机SSI与1P/3P共振、震源沙滩球及波动网格边界",
-          portalsTitle: "强震数据库、经典开源程序与风电/AI防灾导航",
-          portalsSub: "涵盖全球强震中心、朱露培教授FK/gCAP程序包、崔济东抗震工具集、NREL风电基准模型、物理引导AI及SeisMan开源手册",
+          calcSub: "内置6项实时物理动力动画演示 · 纯浏览器本地秒算 · 涵盖反应谱调幅、规范谱、场地传递函数、风机SSI与1P/3P共振、震源沙滩球及瑞雷波网格边界",
+          portalsTitle: "强震动数据库、经典开源程序与风电/AI防灾导航",
+          portalsSub: "涵盖全球强震动数据库、朱露培教授gCAP反演程序包、崔济东抗震工具集、NREL风电基准模型、物理引导AI及SeisMan开源手册",
           fieldRow: "按领域快捷浏览",
           fieldLink: "地震、土木、力学与水利相关期刊分级",
           fieldSub: (n) => `共${n}本·按川大分级B→C→D→E排列`,
@@ -2083,14 +2083,14 @@
           eyebrow: "Journal Tiers, Self-Developed Calculators & Open-Science Portals",
           title: "Resources",
           lead: "Searchable grading and quartile query across 9,185 scientific journals, six self-developed interactive calculators with real-time physics animations for earthquake, wave-mechanics, and wind-turbine engineering, and curated community databases and open-source software portals.",
-          chipTier: "Journal Tiers (9,185)",
-          chipCalc: "Self-Developed Calculators (6)",
-          chipPortals: "Databases & Open-Source (6)",
+          chipTier: "Journal Tiers Query",
+          chipCalc: "Self-Developed Calculators",
+          chipPortals: "Databases & Open-Source",
           calcTitle: "Self-Developed Earthquake, Wave-Mechanics & Wind-Turbine Calculators",
           calcBadge: "SELF-DEVELOPED · IN-HOUSE SUITE",
           calcSub: "6 browser-native engineering solvers with live 60-FPS physics animations · Response spectra & scaling · GB 50011 / ASCE 7 · 1D site transfer · Wind-turbine SSI & 1P/3P · Source beachball · Wave moduli & mesh",
-          portalsTitle: "Databases, Classic Solvers & Wind / AI-for-Hazard Toolkits",
-          portalsSub: "Global waveform archives, Prof. Lupei Zhu's FK/gCAP packages, JDCUI tools, NREL/IEA wind-turbine models, physics-guided AI & Seismo-Learn manuals",
+          portalsTitle: "Strong-Motion Databases, Classic Solvers & Wind / AI-for-Hazard Toolkits",
+          portalsSub: "Global strong-motion databases, Prof. Lupei Zhu's gCAP packages, JDCUI tools, NREL/IEA wind-turbine models, physics-guided AI & Seismo-Learn manuals",
           fieldRow: "Browse by field",
           fieldLink: "Journals in Earthquake, Civil, Mechanics & Hydraulic Engineering",
           fieldSub: (n) => `${n} journals · ordered by SCU tier B → C → D → E`,
@@ -2355,7 +2355,7 @@
       let activeXr = 0;
       let activeCat = -1;
       let query = "";
-      let shown = 15;
+      let shown = 10;
       try {
         const q0 = new URLSearchParams(window.location.search).get("q");
         if (q0) query = q0.trim().toLowerCase();
@@ -2444,7 +2444,7 @@
       });
       inp.addEventListener("input", (e) => {
         query = e.target.value.trim().toLowerCase();
-        shown = query ? 60 : 15;
+        shown = query ? 60 : 10;
         draw();
       });
       document.getElementById("tierMore").addEventListener("click", () => {
@@ -2461,8 +2461,78 @@
     US: "美国", GB: "英国", CA: "加拿大", AU: "澳大利亚", SG: "新加坡",
     JP: "日本", KR: "韩国", DE: "德国", FR: "法国", IT: "意大利",
     CH: "瑞士", NL: "荷兰", SE: "瑞典", NO: "挪威", DK: "丹麦",
-    ES: "西班牙",NZ: "新西兰", IN: "印度", AE: "阿联酋"
+    ES: "西班牙", NZ: "新西兰", IN: "印度", AE: "阿联酋", LT: "立陶宛",
+    PL: "波兰", FI: "芬兰", AT: "奥地利", BE: "比利时", PT: "葡萄牙",
+    IE: "爱尔兰", GR: "希腊", CZ: "捷克", HU: "匈牙利", RO: "罗马尼亚",
+    EE: "爱沙尼亚", LV: "拉脱维亚", RU: "俄罗斯", TR: "土耳其", IL: "以色列",
+    SA: "沙特阿拉伯", TH: "泰国", MY: "马来西亚", ID: "印度尼西亚", VN: "越南",
+    PH: "菲律宾", BR: "巴西", MX: "墨西哥", CL: "智利", AR: "阿根廷", ZA: "南非"
   };
+
+  const COUNTRY_NAME_TO_ISO = {
+    "republic of lithuania": "LT", "lithuania": "LT",
+    "republic of korea": "KR", "south korea": "KR",
+    "united states": "US", "united states of america": "US",
+    "united kingdom": "GB", "people's republic of china": "CN", "china": "CN",
+    "hong kong": "HK", "taiwan": "TW", "macao": "MO", "macau": "MO",
+    "japan": "JP", "singapore": "SG", "germany": "DE", "france": "FR",
+    "canada": "CA", "australia": "AU", "netherlands": "NL", "switzerland": "CH",
+    "italy": "IT", "spain": "ES", "sweden": "SE", "norway": "NO",
+    "republic of poland": "PL", "poland": "PL", "republic of estonia": "EE", "republic of latvia": "LV"
+  };
+
+  const CITY_ZH = {
+    "Tokyo": "东京", "Osaka": "大阪", "Kyoto": "京都", "Yokohama": "横滨",
+    "Chengdu": "成都", "Beijing": "北京", "Shanghai": "上海", "Tianjin": "天津",
+    "Guangzhou": "广州", "Shenzhen": "深圳", "Wuhan": "武汉", "Xi'an": "西安",
+    "Chongqing": "重庆", "Hangzhou": "杭州", "Nanjing": "南京", "Harbin": "哈尔滨",
+    "Hong Kong": "香港", "Taipei": "台北", "Singapore": "新加坡", "Seoul": "首尔",
+    "Vilnius": "维尔纽斯", "Kaunas": "考纳斯", "Los Angeles": "洛杉矶", "San Jose": "圣何塞",
+    "San Francisco": "旧金山", "New York": "纽约", "Seattle": "西雅图", "Chicago": "芝加哥",
+    "Boston": "波士顿", "Dallas": "达拉斯", "Ashburn": "阿什本", "London": "伦敦",
+    "Frankfurt": "法兰克福", "Frankfurt am Main": "法兰克福", "Paris": "巴黎", "Amsterdam": "阿姆斯特丹",
+    "Zurich": "苏黎世", "Sydney": "悉尼", "Melbourne": "墨尔本", "Toronto": "多伦多", "Vancouver": "温哥华"
+  };
+
+  let _intlRegionZh = null;
+  let _intlRegionEn = null;
+  try {
+    if (typeof Intl !== "undefined" && typeof Intl.DisplayNames === "function") {
+      _intlRegionZh = new Intl.DisplayNames(["zh-CN"], { type: "region" });
+      _intlRegionEn = new Intl.DisplayNames(["en"], { type: "region" });
+    }
+  } catch (e) {}
+
+  function resolveCountryName(rawCode, rawNameEn, isZh) {
+    let code = String(rawCode || "").trim().toUpperCase();
+    const normEn = String(rawNameEn || "").trim();
+    if (!/^[A-Z]{2}$/.test(code) && normEn) {
+      code = COUNTRY_NAME_TO_ISO[normEn.toLowerCase()] || "";
+    }
+    if (isZh) {
+      if (code && COUNTRY_ZH[code]) return COUNTRY_ZH[code];
+      const byName = COUNTRY_NAME_TO_ISO[normEn.toLowerCase()];
+      if (byName && COUNTRY_ZH[byName]) return COUNTRY_ZH[byName];
+      const useCode = code || byName;
+      if (useCode && _intlRegionZh) {
+        try {
+          const translated = _intlRegionZh.of(useCode);
+          if (translated && translated.toUpperCase() !== useCode) return translated;
+        } catch (e) {}
+      }
+      return normEn.replace(/^Republic of\s+/i, "") || code || "未知地区";
+    }
+    if (/^Republic of\s+/i.test(normEn)) {
+      if (code && _intlRegionEn) {
+        try {
+          const cleanEn = _intlRegionEn.of(code);
+          if (cleanEn) return cleanEn;
+        } catch (e) {}
+      }
+      return normEn.replace(/^Republic of\s+/i, "");
+    }
+    return normEn || (code && _intlRegionEn ? _intlRegionEn.of(code) : code);
+  }
 
   function isoToFlag(cc) {
     const code = String(cc || "").trim().toUpperCase();
@@ -2597,7 +2667,7 @@
       listEl.innerHTML = sorted
         .slice(0, 5)
         .map((r) => {
-          const label = zh ? COUNTRY_ZH[r.code] || r.nameEn : r.nameEn;
+          const label = resolveCountryName(r.code, r.nameEn, zh);
           const pct = Math.max(8, Math.round((r.hits / totalForPct) * 100));
           return `
             <li class="visitor-region-row">
@@ -2616,8 +2686,11 @@
     if (footEl) {
       if (visitorState.sessionGeo && visitorState.sessionGeo.country) {
         const g = visitorState.sessionGeo;
-        const cName = zh ? COUNTRY_ZH[g.code] || g.country : g.country;
-        const locStr = g.city && g.city !== g.country ? `${g.city}, ${cName}` : cName;
+        const cName = resolveCountryName(g.code, g.country, zh);
+        const cityStr = zh ? (CITY_ZH[g.city] || g.city) : g.city;
+        const locStr = cityStr && cityStr !== g.country && cityStr !== cName
+          ? (zh && /[\u4e00-\u9fff]/.test(cityStr) ? `${cName}·${cityStr}` : `${cityStr}, ${cName}`)
+          : cName;
         footEl.innerHTML = `<span>${zh ? "当前访问位置：" : "Current session: "}<strong>${isoToFlag(g.code)} ${escapeAttr(locStr)}</strong></span>`;
       } else {
         footEl.innerHTML = `<span>${zh ? "统计范围：全站5个页面实时累计" : "Scope: Live count across all 5 site pages"}</span>`;

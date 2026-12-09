@@ -3370,21 +3370,22 @@ html.dark .tier-searchbox-icon, html.dark .tier-searchbox-tag { color: #8fb3e0; 
 .stools-anim-badge {
   display: inline-flex;
   align-items: center;
-  font-family: "Times New Roman", "Songti SC", "Noto Serif SC", Georgia, serif;
+  font-family: Arial, Helvetica, Inter, "Noto Sans SC", "PingFang SC", sans-serif;
   font-size: 0.78rem;
   font-weight: 500;
-  color: #141414;
+  color: #1f2328;
   letter-spacing: 0.01em;
 }
 
 .stools-anim-toggle {
-  font-family: "Times New Roman", "Songti SC", "Noto Serif SC", Georgia, serif;
-  font-size: 0.73rem;
-  padding: 0.06rem 0.44rem;
+  font-family: Arial, Helvetica, Inter, "Noto Sans SC", "PingFang SC", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.08rem 0.46rem;
   border: 0.85px solid #bfb9ad;
   border-radius: 2px;
   background: #ffffff;
-  color: #24292f;
+  color: #1f2328;
   cursor: pointer;
 }
 
