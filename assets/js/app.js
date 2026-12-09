@@ -2007,13 +2007,30 @@
     document.head.appendChild(sc);
   }
 
-  function loadJournalData(cb) {
-    if (window.JOURNAL_DATA) return cb(window.JOURNAL_DATA);
-    const sc = document.createElement("script");
-    sc.src = "assets/js/journal-data.js?v=2c37dd501ad5";
-    sc.onload = () => cb(window.JOURNAL_DATA);
-    sc.onerror = () => cb(null);
-    document.head.appendChild(sc);
+  const JOURNAL_API_BASE = "https://api.mengtaowu.com";
+  let _journalMetaCache = null;
+  let _journalCuratedCache = {};
+
+  function loadJournalMeta(cb) {
+    if (_journalMetaCache) return cb(_journalMetaCache);
+    fetch(`${JOURNAL_API_BASE}/meta`, { method: "GET", mode: "cors" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d) => {
+        _journalMetaCache = d;
+        cb(d);
+      })
+      .catch(() => cb(null));
+  }
+
+  function loadJournalCurated(kind, cb) {
+    if (_journalCuratedCache[kind]) return cb(_journalCuratedCache[kind]);
+    fetch(`${JOURNAL_API_BASE}/curated?kind=${encodeURIComponent(kind)}`, { method: "GET", mode: "cors" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d) => {
+        _journalCuratedCache[kind] = d;
+        cb(d);
+      })
+      .catch(() => cb(null));
   }
 
   function stripHtmlTags(htmlStr) {
@@ -2069,9 +2086,10 @@
           xrAny: "新锐分区不限",
           zone: (n) => `${n}区`,
           th: ["ISSN", "期刊", "学科大类", "川大分级", "中科院2025", "新锐2026", "JCR 2025"],
-          count: (n) => `共${n.toLocaleString()}本期刊`,
+          count: (n, shownN) => (n > shownN ? `共匹配${n.toLocaleString()}本（显示前${shownN}本，请输入关键词精确检索）` : `共${n.toLocaleString()}本期刊`),
           more: "显示更多",
           none: "未找到符合条件的期刊。",
+          loading: "正在检索云端期刊库…",
           journals: "本",
           note: "数据来源：四川大学图书馆期刊分级查询系统（高质量科技期刊及学术会议分级参考方案，暂行，2022版，截至2026年12月仍在执行）；中科院分区为2025年升级版大类分区（含Top期刊标记），新锐分区为2026年版大类分区，JCR影响因子与分区为2025年版（多类别取最优分区），均按ISSN关联，整理自开源数据集hitfyd/ShowJCR（GPL-3.0）。仅供参考，以各官方查询系统为准。",
           defs: [
@@ -2120,9 +2138,10 @@
           xrAny: "Any Xinrui zone",
           zone: (n) => `Zone ${n}`,
           th: ["ISSN", "Journal", "Discipline", "SCU Tier", "CAS 2025", "Xinrui 2026", "JCR 2025"],
-          count: (n) => `${n.toLocaleString()} journals`,
+          count: (n, shownN) => (n > shownN ? `${n.toLocaleString()} matches (showing top ${shownN}; refine query to narrow down)` : `${n.toLocaleString()} journals`),
           more: "Show more",
           none: "No journals match the current query.",
+          loading: "Querying cloud journal index…",
           journals: "journals",
           note: "Sources: Sichuan University Library journal grading system (Provisional Reference Scheme for High-Quality Scientific Journals and Academic Conferences, 2022 edition, in force as of December 2026). CAS zones are the 2025 upgraded-edition major-category zones (with the Top-journal flag), Xinrui zones are the 2026 major-category zones, and JCR impact factors and quartiles are the 2025 edition (best quartile across categories), all joined by ISSN from the open dataset hitfyd/ShowJCR (GPL-3.0). For reference only; the official systems prevail.",
           defs: [
@@ -2247,110 +2266,122 @@
       if (ST && mountEl) ST.mount(mountEl, currentLang);
     });
 
-    loadJournalData((JD) => {
+    loadJournalMeta((META) => {
       const body = document.getElementById("tierBody");
-      if (!JD) {
+      const moreBtn = document.getElementById("tierMore");
+      if (moreBtn) moreBtn.style.display = "none";
+      if (!META) {
         body.innerHTML = `<tr><td colspan="7" class="tier-empty">${L.none}</td></tr>`;
         return;
       }
-      const catNames = JD.cats[isZh ? "zh" : "en"];
-      const tiers = JD.tiers;
-      const rows = JD.rows.slice().sort((a, b) => a[4] - b[4] || b[5] - a[5]);
-      const tierCounts = tiers.map((_, i) => rows.filter((r) => r[4] === i).length);
+      const catNames = META.cats[isZh ? "zh" : "en"];
+      const tiers = META.tiers;
+      const tierCounts = META.tierCounts || [];
+
       const fieldBtn = document.getElementById("fieldListBtn");
       if (fieldBtn) {
         fieldBtn.addEventListener("click", () => {
-          const idx = window.JOURNAL_FIELD || [];
-          const fr = idx.map((i) => JD.rows[i]).filter(Boolean);
-          const zoneTxt = (z) => (z ? L.zone(z) : "—");
-          const groups = [2, 3, 4, 5]
-            .map((ti) => {
-              const g = fr.filter((r) => r[4] === ti).sort((a, b) => b[5] - a[5] || a[0].localeCompare(b[0]));
-              if (!g.length) return "";
-              return `
-                <div class="field-group">
-                  <h4 class="field-group-head"><span class="tier-badge tier-${tiers[ti]}">${tiers[ti]}</span><span class="field-group-count">${g.length}</span></h4>
-                  <table class="tier-table field-table">
-                    <thead><tr>${L.fieldTh.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
-                    <tbody>
-                      ${g
-                        .map(
-                          (r) => `<tr>
-                        <td><div class="tier-title">${escapeAttr(r[0])}</div></td>
-                        <td class="tier-zone">${zoneTxt(r[7])}${r[8] ? ` <span class="tier-top">Top</span>` : ""}</td>
-                        <td class="tier-zone">${zoneTxt(r[9])}</td>
-                        <td class="mono-cell">${r[5] ? `IF ${r[5].toFixed(1)}` : "—"}${r[6] ? ` · Q${r[6]}` : ""}</td>
-                      </tr>`
-                        )
-                        .join("")}
-                    </tbody>
-                  </table>
-                </div>`;
-            })
-            .join("");
-          openAcademicModal({ title: L.fieldLink, subtitle: L.fieldSub(fr.length), wide: true, triggerEl: fieldBtn, bodyHtml: groups });
-        });
-      }
-      const aiBtn = document.getElementById("aiListBtn");
-      if (aiBtn) {
-        aiBtn.addEventListener("click", () => {
-          const AI = window.JOURNAL_AI || { journals: [], ccf: {}, confs: [] };
-          const zoneTxt = (z) => (z ? L.zone(z) : "—");
-          const jr = AI.journals.map((i) => [i, JD.rows[i]]).filter((x) => x[1]);
-          const jGroups = [2, 3, 4, 5]
-            .map((ti) => {
-              const g = jr.filter((x) => x[1][4] === ti).sort((a, b) => b[1][5] - a[1][5] || a[1][0].localeCompare(b[1][0]));
-              if (!g.length) return "";
-              return `
-                <div class="field-group">
-                  <h4 class="field-group-head"><span class="tier-badge tier-${tiers[ti]}">${tiers[ti]}</span><span class="field-group-count">${g.length}</span></h4>
-                  <table class="tier-table field-table">
-                    <thead><tr>${L.aiTh.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
-                    <tbody>${g
-                      .map(([i, r]) => `<tr>
-                        <td><div class="tier-title">${escapeAttr(r[0])}</div></td>
-                        <td class="tier-zone">${AI.ccf[String(i)] ? "CCF-" + AI.ccf[String(i)] : "—"}</td>
-                        <td class="tier-zone">${zoneTxt(r[7])}${r[8] ? ` <span class="tier-top">Top</span>` : ""}</td>
-                        <td class="mono-cell">${r[5] ? `IF ${r[5].toFixed(1)}` : "—"}${r[6] ? ` · Q${r[6]}` : ""}</td>
-                      </tr>`)
-                      .join("")}</tbody>
-                  </table>
-                </div>`;
-            })
-            .join("");
-          const cGroups = ["A", "B"]
-            .map((cl) => {
-              const g = AI.confs.filter((c) => c[2] === cl);
-              if (!g.length) return "";
-              return `
-                <div class="field-group">
-                  <h4 class="field-group-head"><span class="tier-badge tier-B">CCF-${cl}</span><span class="field-group-count">${g.length}</span></h4>
-                  <table class="tier-table field-table conf-table">
-                    <thead><tr>${L.aiCTh.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
-                    <tbody>${g
-                      .map((c) => `<tr>
-                        <td><div class="tier-title">${escapeAttr(c[0])}</div></td>
-                        <td class="tier-cat">${escapeAttr(c[1])}</td>
-                        <td class="tier-cat">${escapeAttr(isZh ? c[4] : c[3])}</td>
-                        <td class="tier-zone">${L.ccfEq(cl)}</td>
-                      </tr>`)
-                      .join("")}</tbody>
-                  </table>
-                </div>`;
-            })
-            .join("");
-          openAcademicModal({
-            title: L.aiLink,
-            subtitle: L.aiSub(jr.length, AI.confs.length),
-            wide: true,
-            triggerEl: aiBtn,
-            bodyHtml: `<h3 class="field-section-title">${L.aiC}</h3><p class="tier-note" style="margin:0 0 0.8rem 0;">${L.aiNote}</p>${cGroups}<h3 class="field-section-title">${L.aiJ}</h3>${jGroups}`
+          loadJournalCurated("field", (payload) => {
+            const fr = (payload && payload.rows) || [];
+            const zoneTxt = (z) => (z ? L.zone(z) : "—");
+            const groups = [2, 3, 4, 5]
+              .map((ti) => {
+                const g = fr.filter((r) => r[4] === ti).sort((a, b) => b[5] - a[5] || a[0].localeCompare(b[0]));
+                if (!g.length) return "";
+                return `
+                  <div class="field-group">
+                    <h4 class="field-group-head"><span class="tier-badge tier-${tiers[ti]}">${tiers[ti]}</span><span class="field-group-count">${g.length}</span></h4>
+                    <table class="tier-table field-table">
+                      <thead><tr>${L.fieldTh.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
+                      <tbody>
+                        ${g
+                          .map(
+                            (r) => `<tr>
+                          <td><div class="tier-title">${escapeAttr(r[0])}</div></td>
+                          <td class="tier-zone">${zoneTxt(r[7])}${r[8] ? ` <span class="tier-top">Top</span>` : ""}</td>
+                          <td class="tier-zone">${zoneTxt(r[9])}</td>
+                          <td class="mono-cell">${r[5] ? `IF ${r[5].toFixed(1)}` : "—"}${r[6] ? ` · Q${r[6]}` : ""}</td>
+                        </tr>`
+                          )
+                          .join("")}
+                      </tbody>
+                    </table>
+                  </div>`;
+              })
+              .join("");
+            openAcademicModal({ title: L.fieldLink, subtitle: L.fieldSub(fr.length), wide: true, triggerEl: fieldBtn, bodyHtml: groups || `<p class="tier-note">${L.none}</p>` });
           });
         });
       }
+
+      const aiBtn = document.getElementById("aiListBtn");
+      if (aiBtn) {
+        aiBtn.addEventListener("click", () => {
+          loadJournalCurated("ai", (AI) => {
+            const jr = (AI && AI.journals) || [];
+            const confs = (AI && AI.confs) || [];
+            const zoneTxt = (z) => (z ? L.zone(z) : "—");
+            const jGroups = [2, 3, 4, 5]
+              .map((ti) => {
+                const g = jr.filter((x) => x.row && x.row[4] === ti).sort((a, b) => b.row[5] - a.row[5] || a.row[0].localeCompare(b.row[0]));
+                if (!g.length) return "";
+                return `
+                  <div class="field-group">
+                    <h4 class="field-group-head"><span class="tier-badge tier-${tiers[ti]}">${tiers[ti]}</span><span class="field-group-count">${g.length}</span></h4>
+                    <table class="tier-table field-table">
+                      <thead><tr>${L.aiTh.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
+                      <tbody>${g
+                        .map((x) => {
+                          const r = x.row;
+                          return `<tr>
+                          <td><div class="tier-title">${escapeAttr(r[0])}</div></td>
+                          <td class="tier-zone">${x.ccf ? "CCF-" + escapeAttr(x.ccf) : "—"}</td>
+                          <td class="tier-zone">${zoneTxt(r[7])}${r[8] ? ` <span class="tier-top">Top</span>` : ""}</td>
+                          <td class="mono-cell">${r[5] ? `IF ${r[5].toFixed(1)}` : "—"}${r[6] ? ` · Q${r[6]}` : ""}</td>
+                        </tr>`;
+                        })
+                        .join("")}</tbody>
+                    </table>
+                  </div>`;
+              })
+              .join("");
+            const cGroups = ["A", "B"]
+              .map((cl) => {
+                const g = confs.filter((c) => c[2] === cl);
+                if (!g.length) return "";
+                return `
+                  <div class="field-group">
+                    <h4 class="field-group-head"><span class="tier-badge tier-B">CCF-${cl}</span><span class="field-group-count">${g.length}</span></h4>
+                    <table class="tier-table field-table conf-table">
+                      <thead><tr>${L.aiCTh.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
+                      <tbody>${g
+                        .map((c) => `<tr>
+                          <td><div class="tier-title">${escapeAttr(c[0])}</div></td>
+                          <td class="tier-cat">${escapeAttr(c[1])}</td>
+                          <td class="tier-cat">${escapeAttr(isZh ? c[4] : c[3])}</td>
+                          <td class="tier-zone">${L.ccfEq(cl)}</td>
+                        </tr>`)
+                        .join("")}</tbody>
+                    </table>
+                  </div>`;
+              })
+              .join("");
+            openAcademicModal({
+              title: L.aiLink,
+              subtitle: L.aiSub(jr.length, confs.length),
+              wide: true,
+              triggerEl: aiBtn,
+              bodyHtml: `<h3 class="field-section-title">${L.aiC}</h3><p class="tier-note" style="margin:0 0 0.8rem 0;">${L.aiNote}</p>${cGroups}<h3 class="field-section-title">${L.aiJ}</h3>${jGroups}`
+            });
+          });
+        });
+      }
+
       root.querySelectorAll(".tier-def-count").forEach((el) => {
         const idx = tiers.indexOf(el.getAttribute("data-tier"));
-        el.textContent = isZh ? `（${tierCounts[idx].toLocaleString()}本）` : `(${tierCounts[idx].toLocaleString()} ${L.journals})`;
+        if (idx >= 0 && tierCounts[idx] != null) {
+          el.textContent = isZh ? `（${tierCounts[idx].toLocaleString()}本）` : `(${tierCounts[idx].toLocaleString()} ${L.journals})`;
+        }
       });
 
       let activeTier = -1;
@@ -2359,7 +2390,8 @@
       let activeXr = 0;
       let activeCat = -1;
       let query = "";
-      let shown = 10;
+      let reqSeq = 0;
+      let debounceTimer = null;
       try {
         const q0 = new URLSearchParams(window.location.search).get("q");
         if (q0) query = q0.trim().toLowerCase();
@@ -2381,43 +2413,47 @@
       const inp = document.getElementById("tierSearch");
       inp.value = query;
 
-      function matches(r) {
-        if (activeTier >= 0 && r[4] !== activeTier) return false;
-        if (activeQ && r[6] !== activeQ) return false;
-        if (activeCas && r[7] !== activeCas) return false;
-        if (activeXr && r[9] !== activeXr) return false;
-        if (activeCat >= 0 && r[3] !== activeCat) return false;
-        if (query) {
-          const hay = `${r[0]} ${r[1]} ${r[2]}`.toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        return true;
-      }
-
       function draw() {
-        const list = rows.filter(matches);
-        document.getElementById("tierCount").textContent = L.count(list.length);
-        if (!list.length) {
-          body.innerHTML = `<tr><td colspan="7" class="tier-empty">${L.none}</td></tr>`;
-          document.getElementById("tierMore").style.display = "none";
-          return;
-        }
-        body.innerHTML = list
-          .slice(0, shown)
-          .map(
-            (r) => `
-          <tr>
-            <td class="mono-cell">${escapeAttr(r[2])}</td>
-            <td><div class="tier-title">${escapeAttr(r[0])}</div>${r[1] ? `<div class="tier-abbr">${escapeAttr(r[1])}</div>` : ""}</td>
-            <td class="tier-cat">${escapeAttr(catNames[r[3]])}</td>
-            <td><span class="tier-badge tier-${tiers[r[4]].replace("-", "m")}">${tiers[r[4]]}</span></td>
-            <td class="tier-zone">${r[7] ? `${L.zone(r[7])}${r[8] ? ` <span class="tier-top">Top</span>` : ""}` : "—"}</td>
-            <td class="tier-zone">${r[9] ? L.zone(r[9]) : "—"}</td>
-            <td class="mono-cell">${r[5] ? `IF ${r[5].toFixed(1)}` : "—"}${r[6] ? ` · Q${r[6]}` : ""}</td>
-          </tr>`
-          )
-          .join("");
-        document.getElementById("tierMore").style.display = list.length > shown ? "inline-block" : "none";
+        const seq = ++reqSeq;
+        const qs = new URLSearchParams();
+        if (query) qs.set("q", query);
+        if (activeTier >= 0) qs.set("tier", String(activeTier));
+        if (activeCat >= 0) qs.set("cat", String(activeCat));
+        if (activeQ > 0) qs.set("jcr", String(activeQ));
+        if (activeCas > 0) qs.set("cas", String(activeCas));
+        if (activeXr > 0) qs.set("xr", String(activeXr));
+
+        fetch(`${JOURNAL_API_BASE}/search?${qs.toString()}`, { method: "GET", mode: "cors" })
+          .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+          .then((res) => {
+            if (seq !== reqSeq) return;
+            const list = (res && res.items) || [];
+            const total = (res && typeof res.total === "number") ? res.total : list.length;
+            const countEl = document.getElementById("tierCount");
+            if (countEl) countEl.textContent = L.count(total, list.length);
+            if (!list.length) {
+              body.innerHTML = `<tr><td colspan="7" class="tier-empty">${L.none}</td></tr>`;
+              return;
+            }
+            body.innerHTML = list
+              .map(
+                (r) => `
+              <tr>
+                <td class="mono-cell">${escapeAttr(r[2])}</td>
+                <td><div class="tier-title">${escapeAttr(r[0])}</div>${r[1] ? `<div class="tier-abbr">${escapeAttr(r[1])}</div>` : ""}</td>
+                <td class="tier-cat">${escapeAttr(catNames[r[3]])}</td>
+                <td><span class="tier-badge tier-${tiers[r[4]].replace("-", "m")}">${tiers[r[4]]}</span></td>
+                <td class="tier-zone">${r[7] ? `${L.zone(r[7])}${r[8] ? ` <span class="tier-top">Top</span>` : ""}` : "—"}</td>
+                <td class="tier-zone">${r[9] ? L.zone(r[9]) : "—"}</td>
+                <td class="mono-cell">${r[5] ? `IF ${r[5].toFixed(1)}` : "—"}${r[6] ? ` · Q${r[6]}` : ""}</td>
+              </tr>`
+              )
+              .join("");
+          })
+          .catch(() => {
+            if (seq !== reqSeq) return;
+            body.innerHTML = `<tr><td colspan="7" class="tier-empty">${L.none}</td></tr>`;
+          });
       }
 
       pills.addEventListener("click", (e) => {
@@ -2426,16 +2462,14 @@
         pills.querySelectorAll(".filter-pill").forEach((x) => x.classList.remove("active"));
         b.classList.add("active");
         activeTier = Number(b.getAttribute("data-tier-idx"));
-        shown = 30;
         draw();
       });
-      const bindZone = (el, setter) => el.addEventListener("change", () => { setter(Number(el.value)); shown = 30; draw(); });
+      const bindZone = (el, setter) => el.addEventListener("change", () => { setter(Number(el.value)); draw(); });
       bindZone(casSel, (v) => (activeCas = v));
       bindZone(xrSel, (v) => (activeXr = v));
       bindZone(jcrSel, (v) => (activeQ = v));
       sel.addEventListener("change", () => {
         activeCat = Number(sel.value);
-        shown = 30;
         draw();
       });
       document.addEventListener("keydown", (e) => {
@@ -2448,12 +2482,8 @@
       });
       inp.addEventListener("input", (e) => {
         query = e.target.value.trim().toLowerCase();
-        shown = query ? 60 : 10;
-        draw();
-      });
-      document.getElementById("tierMore").addEventListener("click", () => {
-        shown += 80;
-        draw();
+        if (debounceTimer) clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(draw, 140);
       });
       draw();
     });
