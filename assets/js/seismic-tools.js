@@ -81,8 +81,8 @@
       return {
         dt,
         acc,
-        labelEn: "Near-Fault Pulse-Like Broadband Record (Tp ≈ 1.35 s, PGA = 0.420g)",
-        labelZh: "近断层脉冲型宽频强震动记录（Tp≈1.35s，PGA=0.420g）"
+        labelEn: "Synthetic Near-Fault Pulse-Like Broadband Motion (Tp ≈ 1.35 s, PGA = 0.420g)",
+        labelZh: "近断层脉冲型宽频合成地震动（Tp≈1.35s，PGA=0.420g）"
       };
     }
 
@@ -107,8 +107,8 @@
     return {
       dt,
       acc,
-      labelEn: "Far-Field Broadband Ground Motion (25 s, PGA = 0.240g)",
-      labelZh: "远场宽频地震动时程（25s，PGA=0.240g）"
+      labelEn: "Synthetic Far-Field Broadband Motion (25 s, PGA = 0.240g)",
+      labelZh: "远场宽频合成地震动时程（25s，PGA=0.240g）"
     };
   }
 
@@ -2020,18 +2020,18 @@
 
     const T = isZh
       ? {
-          tab1: "01 · 地震波反应谱与选波调幅",
+          tab1: "01 · 地震动反应谱与选波调幅",
           tab2: "02 · 抗震规范设计反应谱对比",
           tab3: "03 · 分层场地 Vs30 与传递函数",
           tab4: "04 · 风机频率、SSI 与 1P/3P 共振",
           tab5: "05 · 震源定标与震源机制沙滩球",
-          tab6: "06 · 弹性波模量、瑞雷波与网格边界",
+          tab6: "06 · 弹性波模量、瑞雷波与网格/人工边界",
           liveTag: "物理模型与动力示意",
           pauseBtn: "暂停",
           playBtn: "播放",
-          presetLbl: "内置示例波形",
-          pNear: "近断层脉冲强震动记录 (0.42g)",
-          pFar: "远场宽频天然波 (0.24g)",
+          presetLbl: "内置示例地震动",
+          pNear: "近断层脉冲型合成波 (0.42g)",
+          pFar: "远场宽频合成波 (0.24g)",
           pRicker: "Ricker子波脉冲 (2.0Hz)",
           uploadBtn: "导入本地波形（.AT2/.txt/.csv）",
           dtLbl: "采样间隔 Δt (s)",
@@ -2046,7 +2046,7 @@
           scaleMatchChk: "匹配 GB 50011 目标谱调幅（8度0.20g中震II类2组）",
           expCsv: "导出数据 CSV",
           expSvg: "下载矢量图 SVG",
-          dropHint: "课题组自主研发 · 支持直接拖入 PEER NGA-West2 (.AT2) 或单/双列文本；已启用线性去趋势与短周期加密子步积分",
+          dropHint: "支持直接拖入 PEER NGA-West2 (.AT2) 或单/双列文本；已启用线性去趋势与短周期加密子步积分",
           // Tool 2
           intLbl: "设防烈度（GB 50011）",
           lvlLbl: "地震水准",
@@ -2062,7 +2062,7 @@
           asceToggle: "叠加 ASCE 7-22 设计谱对比",
           // Tool 3
           profPreset: "典型场地剖面预设",
-          prBasin: "川西/平原软弱沉积场地（III类）",
+          prBasin: "盆地/平原软弱沉积场地（III类）",
           prStiff: "浅覆中硬土层–基岩场地（II类）",
           prMarine: "滨海深厚软土饱和场地（IV类）",
           addLayer: "+ 新增土层",
@@ -2081,12 +2081,12 @@
           wtHLbl: "塔筒高度 H (m)",
           wtDbLbl: "底部外径 Db (m)",
           wtDtLbl: "顶部外径 Dt (m)",
-          wtTbLbl: "底壁厚 tb (mm)",
-          wtRnaLbl: "机舱叶轮质量 (t)",
+          wtTbLbl: "底部壁厚 tb (mm)",
+          wtRnaLbl: "机舱–叶轮组件质量 (t)",
           wtFndLbl: "基础与SSI类型",
-          wfMono: "嵌固柔性单桩基础 (SSI)",
-          wfFoot: "山区扩展重力基础 (SSI)",
-          wfFixed: "刚性地基固结 (无SSI)",
+          wfMono: "柔性单桩基础（考虑SSI）",
+          wfFoot: "山区扩展重力基础（考虑SSI）",
+          wfFixed: "刚性固端（不考虑SSI）",
           wtVsLbl: "地基剪切波速 Vs (m/s)",
           wtRpmLbl: "额定转速区间 (rpm)",
           // Tool 5 (Source)
@@ -2100,7 +2100,7 @@
           strikeLbl: "走向 Strike φ (°)",
           dipLbl: "倾角 Dip δ (°)",
           rakeLbl: "滑动角 Rake λ (°)",
-          betaLbl: "震源波速 β (km/s)",
+          betaLbl: "震源区剪切波速 β (km/s)",
           // Tool 6 (Wave)
           matPresetLbl: "典型岩土/工程介质预设",
           mpClay: "软弱饱和黏土（Vs=150, Vp=1450）",
@@ -2110,7 +2110,7 @@
           mpConc: "C40结构混凝土（E=32.5GPa, ν=0.20）",
           inModeLbl: "输入参数对",
           imVel: "波速输入 (Vp, Vs, ρ)",
-          imMod: "工程模量输入 (E, ν, ρ)",
+          imMod: "弹性模量输入 (E, ν, ρ)",
           fmaxLbl: "最高模拟频率 f_max (Hz)",
           rbLbl: "人工边界半径 R_b (m)",
           dimLbl: "人工边界维度"
@@ -2125,9 +2125,9 @@
           liveTag: "Physical schematic",
           pauseBtn: "Pause",
           playBtn: "Play",
-          presetLbl: "Benchmark Record",
-          pNear: "Near-Fault Pulse (0.42g)",
-          pFar: "Far-Field Broadband (0.24g)",
+          presetLbl: "Example Ground Motion",
+          pNear: "Synthetic Near-Fault Pulse (0.42g)",
+          pFar: "Synthetic Far-Field Broadband (0.24g)",
           pRicker: "Ricker Wavelet (2.0 Hz)",
           uploadBtn: "Load Record (.AT2 / .txt / .csv)",
           dtLbl: "Time Step Δt (s)",
@@ -2142,14 +2142,14 @@
           scaleMatchChk: "Scale to GB 50011 Target (8-0.20g DBE Site II Grp 2)",
           expCsv: "Export CSV",
           expSvg: "Download SVG",
-          dropHint: "Self-developed · Drag & drop PEER NGA-West2 (.AT2) or 1-/2-col text files · Linear detrend & short-period sub-stepping",
+          dropHint: "Drag & drop PEER NGA-West2 (.AT2) or 1-/2-col text files · Linear detrend & short-period sub-stepping",
           intLbl: "Intensity (GB 50011)",
           lvlLbl: "Hazard Level",
           lvlFreq: "Frequent (SLE)",
           lvlBasic: "Basic Design (DBE)",
           lvlRare: "Rare (MCE · Tg+0.05s)",
           siteLbl: "Site Class",
-          grpLbl: "Seismic Group",
+          grpLbl: "Design Earthquake Group",
           grp1: "Group 1",
           grp2: "Group 2",
           grp3: "Group 3",
@@ -2163,7 +2163,7 @@
           rockLbl: "Elastic Half-Space Bedrock",
           colIdx: "Layer",
           colH: "Thickness h (m)",
-          colVs: "Shear Velocity Vs (m/s)",
+          colVs: "Shear-Wave Velocity Vs (m/s)",
           colRho: "Density ρ (kg/m³)",
           colXi: "Damping ξ (%)",
           wtPresetLbl: "Reference Wind Turbine",
@@ -2180,7 +2180,7 @@
           wfMono: "Flexible Monopile (SSI)",
           wfFoot: "Gravity Spread Footing (SSI)",
           wfFixed: "Rigid Fixed-Base (No SSI)",
-          wtVsLbl: "Soil Shear Speed Vs (m/s)",
+          wtVsLbl: "Soil Shear-Wave Velocity Vs (m/s)",
           wtRpmLbl: "Rotor Speed Band (rpm)",
           srcPresetLbl: "Focal Mechanism Preset",
           spThrust: "Thrust Fault (Wenchuan-type 229°/33°/122°)",
@@ -2192,7 +2192,7 @@
           strikeLbl: "Strike φ (°)",
           dipLbl: "Dip δ (°)",
           rakeLbl: "Rake λ (°)",
-          betaLbl: "Shear Speed β (km/s)",
+          betaLbl: "Source Shear-Wave Velocity β (km/s)",
           matPresetLbl: "Geomaterial / Media Preset",
           mpClay: "Soft Saturated Clay (Vs=150, Vp=1450)",
           mpSand: "Medium-Dense Gravel/Sand (Vs=320, Vp=850)",
@@ -2204,7 +2204,7 @@
           imMod: "Elastic Moduli (E, ν, ρ)",
           fmaxLbl: "Max Frequency f_max (Hz)",
           rbLbl: "Boundary Radius R_b (m)",
-          dimLbl: "Boundary Type"
+          dimLbl: "Boundary Dimension"
         };
 
     const animBoxHtml = (canvasId) => `
@@ -2343,7 +2343,7 @@
             <div class="stools-chart-box" id="cdChartRight"></div>
           </div>
           <div class="stools-foot">
-            <span class="stools-status">${isZh ? "课题组自主研发 · 严格执行 GB 50011-2010（2016版）第5.1.4–5.1.5条（含罕遇地震Tg+0.05s与风电低阻尼修正）及 ASCE 7-22" : "Self-developed · Exact GB 50011-2010 (2016) Clauses 5.1.4–5.1.5 (Rare Tg+0.05s & low-damping modifiers) and ASCE 7-22"}</span>
+            <span class="stools-status">${isZh ? "依据 GB 50011-2010（2016年版）第5.1.4–5.1.5条（含罕遇地震Tg+0.05s及阻尼调整系数）与 ASCE 7-22" : "GB 50011-2010 (2016) Clauses 5.1.4–5.1.5 (Rare Tg+0.05s & damping modifiers) and ASCE 7-22"}</span>
             <div class="stools-actions">
               <button class="card-more-btn" id="cdExportCsv" type="button">${T.expCsv}</button>
               <button class="card-more-btn" id="cdExportSvg" type="button">${T.expSvg}</button>
@@ -2385,7 +2385,7 @@
             <div class="stools-chart-box" id="stChartRight"></div>
           </div>
           <div class="stools-foot">
-            <span class="stools-status">${isZh ? "课题组自主研发 · 按 GB 50011 第4.1.4–4.1.6条强条自动判定覆盖层厚度dz与等效波速vse，并用 Haskell–Thomson 精确复传递矩阵求解放大谱" : "Self-developed · Exact GB 50011 Clauses 4.1.4–4.1.6 dz & vse classification + 1D complex viscoelastic SH Haskell–Thomson transfer matrix"}</span>
+            <span class="stools-status">${isZh ? "按 GB 50011 第4.1.4–4.1.6条自动判定覆盖层厚度dz与等效剪切波速vse，并由一维黏弹性SH波 Haskell–Thomson 复传递矩阵求解放大谱" : "GB 50011 Clauses 4.1.4–4.1.6 dz & vse classification + 1D viscoelastic SH Haskell–Thomson transfer matrix"}</span>
             <div class="stools-actions">
               <button class="card-more-btn" id="stExportCsv" type="button">${T.expCsv}</button>
               <button class="card-more-btn" id="stExportSvg" type="button">${T.expSvg}</button>
@@ -2676,7 +2676,7 @@
         ["PGV", `${ims.pgvCms.toFixed(2)} cm/s`, `PGD ${ims.pgdCm.toFixed(2)} cm`],
         [isZh ? "峰值反应谱 S<sub>a</sub>" : "Peak S<sub>a</sub>", `${(peakSa * scaleFactor).toFixed(3)} g`, `T<sub>p</sub> = ${tp.toFixed(2)} s`],
         [isZh ? "Arias 强度 I<sub>A</sub>" : "Arias Intensity I<sub>A</sub>", `${ims.ariasMs.toFixed(3)} m/s`, "Husid Energy"],
-        [isZh ? "有效持时 D<sub>5–95</sub>" : "Duration D<sub>5–95</sub>", `${ims.d595.toFixed(2)} s`, `${ims.t5.toFixed(1)}–${ims.t95.toFixed(1)} s`],
+        [isZh ? "显著持时 D<sub>5–95</sub>" : "Significant Duration D<sub>5–95</sub>", `${ims.d595.toFixed(2)} s`, `${ims.t5.toFixed(1)}–${ims.t95.toFixed(1)} s`],
         [
           matchTarget ? (isZh ? "最优调幅系数 SF" : "Optimal Scale SF") : (isZh ? "记录长度" : "Record Length"),
           matchTarget ? `${scaleFactor.toFixed(3)}×` : `${((n - 1) * dt).toFixed(1)} s`,
@@ -2816,9 +2816,9 @@
 
       mountEl.querySelector("#cdKpiStrip").innerHTML = [
         ["α<sub>max</sub>", `${alphaMax.toFixed(2)}`, `η<sub>2</sub> = ${eta2.toFixed(3)} (ζ = ${(zeta * 100).toFixed(1)}%)`],
-        [isZh ? "特征周期 T<sub>g</sub>" : "Corner Period T<sub>g</sub>", `${Tg.toFixed(2)} s`, lvlKey === "rare" ? `5T<sub>g</sub> = ${(5 * Tg).toFixed(2)}s (+0.05s)` : `5T<sub>g</sub> = ${(5 * Tg).toFixed(2)} s`],
-        [isZh ? "平台峰值 η<sub>2</sub>·α<sub>max</sub>" : "Plateau Peak", `${(alphaMax * eta2).toFixed(3)} g`, `γ = ${gamma.toFixed(3)}`],
-        [`α(T<sub>1</sub> = ${t1.toFixed(2)}s)`, `${alphaAtT1.toFixed(4)} g`, `S<sub>d</sub>(T<sub>1</sub>) = ${sdAtT1.toFixed(2)} cm`]
+        [isZh ? "特征周期 T<sub>g</sub>" : "Characteristic Period T<sub>g</sub>", `${Tg.toFixed(2)} s`, lvlKey === "rare" ? `5T<sub>g</sub> = ${(5 * Tg).toFixed(2)}s (+0.05s)` : `5T<sub>g</sub> = ${(5 * Tg).toFixed(2)} s`],
+        [isZh ? "平台峰值 η<sub>2</sub>·α<sub>max</sub>" : "Plateau Peak η<sub>2</sub>·α<sub>max</sub>", `${(alphaMax * eta2).toFixed(3)}`, `γ = ${gamma.toFixed(3)}`],
+        [`α(T<sub>1</sub> = ${t1.toFixed(2)}s)`, `${alphaAtT1.toFixed(4)}`, `S<sub>d</sub>(T<sub>1</sub>) = ${sdAtT1.toFixed(2)} cm`]
       ].map((k) => `<div class="stools-kpi"><div class="stools-kpi-lbl">${k[0]}</div><div class="stools-kpi-val">${k[1]}</div><div class="stools-kpi-sub">${k[2]}</div></div>`).join("");
 
       const sLeft = [{ x: tArr, y: gbSa, color: "#141414", width: 1.5, label: "GB 50011" }];
@@ -2830,7 +2830,7 @@
       mountEl.querySelector("#cdChartLeft").innerHTML = renderCartesianSvg({
         xMin: 0, xMax: 6.0, yMin: 0, yMax: maxSa * 1.14 || 0.2,
         xLabel: isZh ? "周期 T (s)" : "Period, T (s)",
-        yLabel: isZh ? "地震影响系数 α(T) (g)" : "Spectral acceleration, α(T) (g)",
+        yLabel: isZh ? "地震影响系数 α(T)" : "Seismic influence coeff., α(T)",
         vLines: [{ x: Tg, color: "#7a7a7a", label: `T_g = ${Tg} s`, yOff: 15 }, { x: t1, color: "#7a7a7a", label: `T_1 = ${t1} s`, yOff: 30 }],
         dots: [{ x: t1, y: alphaAtT1, color: "#141414", fill: "#ffffff" }],
         series: sLeft
@@ -3005,8 +3005,8 @@
       };
 
       mountEl.querySelector("#wtKpiStrip").innerHTML = [
-        [isZh ? "刚基一阶自振频率" : "Fixed-Base Freq f<sub>1,FB</sub>", `${res.fb.f1.toFixed(3)} Hz`, `T<sub>1,FB</sub> = ${(1 / res.fb.f1).toFixed(2)} s`],
-        [isZh ? "考虑SSI耦合一阶频率" : "SSI Coupled Freq f<sub>1,SSI</sub>", `${res.ssi.f1.toFixed(3)} Hz`, `${res.ssiDropPct.toFixed(1)}% · f<sub>2</sub> = ${res.ssi.f2.toFixed(2)}Hz`],
+        [isZh ? "固端一阶自振频率" : "Fixed-Base Freq f<sub>1,FB</sub>", `${res.fb.f1.toFixed(3)} Hz`, `T<sub>1,FB</sub> = ${(1 / res.fb.f1).toFixed(2)} s`],
+        [isZh ? "考虑SSI的一阶自振频率" : "SSI Coupled Freq f<sub>1,SSI</sub>", `${res.ssi.f1.toFixed(3)} Hz`, `${res.ssiDropPct.toFixed(1)}% · f<sub>2</sub> = ${res.ssi.f2.toFixed(2)}Hz`],
         [isZh ? "1P / 3P 激励频带" : "1P / 3P Excitation", `${res.f1Pmax.toFixed(2)} / ${res.f3Pmin.toFixed(2)} Hz`, `1P ≤ ${res.f1Pmax.toFixed(2)} · 3P ≥ ${res.f3Pmin.toFixed(2)}`],
         [isZh ? "DNV-ST-0126 判别" : "DNV-ST-0126 Status", isZh ? regMapZh[res.regime] : regMapEn[res.regime], `${ isZh ? "塔筒质量" : "Tower" } ${res.towerMassT.toFixed(0)}t + RNA ${mRna}t`]
       ].map((k) => `<div class="stools-kpi"><div class="stools-kpi-lbl">${k[0]}</div><div class="stools-kpi-val">${k[1]}</div><div class="stools-kpi-sub">${k[2]}</div></div>`).join("");
@@ -3049,8 +3049,8 @@
       });
 
       mountEl.querySelector("#wtFootNote").textContent = isZh
-        ? `课题组自主研发 · 20单元变截面欧拉–伯努利梁（含重力P-Δ二阶几何刚度软化、RNA偏心转动惯量及 Arany/Gazetas 桩–土耦合刚度矩阵 KL/KR/KLR）特征值精确求解`
-        : `Self-developed · 20-element tapered Euler-Bernoulli FEM modal solver with P-Delta softening, RNA rotary inertia & coupled Arany/Gazetas SSI matrix`;
+        ? `20单元变截面欧拉–伯努利梁有限元（含重力P-Δ二阶几何刚度软化、RNA偏心转动惯量及 Arany/Gazetas 桩–土耦合刚度矩阵 KL/KR/KLR）特征值求解`
+        : `20-element tapered Euler–Bernoulli FEM modal solver with P–Δ softening, RNA rotary inertia & coupled Arany/Gazetas SSI stiffness matrix`;
       if (activeTabKey === "wind") drawSingleAnimFrame(0);
     }
 
@@ -3124,15 +3124,15 @@
         yLabel: isZh ? "Brune ω^{-2} 归一化震源谱" : "Normalized Brune ω^{-2} spectrum",
         vLines: [{ x: sc.fc_Hz, color: "#7a7a7a", label: `f_c = ${sc.fc_Hz.toFixed(2)} Hz` }],
         series: [
-          { x: fArr, y: dispNorm, color: "#141414", width: 1.45, label: isZh ? "位移谱 Ṁ_0(f)/M_0" : "Moment-rate Ṁ_0/M_0" },
+          { x: fArr, y: dispNorm, color: "#141414", width: 1.45, label: isZh ? "矩率谱 Ṁ_0(f)/M_0" : "Moment-rate Ṁ_0/M_0" },
           { x: fArr, y: accNorm, color: "#9e2a2b", width: 1.3, dash: "5,3", label: isZh ? "加速度谱 (归一化)" : "Source accel. spec." }
         ]
       });
 
       const g = mech.gcmt;
       mountEl.querySelector("#srTensorFoot").textContent = isZh
-        ? `课题组自主研发 · GCMT 双力偶矩张量 (M/M₀)：Mrr=${g.Mrr.toFixed(3)}, Mtt=${g.Mtt.toFixed(3)}, Mpp=${g.Mpp.toFixed(3)}, Mrt=${g.Mrt.toFixed(3)}, Mrp=${g.Mrp.toFixed(3)}, Mtp=${g.Mtp.toFixed(3)} · 辐射能量 Es ≈ ${sc.Es_J.toExponential(2)} J`
-        : `Self-developed · GCMT Moment Tensor (M/M₀): Mrr=${g.Mrr.toFixed(3)}, Mtt=${g.Mtt.toFixed(3)}, Mpp=${g.Mpp.toFixed(3)}, Mrt=${g.Mrt.toFixed(3)}, Mrp=${g.Mrp.toFixed(3)}, Mtp=${g.Mtp.toFixed(3)} · Es ≈ ${sc.Es_J.toExponential(2)} J`;
+        ? `GCMT 双力偶矩张量 (M/M₀)：Mrr=${g.Mrr.toFixed(3)}, Mtt=${g.Mtt.toFixed(3)}, Mpp=${g.Mpp.toFixed(3)}, Mrt=${g.Mrt.toFixed(3)}, Mrp=${g.Mrp.toFixed(3)}, Mtp=${g.Mtp.toFixed(3)} · 辐射能量 Es ≈ ${sc.Es_J.toExponential(2)} J`
+        : `GCMT Moment Tensor (M/M₀): Mrr=${g.Mrr.toFixed(3)}, Mtt=${g.Mtt.toFixed(3)}, Mpp=${g.Mpp.toFixed(3)}, Mrt=${g.Mrt.toFixed(3)}, Mrp=${g.Mrp.toFixed(3)}, Mtp=${g.Mtp.toFixed(3)} · Es ≈ ${sc.Es_J.toExponential(2)} J`;
       if (activeTabKey === "source") drawSingleAnimFrame(0);
     }
 
@@ -3186,12 +3186,12 @@
       const fmtDamp = (pas) => `${(pas / 1e3).toFixed(1)} kPa·s/m`;
 
       mountEl.querySelector("#wvKpiStrip").innerHTML = [
-        [isZh ? "瑞雷面波速度 V<sub>R</sub>" : "Rayleigh Speed V<sub>R</sub>", `${wv.vr.toFixed(1)} m/s`, `V<sub>p</sub> = ${wv.vp.toFixed(0)} · V<sub>s</sub> = ${wv.vs.toFixed(0)}m/s`],
+        [isZh ? "瑞雷面波速度 V<sub>R</sub>" : "Rayleigh-Wave Velocity V<sub>R</sub>", `${wv.vr.toFixed(1)} m/s`, `V<sub>p</sub> = ${wv.vp.toFixed(0)} · V<sub>s</sub> = ${wv.vs.toFixed(0)}m/s`],
         [isZh ? "剪切模量 G" : "Shear Modulus G", fmtMod(wv.G_GPa), `E = ${fmtMod(wv.E_GPa)} · ν = ${wv.nu.toFixed(3)}`],
         [isZh ? "体积模量 K" : "Bulk Modulus K", fmtMod(wv.K_GPa), `λ = ${fmtMod(wv.lam_GPa)} · M = ${fmtMod(wv.M_GPa)}`],
         [isZh ? "有限元网格 Δx<sub>FEM</sub>" : "FEM Mesh Δx<sub>FEM</sub>", `≤ ${wv.dxFem.toFixed(2)} m`, `SEM ≤ ${wv.dxSem.toFixed(1)}m · Δt ≤ ${(wv.dtFem * 1000).toFixed(2)}ms`],
         [isZh ? "法向边界 K<sub>n</sub> / C<sub>n</sub>" : "Normal Boundary K<sub>n</sub>", fmtStiff(wv.kBn), `C<sub>n</sub> = ${fmtDamp(wv.cBn)}`],
-        [isZh ? "切向边界 K<sub>t</sub> / C<sub>t</sub>" : "Tangent Boundary K<sub>t</sub>", fmtStiff(wv.kBt), `C<sub>t</sub> = ${fmtDamp(wv.cBt)}`]
+        [isZh ? "切向边界 K<sub>t</sub> / C<sub>t</sub>" : "Tangential Boundary K<sub>t</sub>", fmtStiff(wv.kBt), `C<sub>t</sub> = ${fmtDamp(wv.cBt)}`]
       ].map((k) => `<div class="stools-kpi"><div class="stools-kpi-lbl">${k[0]}</div><div class="stools-kpi-val">${k[1]}</div><div class="stools-kpi-sub">${k[2]}</div></div>`).join("");
 
       const nN = 100, nuArr = new Float64Array(nN), vrVsArr = new Float64Array(nN), vsVpArr = new Float64Array(nN);
@@ -3232,8 +3232,8 @@
       mountEl.querySelector("#wvBoundaryFoot").textContent = !wv.valid
         ? (isZh ? "提示：输入 Vp < √2·Vs（ν<0），已按热力学物理界限 ν=0 修正计算。" : "Note: Input Vp < √2·Vs implies ν < 0; clamped to ν = 0.")
         : (isZh
-            ? `课题组自主研发 · 最小波长 λs,min=${wv.lamS.toFixed(2)}m，λR,min=${wv.lamR.toFixed(2)}m · 刘晶波/Deeks–Randolph 粘弹性人工边界参数可直接填入 ABAQUS / OpenSees`
-            : `Self-developed · Min wavelengths λs,min=${wv.lamS.toFixed(2)}m, λR,min=${wv.lamR.toFixed(2)}m · Viscoelastic boundary parameters ready for ABAQUS / OpenSees`);
+            ? `最小波长 λs,min=${wv.lamS.toFixed(2)}m，λR,min=${wv.lamR.toFixed(2)}m · 刘晶波 / Deeks–Randolph 黏弹性人工边界参数可直接填入 ABAQUS / OpenSees`
+            : `Min wavelengths λs,min=${wv.lamS.toFixed(2)}m, λR,min=${wv.lamR.toFixed(2)}m · Liu Jingbo / Deeks–Randolph viscoelastic boundary parameters for ABAQUS / OpenSees`);
       if (activeTabKey === "wave") drawSingleAnimFrame(0);
     }
 

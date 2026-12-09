@@ -73,14 +73,14 @@ window.SITE_DATA = {
     },
     "bio": {
       "en": [
-        "Dr. Mengtao Wu is an Associate Research Fellow in the Department of Civil Engineering and MOE Key Laboratory of Deep Earth Science and Engineering at Sichuan University. His research focuses on <strong>ground-motion simulation, seismic site effects, and soil–structure interaction</strong> toward <strong>intelligent disaster prevention and mitigation and the seismic resilience of infrastructure</strong>. He earned his Ph.D. in Disaster Prevention and Mitigation Engineering at Tianjin University in 2022 under the supervision of Prof. Jianwen Liang and Prof. Zhenning Ba. He held a postdoctoral fellowship at The University of Hong Kong from 2022 to 2023 and returned as a visiting scholar in the summers of 2025 and 2026 to work with <a class='editorial-link' href='https://junyang.hku.hk/' target='_blank' rel='noopener'>Prof. Jun Yang</a>.",
-        "He has published over 90 peer-reviewed papers (Scopus H-index 21; 3 ESI Highly Cited Papers including 1 ESI Hot Paper) in leading journals such as <em>Earthq. Eng. Struct. Dyn.</em>, <em>Geophys. J. Int.</em>, <em>Earthq. Spectra</em>, <em>Acta Geotech.</em>, <em>Eng. Geol.</em>, <em>Comput. Geotech.</em>, <em>Tunn. Undergr. Space Technol.</em>, <em>Eng. Struct.</em>, and <em>Ocean Eng.</em>, alongside a Science Press monograph. His analytical and multiscale numerical wavefield solutions have been adopted over 20 times as verification benchmarks by international research groups. He leads 13 national, provincial, university, and industry grants as Principal Investigator, including the National Natural Science Foundation of China General Program and Young Scientists Fund and the National Postdoctoral Program for Researcher Funding, supporting seismic design and risk evaluation for high-altitude mountain wind farms, offshore wind turbines, urban underground transit networks, and urban building clusters.",
-        "Dr. Wu serves on three committees of the Seismological Society of China covering earthquake early warning and rapid intensity reporting, engineering investigation, and earthquake disaster mitigation for infrastructure. He also serves on the Future Cities and Urban Safety Committee of the China Association for Engineering Construction Standardization. He is a guest editor of <em>Sustainability</em> and serves on seven youth editorial boards, including those of <em>Struct. Des. Tall Spec. Build.</em> and <em>J. Eng. Risk</em>. He reviews grant proposals for the National Natural Science Foundation of China and the Sichuan Provincial Natural Science Foundation, and manuscripts for 40 SCI journals and AI conferences including <em>CVPR</em>, <em>AAAI</em>, <em>IJCAI</em>, and <em>ACM MM</em>."
+        "Dr. Mengtao Wu is an Associate Research Fellow in the Department of Civil Engineering and MOE Key Laboratory of Deep Earth Science and Engineering at Sichuan University. His research focuses on <strong>ground-motion simulation, seismic site effects, and soil–structure interaction</strong>, with applications to <strong>intelligent disaster prevention and mitigation and the seismic resilience of infrastructure</strong>. He earned his Ph.D. in Disaster Prevention and Mitigation Engineering at Tianjin University in 2022 under the supervision of Prof. Jianwen Liang and Prof. Zhenning Ba. He was a postdoctoral fellow with <a class='editorial-link' href='https://junyang.hku.hk/' target='_blank' rel='noopener'>Prof. Jun Yang</a> at The University of Hong Kong (2022–2023) and returned as a visiting scholar in the summers of 2025 and 2026.",
+        "He has published over 90 peer-reviewed papers (Scopus H-index 21; 3 ESI Highly Cited Papers including 1 ESI Hot Paper) in journals such as <em>Earthq. Eng. Struct. Dyn.</em>, <em>Geophys. J. Int.</em>, <em>Earthq. Spectra</em>, <em>Acta Geotech.</em>, <em>Eng. Geol.</em>, <em>Comput. Geotech.</em>, <em>Tunn. Undergr. Space Technol.</em>, <em>Eng. Struct.</em>, and <em>Ocean Eng.</em>, and co-authored a monograph published by Science Press. His analytical and multiscale numerical wavefield solutions have been adopted over 20 times as verification benchmarks by international research groups. He is Principal Investigator of 13 national, provincial, university, and industry grants—including the National Natural Science Foundation of China General Program and Young Scientists Fund and the National Postdoctoral Program for Researcher Funding—and Task PI or key member of three NSFC Joint Key and Hong Kong RGC GRF projects, supporting seismic design and risk evaluation for high-altitude mountain wind farms, offshore wind turbines, urban underground transit networks, and urban building clusters.",
+        "Dr. Wu is a member of three committees of the Seismological Society of China (on earthquake early warning and rapid intensity reporting, engineering investigation, and earthquake disaster mitigation for infrastructure) and of the Future Cities and Urban Safety Committee of the China Association for Engineering Construction Standardization. He is a Guest Editor for <em>Sustainability</em> and sits on seven youth editorial boards, including those of <em>Struct. Des. Tall Spec. Build.</em> and <em>J. Eng. Risk</em>. He evaluates grant proposals for the National Natural Science Foundation of China and the Sichuan Provincial Natural Science Foundation, and has reviewed manuscripts for 40 SCI journals as well as AI conferences such as <em>CVPR</em>, <em>AAAI</em>, <em>IJCAI</em>, and <em>ACM MM</em>."
       ],
       "zh": [
-        "吴孟桃，工学博士，现任四川大学土木工程系及深地科学与工程教育部重点实验室副研究员。主要从事<strong>面向智能防灾减灾和基础设施抗震的地震动模拟、场地地震效应与土–结构相互作用研究</strong>。2022年获天津大学防灾减灾工程及防护工程博士学位（导师：梁建文教授、巴振宁教授）；2022–2023年任香港大学土木工程系博士后研究员，并于2025年、2026年暑期赴港大任短期访问学者，与<a class='editorial-link' href='https://junyang.hku.hk/' target='_blank' rel='noopener'>杨峻教授（Jun Yang）</a>合作开展研究。",
-        "在<em>Earthq. Eng. Struct. Dyn.</em>、<em>Geophys. J. Int.</em>、<em>Earthq. Spectra</em>、<em>Acta Geotech.</em>、<em>Eng. Geol.</em>、<em>Comput. Geotech.</em>、<em>Tunn. Undergr. Space Technol.</em>、<em>Eng. Struct.</em>、<em>Ocean Eng.</em>等国内外权威期刊发表学术论文90余篇（Scopus H指数21；入选科睿唯安ESI高被引论文3篇，含ESI热点论文1篇），合作出版科学出版社专著1部。主持国家自然科学基金面上项目、青年项目、国家资助博士后研究人员计划等纵横向项目13项，作为任务负责人/主研参与国家自科联合基金重点项目与香港研究资助局优配研究金项目3项，研究成果服务于川西高海拔山区风电、海上风电、城市地下轨道交通及建筑群基础设施抗震防灾。",
-        "现为中国地震学会地震预警与烈度速报、工程勘察、基础设施工程防震减灾三个专委会委员及中国工程建设标准化协会未来城市与城市安全专委会委员，受聘为<em>Sustainability</em>客座编辑及<em>Struct. Des. Tall Spec. Build.</em>、<em>J. Eng. Risk</em>、《工程科学与技术》《地震工程学报》等期刊青年编委；同时作为国家及四川省自然科学基金项目评审专家，长期为40本国际SCI期刊及人工智能顶会（<em>CVPR</em>、<em>AAAI</em>、<em>IJCAI</em>、<em>ACM MM</em>）审稿。"
+        "吴孟桃，工学博士，现任四川大学土木工程系及深地科学与工程教育部重点实验室副研究员。主要从事<strong>面向智能防灾减灾和基础设施抗震的地震动模拟、场地地震效应与土–结构相互作用研究</strong>。2022年获天津大学防灾减灾工程及防护工程专业工学博士学位（导师：梁建文教授、巴振宁教授）。2022–2023年在香港大学土木工程系从事博士后研究，并于2025年、2026年暑期再赴港大访问，与<a class='editorial-link' href='https://junyang.hku.hk/' target='_blank' rel='noopener'>杨峻教授（Jun Yang）</a>合作开展研究。",
+        "在<em>Earthq. Eng. Struct. Dyn.</em>、<em>Geophys. J. Int.</em>、<em>Earthq. Spectra</em>、<em>Acta Geotech.</em>、<em>Eng. Geol.</em>、<em>Comput. Geotech.</em>、<em>Tunn. Undergr. Space Technol.</em>、<em>Eng. Struct.</em>、<em>Ocean Eng.</em>等期刊发表学术论文90余篇（Scopus H指数21；入选科睿唯安ESI高被引论文3篇，含ESI热点论文1篇），合著科学出版社专著1部。所发展的解析与多尺度数值波场解答被国内外研究团队作为验证基准采用20余次。主持国家自然科学基金面上项目、青年项目、国家资助博士后研究人员计划等纵横向项目13项，作为任务负责人或主研参与国家自然科学基金联合基金重点项目与香港研究资助局优配研究金项目3项，成果应用于川西高海拔山区风电场、海上风电、城市地下轨道交通及城市建筑群的抗震设计与风险评估。",
+        "现为中国地震学会地震预警与烈度速报、工程勘察、基础设施工程防震减灾三个专委会及中国工程建设标准化协会未来城市与城市安全专委会委员，<em>Sustainability</em>客座编辑，<em>Struct. Des. Tall Spec. Build.</em>、<em>J. Eng. Risk</em>、《工程科学与技术》《地震工程学报》等7种期刊青年编委，以及国家及四川省自然科学基金项目评审专家。长期为40种SCI期刊及<em>CVPR</em>、<em>AAAI</em>、<em>IJCAI</em>、<em>ACM MM</em>等人工智能国际会议审稿。"
       ]
     },
     "metrics": [
@@ -138,8 +138,8 @@ window.SITE_DATA = {
           "zh": "香港大学土木工程系"
         },
         "note": {
-          "en": "Collaborating Host: Prof. Jun Yang (F.ASCE, FICE, FHKIE)",
-          "zh": "合作学者：Prof. Jun Yang（杨峻教授）"
+          "en": "Host: Prof. Jun Yang (F.ASCE, FICE, FHKIE)",
+          "zh": "合作学者：杨峻教授"
         }
       },
       {
@@ -168,8 +168,8 @@ window.SITE_DATA = {
           "zh": "香港大学土木工程系"
         },
         "note": {
-          "en": "Advisor: Prof. Jun Yang",
-          "zh": "合作导师：Prof. Jun Yang（杨峻教授）"
+          "en": "Supervisor: Prof. Jun Yang",
+          "zh": "合作导师：杨峻教授"
         }
       },
       {
@@ -191,28 +191,28 @@ window.SITE_DATA = {
     "news": [
       {
         "date": "2026.09",
-        "en": "Awarded the <strong>National Natural Science Foundation of China General Program Grant</strong> (No. 52678678, 2027–2030) as PI to develop physics-guided diffusion inpainting methods for rapid regional ground-motion field generation.",
+        "en": "Received an <strong>NSFC General Program grant</strong> (No. 52678678, 2027–2030) as PI to develop physics-guided diffusion inpainting methods for rapid regional ground-motion field generation.",
         "zh": "获批主持<strong>国家自然科学基金面上项目</strong>（52678678，2027–2030），研发基于多源融合与物理引导扩散修复的区域地震动参数场快速生成方法。"
       },
       {
         "date": "2026.08",
         "en": "New papers published in <em>Ocean Eng.</em> (offshore wind monopiles on saturated seabeds), <em>Earthq. Eng. Struct. Dyn.</em> (3D site–city interaction), and <em>Comput. Geotech.</em> (liquefiable subway networks).",
-        "zh": "在<em>Ocean Eng.</em>、<em>Earthq. Eng. Struct. Dyn.</em>与<em>Comput. Geotech.</em>连续发表饱和海床海上风电、三维场地–城市相互作用及地铁网络液化抗震成果。"
+        "zh": "在<em>Ocean Eng.</em>、<em>Earthq. Eng. Struct. Dyn.</em>与<em>Comput. Geotech.</em>发表饱和海床海上风电单桩、三维场地–城市相互作用及可液化场地地铁网络地震响应研究论文。"
       },
       {
         "date": "2026.05",
-        "en": "Mentored students received the <strong>Liu Huixian Excellent Conference Paper Award</strong> and were named <strong>Meritorious Winners</strong> in the 2026 Mathematical Contest in Modeling.",
-        "zh": "指导学生分获<strong>刘恢先地震工程优秀学术会议论文奖</strong>及2026美国大学生数学建模竞赛<strong>Meritorious Winner（一等奖）</strong>。"
+        "en": "Mentored graduate student received the <strong>Liu Huixian Earthquake Engineering Excellent Conference Paper Award</strong>; mentored undergraduate team was named <strong>Meritorious Winner</strong> in the 2026 Mathematical Contest in Modeling.",
+        "zh": "指导研究生获<strong>刘恢先地震工程优秀学术会议论文奖</strong>，指导本科生团队获2026美国大学生数学建模竞赛<strong>Meritorious Winner（一等奖）</strong>。"
       },
       {
         "date": "2025.10",
-        "en": "Honored with the <strong>Tianjin Science and Technology Progress Award (Second Prize, Rank 2)</strong> for full-physics urban earthquake ground-motion simulation technology.",
-        "zh": "“面向城市震害情景构建的全物理过程地震动模拟关键技术及应用”获<strong>天津市科技进步二等奖（排名2）</strong>。"
+        "en": "Honored with the <strong>Tianjin Science and Technology Progress Award (Second Prize, Rank 2)</strong> for physics-based, full-process ground-motion simulation for urban earthquake scenarios.",
+        "zh": "“面向城市震害情景构建的全物理过程地震动模拟关键技术及应用”获<strong>天津市科学技术进步奖二等奖（排名2）</strong>。"
       },
       {
         "date": "2024.04",
-        "en": "3D source–path–site paper in <em>Earthq. Eng. Struct. Dyn.</em> honored with the <strong>Wiley Top Cited Article Award</strong>.",
-        "zh": "发表于<em>Earthq. Eng. Struct. Dyn.</em>的代表作获评<strong>Wiley年度高被引论文奖</strong>。"
+        "en": "3D source–path–site paper in <em>Earthq. Eng. Struct. Dyn.</em> received the <strong>Wiley Top Cited Article Award</strong>.",
+        "zh": "发表于<em>Earthq. Eng. Struct. Dyn.</em>的三维震源–路径–场地模拟论文获<strong>Wiley高被引论文奖</strong>。"
       },
       {
         "date": "2023.12",
@@ -224,7 +224,7 @@ window.SITE_DATA = {
       {
         "year": "2025",
         "en": "<strong>Tianjin Science and Technology Progress Award</strong> (Second Prize, Rank 2)",
-        "zh": "<strong>天津市科学技术进步二等奖</strong>（排名2）"
+        "zh": "<strong>天津市科学技术进步奖二等奖</strong>（排名2）"
       },
       {
         "year": "2024–25",
@@ -234,12 +234,12 @@ window.SITE_DATA = {
       {
         "year": "2024",
         "en": "<strong>Science and Technology Award of Chinese Society for Vibration Engineering</strong> (Second Prize, Rank 3)",
-        "zh": "<strong>中国振动工程学会科学技术二等奖</strong>（排名3）"
+        "zh": "<strong>中国振动工程学会科学技术奖二等奖</strong>（排名3）"
       },
       {
         "year": "2024",
         "en": "<strong>Hunan Provincial Natural Science Award</strong> (Third Prize, Rank 2)",
-        "zh": "<strong>湖南省自然科学三等奖</strong>（排名2）"
+        "zh": "<strong>湖南省自然科学奖三等奖</strong>（排名2）"
       },
       {
         "year": "2024",
@@ -270,11 +270,11 @@ window.SITE_DATA = {
     "service": [
       {
         "label": {
-          "en": "Editorial Boards",
+          "en": "Editorial Boards & Guest Editorship",
           "zh": "期刊编委与客座编辑"
         },
         "text": {
-          "en": "Leading guest editor of <em>Sustainability</em>. Youth editorial board member of <em>Struct. Des. Tall Spec. Build.</em>, <em>J. Geomech. Meas.</em>, <em title='Journal of Engineering Risk'>J. Eng. Risk</em>, <em>Adv. Eng. Sci.</em>, <em>China Earthq. Eng. J.</em>, <em>Prog. Earthq. Sci.</em>, and <em>J. Jiangsu Univ. (Nat. Sci. Ed.)</em>.",
+          "en": "Guest Editor of <em>Sustainability</em>. Youth editorial board member of <em>Struct. Des. Tall Spec. Build.</em>, <em>J. Geomech. Meas.</em>, <em title='Journal of Engineering Risk'>J. Eng. Risk</em>, <em>Adv. Eng. Sci.</em>, <em>China Earthq. Eng. J.</em>, <em>Prog. Earthq. Sci.</em>, and <em>J. Jiangsu Univ. (Nat. Sci. Ed.)</em>.",
           "zh": "<em>Sustainability</em>客座编辑，<em>Struct. Des. Tall Spec. Build.</em>、<em>J. Geomech. Meas.</em>、<em title='Journal of Engineering Risk'>J. Eng. Risk</em>、《工程科学与技术》《地震工程学报》《地震科学进展》《江苏大学学报（自然科学版）》青年编委。"
         }
       },
@@ -284,18 +284,18 @@ window.SITE_DATA = {
           "zh": "专委会与基金评议"
         },
         "text": {
-          "en": "Member of three <em>Seismological Society of China</em> committees on earthquake early warning and rapid intensity reporting, engineering investigation, and earthquake disaster mitigation for infrastructure. Also serves on the Future Cities and Urban Safety Committee (<em>China Association for Engineering Construction Standardization</em>) and the Engineering Resilience Committee (<em>Sichuan Society of Civil Engineering &amp; Architecture</em>). Grant reviewer for the <em>National Natural Science Foundation of China</em> and the <em>Sichuan Provincial Natural Science Foundation</em>.",
+          "en": "Member of three <em>Seismological Society of China</em> committees on earthquake early warning and rapid intensity reporting, engineering investigation, and earthquake disaster mitigation for infrastructure. Also serves on the Future Cities and Urban Safety Committee (<em>China Association for Engineering Construction Standardization</em>) and the Engineering Resilience and Disaster Prevention Committee (<em>Sichuan Society of Civil Engineering &amp; Architecture</em>). Grant reviewer for the <em>National Natural Science Foundation of China</em> and the <em>Sichuan Provincial Natural Science Foundation</em>.",
           "zh": "中国地震学会地震预警与烈度速报、工程勘察、基础设施工程防震减灾三个专委会委员，中国工程建设标准化协会未来城市与城市安全专委会、四川省土木建筑学会工程韧性防灾专委会委员，国家及四川省自然科学基金项目评审专家。"
         }
       },
       {
         "label": {
           "en": "Journal & Conference Review",
-          "zh": "权威期刊与顶会审稿"
+          "zh": "期刊与会议审稿"
         },
         "text": {
-          "en": "Reviewer for 40 international SCI journals including <em>Geophys. J. Int.</em>, <em>Acta Geotech.</em>, <em>Eng. Geol.</em>, <em>Comput. Geotech.</em>, <em>Eng. Struct.</em>, <em>Tunn. Undergr. Space Technol.</em>, <em>Ocean Eng.</em>, and <em>Soil Dyn. Earthq. Eng.</em>, as well as top-tier AI conferences (<em>CVPR</em>, <em>AAAI</em>, <em>IJCAI</em>, <em>ACM MM</em>).",
-          "zh": "长期担任<em>Geophys. J. Int.</em>、<em>Acta Geotech.</em>、<em>Eng. Geol.</em>、<em>Comput. Geotech.</em>、<em>Eng. Struct.</em>、<em>Tunn. Undergr. Space Technol.</em>、<em>Ocean Eng.</em>、<em>Soil Dyn. Earthq. Eng.</em>等40本国际SCI期刊及人工智能顶会（<em>CVPR</em>、<em>AAAI</em>、<em>IJCAI</em>、<em>ACM MM</em>）审稿人。"
+          "en": "Reviewer for 40 international SCI journals including <em>Geophys. J. Int.</em>, <em>Acta Geotech.</em>, <em>Eng. Geol.</em>, <em>Comput. Geotech.</em>, <em>Eng. Struct.</em>, <em>Tunn. Undergr. Space Technol.</em>, <em>Ocean Eng.</em>, and <em>Soil Dyn. Earthq. Eng.</em>, as well as international AI conferences (<em>CVPR</em>, <em>AAAI</em>, <em>IJCAI</em>, <em>ACM MM</em>).",
+          "zh": "长期为<em>Geophys. J. Int.</em>、<em>Acta Geotech.</em>、<em>Eng. Geol.</em>、<em>Comput. Geotech.</em>、<em>Eng. Struct.</em>、<em>Tunn. Undergr. Space Technol.</em>、<em>Ocean Eng.</em>、<em>Soil Dyn. Earthq. Eng.</em>等40种SCI期刊及<em>CVPR</em>、<em>AAAI</em>、<em>IJCAI</em>、<em>ACM MM</em>等人工智能国际会议审稿。"
         },
         "allVenues": {
           "journals": [
@@ -409,7 +409,7 @@ window.SITE_DATA = {
         ],
         "caption": {
           "en": "Multiscale broadband ground-motion physics bridging coseismic surface fault rupture, finite-fault slip and supershear wavefront kinematics, Biot–Darcy fault-gouge hydromechanics, and crustal–basin wavefield synthesis.",
-          "zh": "贯通同震地表断层破裂错动、有限断层滑移与超剪切波前运动学、断层泥孔隙弹塑性水力耦合细观机制及地壳–沉积盆地宽频波场合成。"
+          "zh": "跨尺度宽频地震动物理过程：贯通同震地表断层破裂、有限断层滑移与超剪切破裂前缘运动学、断层泥Biot–Darcy水力耦合细观机制及地壳–沉积盆地宽频波场合成。"
         },
         "title": {
           "en": "Multiscale Wave Mechanics and Ground Motion",
@@ -421,7 +421,7 @@ window.SITE_DATA = {
         },
         "lead": {
           "en": "Rupture directivity and crustal structure jointly govern the spatial variability of near-fault ground motion. Regional wavefields in layered crust are computed with the frequency–wavenumber method (FK) and transferred through the domain reduction method (DRM) into local models, where the spectral element method (SEM) resolves wave propagation across complex sites and the finite element method (FEM) captures structural response. Fusing these broadband simulations with sparse strong-motion records further enables rapid post-earthquake generation of regional ground-motion fields.",
-          "zh": "近断层地震动的空间变异性受破裂方向性与地壳结构共同控制。本方向以频率–波数法（FK）求解层状地壳区域波场，经区域缩减法（DRM）将入射波场传递至局部模型，进而以谱元法（SEM）模拟复杂场地波动传播、以有限元法（FEM）求解工程结构响应；在此基础上融合宽频模拟与稀疏台站观测，发展震后区域地震动场快速生成方法。"
+          "zh": "近断层地震动的空间变异性受破裂方向性与地壳结构共同控制。本方向以频率–波数法（FK）求解层状地壳区域波场，经区域缩减法（DRM）将入射波场传递至局部模型，以谱元法（SEM）模拟复杂场地波动传播，以有限元法（FEM）求解工程结构响应；将宽频模拟结果与稀疏台站强震动记录相融合，实现震后区域地震动场的快速生成。"
         },
         "pillars": [
           {
@@ -450,8 +450,8 @@ window.SITE_DATA = {
               "zh": "多源融合与物理引导地震动场生成"
             },
             "desc": {
-              "en": "Diffusion models guided by broadband wavefield priors and sparse station records generate regional shaking fields.",
-              "zh": "以宽频物理模拟作为波场先验、稀疏台站观测作为幅值约束，基于扩散模型快速生成高分辨率区域地震动场。"
+              "en": "Diffusion models guided by broadband wavefield priors and sparse station records generate regional ground-motion fields.",
+              "zh": "以宽频物理模拟作为波场先验、稀疏台站强震动记录作为幅值约束，基于扩散模型快速生成高分辨率区域地震动场。"
             }
           }
         ],
@@ -612,19 +612,19 @@ window.SITE_DATA = {
         ],
         "caption": {
           "en": "Earthquake damage and dynamic soil–structure interaction of buildings and base-isolation systems, rail transit stations, and offshore monopile wind farms.",
-          "zh": "建筑与隔震体系、轨道交通车站及近海单桩风电场的地震破坏与土–结构动力相互作用分析。"
+          "zh": "建筑与隔震体系、轨道交通车站及海上单桩风电场的地震破坏与土–结构动力相互作用分析。"
         },
         "anim": {
           "type": "mp4",
           "src": "assets/img/anim-city-ssi.mp4",
           "poster": "assets/img/anim-city-ssi-poster.png",
           "badge": {
-            "en": "LIVE 3D URBAN CLUSTER (13,984 BUILDINGS)",
+            "en": "3D URBAN CLUSTER SIMULATION (13,984 BUILDINGS)",
             "zh": "三维城市建筑群地震响应模拟（13,984栋）"
           },
           "caption": {
             "en": "Regional scenario earthquake simulation across a dense 3D urban cluster of 13,984 buildings incorporating site–city interaction.",
-            "zh": "考虑场地–城市相互作用（SCI）的万栋级三维城市建筑群设定地震动力响应演化。"
+            "zh": "考虑场地–城市相互作用（SCI）的13,984栋三维城市建筑群设定地震动力响应。"
           }
         },
         "title": {
@@ -636,8 +636,8 @@ window.SITE_DATA = {
           "zh": "分析密集建筑群、城市地下轨道交通及海上与高海拔山区风电场的土–结构动力相互作用，评估重大基础设施抗震性能。"
         },
         "lead": {
-          "en": "Base-isolated buildings, dense urban building clusters, underground subway stations and tunnel networks, and offshore as well as high-altitude mountain wind farms interact strongly with surrounding soils under obliquely incident and near-fault pulse-like ground motions. For underground subway stations, the dynamic stiffness matrix method is coupled with the finite element method (FEM) to incorporate obliquely incident seismic waves; further developments span closed-form band-gap solutions for periodic pile barriers, geosynthetic-reinforced rubber–sand isolation cushions, and full-process seismic fragility frameworks.",
-          "zh": "减隔震建筑与密集城市建筑群、城市地下车站与隧道管网以及海上与高海拔山区风电结构，在斜入射及近断层脉冲型地震动作用下均表现出显著的土–结构相互作用（SSI）与场地–城市相互作用（SCI）。针对地下地铁车站，将动力刚度矩阵法与有限元法（FEM）耦合以实现斜入射地震波输入；同时建立了多排周期排桩超材料弹性波带隙解析理论，发展了加筋橡胶砂绿色减隔震技术，构建了重大基础设施全过程抗震韧性评估框架。"
+          "en": "Base-isolated buildings, dense urban building clusters, subway stations and tunnel networks, and offshore and high-altitude mountain wind farms interact strongly with the surrounding soil under obliquely incident and near-fault pulse-like ground motions. For subway stations, the dynamic stiffness matrix method is coupled with the finite element method (FEM) to introduce obliquely incident seismic waves. Related work includes closed-form band-gap solutions for periodic pile barriers, geosynthetic-reinforced rubber–sand isolation cushions, and full-process seismic fragility frameworks.",
+          "zh": "减隔震建筑与密集城市建筑群、城市地铁车站与隧道管网，以及海上与高海拔山区风电结构，在斜入射及近断层脉冲型地震动作用下均表现出显著的土–结构相互作用（SSI），密集建筑群还存在场地–城市相互作用（SCI）。针对地铁车站，将动力刚度矩阵法与有限元法（FEM）耦合，实现斜入射地震波输入；此外，建立了多排周期排桩屏障弹性波带隙解析理论，发展了土工合成材料加筋橡胶砂减隔震垫层技术，并构建了重大基础设施全过程地震易损性评估框架。"
         },
         "pillars": [
           {
@@ -647,7 +647,7 @@ window.SITE_DATA = {
             },
             "desc": {
               "en": "Closed-form band-gap theory for periodic pile barriers, rubber–sand cushions, and 3D building clusters.",
-              "zh": "建立多排周期排桩屏障弹性波带隙解析理论，研发基础隔震与加筋橡胶砂垫层技术，揭示三维建筑群场地–城市效应。"
+              "zh": "建立多排周期排桩屏障弹性波带隙解析理论，研发基础隔震与加筋橡胶砂垫层技术，揭示三维建筑群场地–城市相互作用效应。"
             }
           },
           {
@@ -828,8 +828,8 @@ window.SITE_DATA = {
       {
         "period": "2023–2025",
         "title": {
-          "en": "3D Urban Sedimentary Basin Effects, Full-Chain Disaster Modeling &amp; Hybrid Physics–ML Ground Motion Estimation (4 University Grants)",
-          "zh": "近场三维沉积盆地效应、全震害链模拟及物理–机器学习地面运动估计（中央高校及川大专项4项）"
+          "en": "3D Urban Sedimentary Basin Effects, Full-Chain Disaster Modeling &amp; Hybrid Physics–ML Ground Motion Prediction (4 University Grants)",
+          "zh": "近场三维沉积盆地效应、全震害链模拟及物理–机器学习混合地震动预测（中央高校及川大专项4项）"
         },
         "agency": {
           "en": "Fundamental Research Funds for Central Universities &amp; SCU Innovation Funds",
@@ -866,7 +866,7 @@ window.SITE_DATA = {
         },
         "agency": {
           "en": "Hong Kong Research Grants Council · General Research Fund (RGC GRF)",
-          "zh": "香港研究资助局面上项目（RGC GRF）"
+          "zh": "香港研究资助局优配研究金项目（RGC GRF）"
         },
         "code": "17215926",
         "role": {
@@ -881,7 +881,7 @@ window.SITE_DATA = {
         },
         "agency": {
           "en": "Hong Kong Research Grants Council · General Research Fund (RGC GRF)",
-          "zh": "香港研究资助局面上项目（RGC GRF）"
+          "zh": "香港研究资助局优配研究金项目（RGC GRF）"
         },
         "code": "17214724",
         "role": {
@@ -915,7 +915,7 @@ window.SITE_DATA = {
       },
       "note": {
         "en": "Field and engineering photographs in the showcase plates are color-graded and cropped to panel aspect ratio under their respective USGS Public Domain or Creative Commons licenses. Scientific schematics and numerical response curves are generated directly from published and ongoing studies by M. Wu and collaborators.",
-        "zh": "研究方向图板中的野外断层、岩土灾害与工程实景摄影经统一色调校准与画幅裁切，遵循美国地质调查局公有领域（Public Domain）或知识共享（Creative Commons）许可；机理模型与定量响应曲线均基于本人与合作者研究成果统一精绘。"
+        "zh": "研究方向图板中的野外断层、岩土灾害与工程实景摄影经统一色调校准与画幅裁切，遵循美国地质调查局公有领域（Public Domain）或知识共享（Creative Commons）许可；机理示意图与数值响应曲线均依据本人及合作者已发表和在研成果绘制。"
       },
       "photos": [
         {
@@ -1002,7 +1002,7 @@ window.SITE_DATA = {
           "panel": "Theme III (c)",
           "subject": {
             "en": "Monopile-supported offshore wind turbines at Barrow Offshore Wind Farm in the Irish Sea",
-            "zh": "爱尔兰海Barrow单桩基础近海风电场实景"
+            "zh": "爱尔兰海Barrow单桩基础海上风电场实景"
           },
           "author": "Andy Dingley / Papa Lima Whiskey 2",
           "sourceTitle": "Wikimedia Commons: Barrow Offshore wind turbines edit1.jpg",
@@ -1030,7 +1030,7 @@ window.SITE_DATA = {
       },
       "lead": {
         "en": "Over 90 peer-reviewed papers published across international and domestic venues in geophysics, earthquake engineering, geomechanics, and resilient infrastructure, alongside 1 Science Press monograph, 1 US patent, 14 granted Chinese patents, and 8 registered simulation software packages.",
-        "zh": "在地球物理、地震工程、岩土力学与基础设施抗震领域发表学术论文90余篇，合作出版科学出版社专著1部，获美国发明专利1件、中国授权专利14件、登记计算机软件著作权8项。"
+        "zh": "在地球物理、地震工程、岩土力学与基础设施抗震领域发表学术论文90余篇，合著科学出版社专著1部，获授权美国发明专利1件、中国专利14件，登记计算机软件著作权8项。"
       }
     },
     "totalCount": 95,
@@ -3484,11 +3484,11 @@ window.SITE_DATA = {
     "callout": {
       "title": {
         "en": "Openings for Graduate & Interdisciplinary Undergraduate Researchers",
-        "zh": "研究生联合培养与本科生科研训练（力学+防灾+AI交叉）长期开放"
+        "zh": "研究生招收与本科生科研训练（力学·防灾·人工智能交叉）"
       },
       "text": {
-        "en": "Each year, 1–2 graduate students and 1–2 undergraduate innovation or competition teams are recruited and mentored in the Department of Civil Engineering at Sichuan University, in close collaboration with leading domestic and international research groups at <strong>The University of Hong Kong (HKU)</strong>, <strong>Tianjin University (TJU)</strong>, <strong>Tongji University (Tongji)</strong>, the <strong>University of Southern California (USC)</strong>, <strong>Texas A&amp;M University (TAMU)</strong>, and <strong>Western University (UWO)</strong>. Interested students are invited to email their CV (with transcripts for graduate applicants) to <a class='editorial-link' href='mailto:mtwu@scu.edu.cn'>mtwu@scu.edu.cn</a>.",
-        "zh": "依托四川大学土木工程系，并与<strong>香港大学（HKU）</strong>、<strong>天津大学（TJU）</strong>、<strong>同济大学（Tongji）</strong>以及<strong>美国南加州大学（USC）</strong>、<strong>德州农工大学（TAMU）</strong>、<strong>加拿大韦仕敦大学（UWO）</strong>等国内外顶尖高校课题组保持紧密合作，每年招收或联合指导研究生1–2名、指导大学生创新创业项目与学科竞赛团队1–2项。欢迎发送个人简历（研究生申请请附成绩单）至<a class='editorial-link' href='mailto:mtwu@scu.edu.cn'>mtwu@scu.edu.cn</a>。"
+        "en": "Based in the Department of Civil Engineering at Sichuan University and collaborating closely with research groups at <strong>The University of Hong Kong (HKU)</strong>, <strong>Tianjin University</strong>, <strong>Tongji University</strong>, the <strong>University of Southern California (USC)</strong>, <strong>Texas A&amp;M University</strong>, and <strong>Western University</strong>, the group recruits or co-advises 1–2 graduate students and supervises 1–2 undergraduate innovation or competition teams each year. Interested students are invited to email a CV (with transcripts for graduate applicants) to <a class='editorial-link' href='mailto:mtwu@scu.edu.cn'>mtwu@scu.edu.cn</a>.",
+        "zh": "课题组依托四川大学土木工程系，与<strong>香港大学</strong>、<strong>天津大学</strong>、<strong>同济大学</strong>及<strong>美国南加州大学（USC）</strong>、<strong>德州农工大学（TAMU）</strong>、<strong>加拿大韦仕敦大学（UWO）</strong>等国内外高校研究团队保持密切合作，每年招收或联合指导研究生1–2名，指导大学生创新创业训练项目及学科竞赛1–2项。欢迎发送个人简历（研究生申请请附成绩单）至<a class='editorial-link' href='mailto:mtwu@scu.edu.cn'>mtwu@scu.edu.cn</a>。"
       }
     },
     "tracks": [
@@ -3504,18 +3504,18 @@ window.SITE_DATA = {
         "bullets": {
           "en": [
             "<strong>Research topics:</strong> Broadband 3D ground-motion simulation, basin/canyon &amp; offshore site effects, periodic metamaterial isolation, and seismic resilience of wind farms, underground rail transit, and urban building clusters.",
-            "<strong>Research support:</strong> Direct participation in NSFC General/Key and Hong Kong RGC collaborative projects with abundant CPU–GPU cluster computing resources, hands-on guidance in numerical modeling and top-tier paper writing, and strong recommendations for Ph.D. placements."
+            "<strong>Research support:</strong> Direct participation in NSFC General/Key and Hong Kong RGC collaborative projects with abundant CPU–GPU cluster computing resources, hands-on guidance in numerical modeling and academic writing, and active support for doctoral applications at leading universities."
           ],
           "zh": [
             "<strong>研究课题：</strong>三维宽频地震动模拟、盆地/高山峡谷与海域场地效应、周期超材料减隔震，以及山区/海上风电、城市地下轨道交通和建筑群基础设施抗震韧性。",
-            "<strong>培养支持：</strong>深度参与国家自然科学基金面上/重点课题与国际合作项目，提供充足CPU–GPU异构算力与代码框架，细致指导数值建模与高水平论文写作，积极推荐赴国内外名校攻读博士学位。"
+            "<strong>培养支持：</strong>深度参与国家自然科学基金面上项目、联合基金重点项目及香港研究资助局合作研究项目，提供充足CPU–GPU异构算力与代码框架，细致指导数值建模与学术论文写作，积极推荐赴国内外高校攻读博士学位。"
           ]
         }
       },
       {
         "title": {
           "en": "Undergraduate Research & AI-for-Hazard Competitions",
-          "zh": "校内外本科生科研训练与学科竞赛（SRTP/毕设/AI交叉）"
+          "zh": "本科生科研训练与学科竞赛（大创/毕业设计/人工智能交叉）"
         },
         "desc": {
           "en": "Self-motivated undergraduates from Civil Engineering, Mechanics, Computer Science, Software Engineering, or Mathematics are welcome year-round.",
@@ -3523,19 +3523,19 @@ window.SITE_DATA = {
         },
         "bullets": {
           "en": [
-            "<strong>Interdisciplinary directions:</strong> Physics-Informed Neural Networks (PINNs), Generative Diffusion Models (Diffusion Models), Reasoning Large Language Models (Reasoning LLMs), and Vision–Language / Vision Transformer Models (VLMs / ViTs).",
-            "<strong>Participation &amp; outcomes:</strong> Engage through SRTP projects, graduation theses, or competition teams toward peer-reviewed papers, registered solvers, and national/international modeling awards."
+            "<strong>Interdisciplinary directions:</strong> Physics-informed neural networks (PINNs), generative diffusion models, reasoning large language models (LLMs), and vision–language models and vision transformers (VLMs/ViTs).",
+            "<strong>Participation &amp; outcomes:</strong> Students participate through SRTP projects, graduation theses, or competition teams, with outcomes including peer-reviewed papers, software copyrights, and national and international modeling awards."
           ],
           "zh": [
             "<strong>交叉方向：</strong>物理信息神经网络（PINNs）、生成式扩散模型（Diffusion Models）、推理大语言模型（Reasoning LLMs）、视觉–语言与视觉基础模型（VLMs/ViTs）等。",
-            "<strong>培养形式：</strong>依托大创项目、毕业设计或竞赛团队深度参与课题研发，产出高水平论文、登记仿真软著或竞赛获奖作品。"
+            "<strong>培养形式：</strong>依托大创项目、毕业设计或竞赛团队参与课题研发，产出学术论文、计算机软件著作权或竞赛获奖成果。"
           ]
         }
       }
     ],
     "teachingSummary": {
       "en": "Undergraduate and graduate teaching and practical training in civil and earthquake engineering at Sichuan University, alongside service as Undergraduate Class Advisor and supervisor of SRTP projects and graduation theses.",
-      "zh": "承担四川大学土木工程系本科及研究生教学与实践指导工作，担任本科生班主任，常态化指导大学生创新创业训练计划（SRTP）与毕业论文。"
+      "zh": "承担四川大学土木工程系本科及研究生教学与实践指导工作，担任本科生班主任，每年指导大学生创新创业训练项目与本科毕业设计（论文）。"
     },
     "studentMentoring": {
       "students": [
@@ -3571,7 +3571,7 @@ window.SITE_DATA = {
           },
           "topic": {
             "en": "Full-process assessment of seismic damage to urban metro networks accounting for soil liquefaction",
-            "zh": "考虑液化效应的城市地铁交通网络地震损伤全链条研究"
+            "zh": "考虑液化效应的城市地铁交通网络地震损伤全过程研究"
           },
           "pubIds": [
             "ba2026compgeo",
@@ -3642,7 +3642,7 @@ window.SITE_DATA = {
     "mentoringHighlights": [
       {
         "year": "2026",
-        "en": "Graduate Student Advisor · <strong>Liu Huixian Excellent Academic Conference Paper Award</strong> in Earthquake Engineering",
+        "en": "Graduate Student Advisor · <strong>Liu Huixian Earthquake Engineering Excellent Conference Paper Award</strong>",
         "zh": "指导研究生获<strong>刘恢先地震工程优秀学术会议论文奖</strong>"
       },
       {
@@ -3695,7 +3695,7 @@ window.SITE_DATA = {
           "en": "Placements",
           "zh": "深造去向"
         },
-        "en": "<strong>Student Placements:</strong> Mentored and co-advised over 10 graduate and undergraduate researchers; mentored Computer Science and Civil Engineering undergraduates admitted to direct-entry Ph.D. programs at <strong>Fudan University</strong> and <strong>Tianjin University</strong>",
+        "en": "<strong>Student Placements:</strong> Mentored or co-advised over 10 graduate and undergraduate researchers; Computer Science and Civil Engineering undergraduates have been admitted to direct-entry Ph.D. programs at <strong>Fudan University</strong> and <strong>Tianjin University</strong>",
         "zh": "<strong>深造与培养成效：</strong>累计指导及协助培养研究生与本科生10余人；所指导的计算机、土木专业本科生保送至<strong>复旦大学、天津大学</strong>直博深造"
       }
     ]
