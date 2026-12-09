@@ -81,7 +81,8 @@
     scholar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8.5 12 14l10-5.5L12 3Z"/><path d="M6 10.8V16c0 1.8 2.7 3.2 6 3.2s6-1.4 6-3.2v-5.2"/></svg>`,
     orcid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9.5v6M9 7.2h.01M12 15.5v-6h2.2a2.4 2.4 0 0 1 0 4.8H12"/></svg>`,
     scopus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>`,
-    globe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`
+    globe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`,
+    github: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>`
   };
 
   /* ========================================================================
@@ -787,6 +788,7 @@
           <nav class="side-links" aria-label="Profiles">
             <a class="side-link" href="mailto:${CFG.links.email}">${ICONS.mail}<span>${CFG.links.email}</span></a>
             ${CFG.links.website ? `<a class="side-link side-link-web" href="${escapeAttr(CFG.links.website)}" target="_blank" rel="noopener">${ICONS.globe}<span class="brand-mark brand-web">mengtaowu<i>.com</i></span></a>` : ""}
+            ${CFG.links.githubIo ? `<a class="side-link side-link-gh" href="${escapeAttr(CFG.links.githubIo)}" target="_blank" rel="noopener">${ICONS.github}<span class="brand-mark brand-gh">mengtaowu<i>.github.io</i></span></a>` : ""}
             <a class="side-link" href="${CFG.links.scholar}" target="_blank" rel="noopener"><span class="brand-mark brand-gs"><i>G</i><i>o</i><i>o</i><i>g</i><i>l</i><i>e</i> <b>Scholar</b></span></a>
             <a class="side-link" href="${CFG.links.orcid}" target="_blank" rel="noopener"><span class="brand-mark brand-orcid">ORC<i>iD</i></span></a>
             <a class="side-link" href="${CFG.links.scopus}" target="_blank" rel="noopener"><span class="brand-mark brand-scopus">Scopus</span></a>

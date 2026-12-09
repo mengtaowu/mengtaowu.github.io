@@ -2717,16 +2717,22 @@ html.dark .vault-submit-btn {
 .brand-orcid i { color: #a6ce39; }
 .brand-scopus { color: #e9711c; font-weight: 700; }
 .brand-scu { color: #a6192e; }
-.side-link-web { color: #0f766e; }
+.side-link-web { color: #0f766e; white-space: nowrap; }
 .side-link-web svg { stroke: #0f766e; }
 .brand-web { color: #1d3f69; font-weight: 600; }
 .brand-web i { color: #0f766e; font-weight: 600; }
+.side-link-gh { color: #24292f; white-space: nowrap; }
+.side-link-gh svg { color: #24292f; }
+.brand-gh { color: #24292f; font-weight: 600; }
+.brand-gh i { color: #4b5d78; font-weight: 600; }
 html.dark .brand-gs b { color: #8ab4f8; }
 html.dark .brand-orcid { color: #b5b5b5; }
 html.dark .brand-scu { color: #e8808f; }
 html.dark .side-link-web, html.dark .brand-web i { color: #2dd4bf; }
 html.dark .side-link-web svg { stroke: #2dd4bf; }
 html.dark .brand-web { color: #93c5fd; }
+html.dark .side-link-gh, html.dark .side-link-gh svg, html.dark .brand-gh { color: #e6edf3; }
+html.dark .brand-gh i { color: #93a8c7; }
 .hero-side .portrait-caption { padding: 0.1rem 0.15rem 0; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem; }
 
 /* v11 headings: warm orange for page / section / theme titles; more air below the sticky header */

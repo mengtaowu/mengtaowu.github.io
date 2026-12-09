@@ -14,6 +14,8 @@ window.SITE_CONFIG = {
     "email": "mtwu@scu.edu.cn",
     "website": "https://mengtaowu.com",
     "websiteDisplay": "mengtaowu.com",
+    "githubIo": "https://mengtaowu.github.io",
+    "githubIoDisplay": "mengtaowu.github.io",
     "scholar": "https://scholar.google.com/citations?user=qBL9R0gAAAAJ&hl=en",
     "orcid": "https://orcid.org/0000-0002-1321-8629",
     "scopus": "https://www.scopus.com/authid/detail.uri?authorId=57196023038",

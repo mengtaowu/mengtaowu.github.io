@@ -1731,37 +1731,66 @@
       const shape = A.shape1;
       const Ne = shape.length - 1;
 
-      // Embedded tubular monopile below mudline + CAD lateral soil spring
+      // Foundation substructure + CAD soil spring (physically consistent with foundation type)
       const baseDx = shape[0] * swayAmp;
-      const botDx = -baseDx * 0.35;
       const rBase = 3.2, rTop = 1.85;
-      ctx.fillStyle = "#d8d4ca";
-      ctx.strokeStyle = "#141414";
-      ctx.lineWidth = 0.95;
-      ctx.beginPath();
-      ctx.moveTo(baseX + botDx - rBase, baseY + 15);
-      ctx.lineTo(baseX + baseDx - rBase, baseY);
-      ctx.lineTo(baseX + baseDx + rBase, baseY);
-      ctx.lineTo(baseX + botDx + rBase, baseY + 15);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      const isFixed = A.fndType === "fixed";
+      if (isFixed) {
+        ctx.fillStyle = "#c8c3b8";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 0.95;
+        ctx.fillRect(baseX - 7.5, baseY - 2.2, 15.0, 2.2);
+        ctx.strokeRect(baseX - 7.5, baseY - 2.2, 15.0, 2.2);
+        ctx.beginPath();
+        ctx.moveTo(baseX - 4.8, baseY); ctx.lineTo(baseX - 4.8, baseY + 5.5);
+        ctx.moveTo(baseX + 4.8, baseY); ctx.lineTo(baseX + 4.8, baseY + 5.5);
+        ctx.stroke();
+      } else if (A.fndType === "footing") {
+        ctx.fillStyle = "#d8d4ca";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 0.95;
+        ctx.fillRect(baseX + baseDx - 9.5, baseY, 19.0, 6.5);
+        ctx.strokeRect(baseX + baseDx - 9.5, baseY, 19.0, 6.5);
+        const spY = baseY + 3.4, spX0 = baseX - 26, spX1 = baseX + baseDx - 9.5;
+        ctx.strokeStyle = "#23496d";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(spX0, spY - 3.2); ctx.lineTo(spX0, spY + 3.2); ctx.moveTo(spX0, spY);
+        for (let cIdx = 0; cIdx < 4; cIdx++) {
+          const xm = spX0 + 2.5 + ((cIdx + 0.5) / 4) * Math.max(5, spX1 - spX0 - 4);
+          ctx.lineTo(xm, spY + (cIdx % 2 === 0 ? -2.2 : 2.2));
+        }
+        ctx.lineTo(spX1, spY);
+        ctx.stroke();
+      } else {
+        const botDx = -baseDx * 0.35;
+        ctx.fillStyle = "#d8d4ca";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 0.95;
+        ctx.beginPath();
+        ctx.moveTo(baseX + botDx - rBase, baseY + 15);
+        ctx.lineTo(baseX + baseDx - rBase, baseY);
+        ctx.lineTo(baseX + baseDx + rBase, baseY);
+        ctx.lineTo(baseX + botDx + rBase, baseY + 15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
 
-      // Miniature CAD soil-spring zig-zag on left of pile head
-      const spY = baseY + 6.5;
-      const spX0 = baseX - 24, spX1 = baseX + baseDx - rBase;
-      ctx.strokeStyle = "#23496d";
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.moveTo(spX0, spY - 3.5); ctx.lineTo(spX0, spY + 3.5);
-      ctx.moveTo(spX0, spY);
-      const nCoils = 4;
-      for (let cIdx = 0; cIdx < nCoils; cIdx++) {
-        const xm = spX0 + 3 + ((cIdx + 0.5) / nCoils) * Math.max(6, spX1 - spX0 - 5);
-        ctx.lineTo(xm, spY + (cIdx % 2 === 0 ? -2.4 : 2.4));
+        const spY = baseY + 6.5;
+        const spX0 = baseX - 24, spX1 = baseX + baseDx - rBase;
+        ctx.strokeStyle = "#23496d";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(spX0, spY - 3.5); ctx.lineTo(spX0, spY + 3.5);
+        ctx.moveTo(spX0, spY);
+        const nCoils = 4;
+        for (let cIdx = 0; cIdx < nCoils; cIdx++) {
+          const xm = spX0 + 3 + ((cIdx + 0.5) / nCoils) * Math.max(6, spX1 - spX0 - 5);
+          ctx.lineTo(xm, spY + (cIdx % 2 === 0 ? -2.4 : 2.4));
+        }
+        ctx.lineTo(spX1, spY);
+        ctx.stroke();
       }
-      ctx.lineTo(spX1, spY);
-      ctx.stroke();
 
       // Slender tapered tubular steel tower polygon (#f4f1ea fill + #141414 outer walls)
       const leftWall = [], rightWall = [];
@@ -1837,9 +1866,9 @@
       ctx.fill();
       ctx.stroke();
 
-      drawRichText(ctx, `f_{1,SSI} = ${A.f1.toFixed(3)} Hz`, 10, 15, "left", 11.0);
+      drawRichText(ctx, `${isFixed ? "f_{1,FB}" : "f_{1,SSI}"} = ${A.f1.toFixed(3)} Hz`, 10, 15, "left", 11.0);
       drawRichText(ctx, A.safe ? "Soft-stiff" : "Resonance!", w - 10, 15, "right", 11.0, A.safe ? "#141414" : "#9e2a2b");
-      drawRichText(ctx, isZh ? "(a) 风机叶轮旋转与塔筒–地基耦合振型" : "(a) Rotor rotation & 1st coupled SSI mode", w / 2, h - 4, "center", 11.0);
+      drawRichText(ctx, isFixed ? (isZh ? "(a) 风机叶轮旋转与塔筒固端一阶振型" : "(a) Rotor rotation & 1st fixed-base mode") : (isZh ? "(a) 风机叶轮旋转与塔筒–地基耦合振型" : "(a) Rotor rotation & 1st coupled SSI mode"), w / 2, h - 4, "center", 11.0);
     },
 
     // 05: Double-Couple P/S Radiation Lobes & Expanding Wavefronts around Fault Strike (Seismological Crimson-Red Theme)
@@ -2044,6 +2073,8 @@
           thVel: "速度时程 v(t)",
           thFft: "傅里叶幅值谱 |A(f)|",
           scaleMatchChk: "匹配 GB 50011 目标谱调幅（8度0.20g中震II类2组）",
+          expWaveCsv: "导出时程 CSV",
+          expSpecCsv: "导出反应谱 CSV",
           expCsv: "导出数据 CSV",
           expSvg: "下载矢量图 SVG",
           dropHint: "支持直接拖入 PEER NGA-West2 (.AT2) 或单/双列文本；已启用线性去趋势与短周期加密子步积分",
@@ -2140,6 +2171,8 @@
           thVel: "Velocity v(t)",
           thFft: "Fourier Spectrum |A(f)|",
           scaleMatchChk: "Scale to GB 50011 Target (8-0.20g DBE Site II Grp 2)",
+          expWaveCsv: "Export Motion CSV",
+          expSpecCsv: "Export Spectrum CSV",
           expCsv: "Export CSV",
           expSvg: "Download SVG",
           dropHint: "Drag & drop PEER NGA-West2 (.AT2) or 1-/2-col text files · Linear detrend & short-period sub-stepping",
@@ -2286,7 +2319,8 @@
           <div class="stools-foot">
             <span class="stools-status" id="gmRecordStatus">${T.dropHint}</span>
             <div class="stools-actions">
-              <button class="card-more-btn" id="gmExportCsv" type="button">${T.expCsv}</button>
+              <button class="card-more-btn" id="gmExportWaveCsv" type="button">${T.expWaveCsv}</button>
+              <button class="card-more-btn" id="gmExportCsv" type="button">${T.expSpecCsv}</button>
               <button class="card-more-btn" id="gmExportSvg" type="button">${T.expSvg}</button>
             </div>
           </div>
@@ -2442,6 +2476,7 @@
           <div class="stools-foot">
             <span class="stools-status" id="wtFootNote"></span>
             <div class="stools-actions">
+              <button class="card-more-btn" id="wtExportCsv" type="button">${T.expCsv}</button>
               <button class="card-more-btn" id="wtExportSvg" type="button">${T.expSvg}</button>
             </div>
           </div>
@@ -2486,6 +2521,7 @@
           <div class="stools-foot">
             <span class="stools-status" id="srTensorFoot"></span>
             <div class="stools-actions">
+              <button class="card-more-btn" id="srExportCsv" type="button">${T.expCsv}</button>
               <button class="card-more-btn" id="srExportSvg" type="button">${T.expSvg}</button>
             </div>
           </div>
@@ -2540,6 +2576,7 @@
           <div class="stools-foot">
             <span class="stools-status" id="wvBoundaryFoot"></span>
             <div class="stools-actions">
+              <button class="card-more-btn" id="wvExportCsv" type="button">${T.expCsv}</button>
               <button class="card-more-btn" id="wvExportSvg" type="button">${T.expSvg}</button>
             </div>
           </div>
@@ -2606,7 +2643,7 @@
     periods[0] = 0.0;
     for (let i = 1; i < 136; i++) periods[i] = i <= 50 ? i * 0.02 : 1.0 + ((i - 50) / 85) * 4.0;
     let gmState = buildPresetRecord("nearfault");
-    let gmLastExport = { periods, primarySpec: null, scaleFactor: 1 };
+    let gmLastExport = { periods, primarySpec: null, multiSpecs: null, ims: null, zetaVal: "0.05", scaleFactor: 1 };
 
     function renderGmTool() {
       const dt = gmState.dt, acc = gmState.acc, n = acc.length;
@@ -2627,6 +2664,7 @@
         const s5 = computeNigamJennings(acc, dt, 0.05, periods);
         const s10 = computeNigamJennings(acc, dt, 0.10, periods);
         primarySpec = s5;
+        gmLastExport.multiSpecs = { s2, s5, s10 };
         const pick = (s) => (specKind === "psv" ? s.psvCms : specKind === "sd" ? s.sdCm : s.saG);
         specSeries = [
           { x: periods, y: pick(s2), color: "#9e2a2b", width: 1.25, dash: "5,3", label: "ζ = 2%" },
@@ -2636,6 +2674,7 @@
       } else {
         const sp = computeNigamJennings(acc, dt, zNum, periods);
         primarySpec = sp;
+        gmLastExport.multiSpecs = null;
         if (matchTarget && specKind === "sa") {
           const targetArr = new Float64Array(periods.length);
           let num = 0, den = 0;
@@ -2658,7 +2697,7 @@
           specSeries = [{ x: periods, y: pick, color: "#141414", width: 1.45, label: `ζ = ${(zNum * 100).toFixed(0)}%` }];
         }
       }
-      gmLastExport = { periods, primarySpec, scaleFactor };
+      gmLastExport = { periods, primarySpec, multiSpecs: gmLastExport.multiSpecs, ims, zetaVal, scaleFactor };
 
       let peakSa = 0, tp = 0.5;
       for (let i = 1; i < periods.length; i++) {
@@ -2759,11 +2798,38 @@
     const gmPane = mountEl.querySelector("#stoolPaneGm");
     gmPane.addEventListener("dragover", (e) => e.preventDefault());
     gmPane.addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleUploadedRecord(e.dataTransfer.files[0]); });
+    mountEl.querySelector("#gmExportWaveCsv").addEventListener("click", () => {
+      const ims = gmLastExport.ims, sf = gmLastExport.scaleFactor || 1;
+      const dt = gmState.dt, acc = gmState.acc;
+      if (!ims || !acc) return;
+      const rows = [
+        `# Motion: ${gmState.labelEn || "Custom Record"}`,
+        `# N_pts=${acc.length}, dt_s=${dt}, Duration_s=${((acc.length - 1) * dt).toFixed(3)}, PGA_raw_g=${ims.pgaG.toFixed(6)}, PGV_raw_cm_s=${ims.pgvCms.toFixed(4)}, PGD_raw_cm=${ims.pgdCm.toFixed(4)}, Arias_IA_m_s=${ims.ariasMs.toFixed(5)}, D5_95_s=${ims.d595.toFixed(3)}, ScaleFactor_SF=${sf.toFixed(6)}`,
+        "Time_s,Acc_raw_g,Acc_scaled_g,Vel_raw_cm_s,Disp_raw_cm"
+      ];
+      for (let i = 0; i < acc.length; i++) {
+        rows.push(`${(i * dt).toFixed(4)},${acc[i].toFixed(7)},${(acc[i] * sf).toFixed(7)},${ims.velCms[i].toFixed(5)},${ims.dispCm[i].toFixed(5)}`);
+      }
+      downloadBlob("ground_motion_time_history.csv", rows.join("\n"), "text/csv;charset=utf-8");
+    });
     mountEl.querySelector("#gmExportCsv").addEventListener("click", () => {
-      const sp = gmLastExport.primarySpec, sf = gmLastExport.scaleFactor || 1;
+      const sp = gmLastExport.primarySpec, ms = gmLastExport.multiSpecs, sf = gmLastExport.scaleFactor || 1;
       if (!sp) return;
-      const rows = ["Period_s,Sa_g,Scaled_Sa_g,PSV_cm_s,Sd_cm"];
-      for (let i = 0; i < periods.length; i++) rows.push(`${periods[i].toFixed(4)},${sp.saG[i].toFixed(6)},${(sp.saG[i] * sf).toFixed(6)},${sp.psvCms[i].toFixed(4)},${sp.sdCm[i].toFixed(4)}`);
+      const rows = [
+        `# Motion: ${gmState.labelEn || "Custom Record"}`,
+        `# Damping=${gmLastExport.zetaVal}, ScaleFactor_SF=${sf.toFixed(6)}`
+      ];
+      if (ms) {
+        rows.push("Period_s,Sa_2pct_g,Sa_5pct_g,Sa_10pct_g,PSV_5pct_cm_s,Sd_5pct_cm");
+        for (let i = 0; i < periods.length; i++) {
+          rows.push(`${periods[i].toFixed(4)},${ms.s2.saG[i].toFixed(6)},${ms.s5.saG[i].toFixed(6)},${ms.s10.saG[i].toFixed(6)},${ms.s5.psvCms[i].toFixed(4)},${ms.s5.sdCm[i].toFixed(4)}`);
+        }
+      } else {
+        rows.push("Period_s,Sa_raw_g,Sa_scaled_g,PSV_raw_cm_s,Sd_raw_cm");
+        for (let i = 0; i < periods.length; i++) {
+          rows.push(`${periods[i].toFixed(4)},${sp.saG[i].toFixed(6)},${(sp.saG[i] * sf).toFixed(6)},${sp.psvCms[i].toFixed(4)},${sp.sdCm[i].toFixed(4)}`);
+        }
+      }
       downloadBlob("response_spectrum.csv", rows.join("\n"), "text/csv;charset=utf-8");
     });
     mountEl.querySelector("#gmExportSvg").addEventListener("click", () => {
@@ -2791,7 +2857,11 @@
       const tArr = new Float64Array(nP), gbSa = new Float64Array(nP), gbSd = new Float64Array(nP);
       const asceSa = new Float64Array(nP), asceSd = new Float64Array(nP);
       const sds = alphaMax * eta2, sd1 = sds * Tg, tl = 5 * Tg;
-      const csvRows = ["Period_s,GB50011_Sa_g,GB50011_Sd_cm" + (showAsce ? ",ASCE7_Sa_g,ASCE7_Sd_cm" : "")];
+      const csvRows = [
+        `# GB 50011-2010 (2016) & ASCE 7-22 Design Response Spectrum`,
+        `# Intensity=${intKey}, HazardLevel=${lvlKey}, SiteClass=${siteKey}, DesignGroup=${grpKey}, Damping_pct=${(zeta * 100).toFixed(2)}, alpha_max=${alphaMax.toFixed(3)}, Tg_s=${Tg.toFixed(3)}, eta2=${eta2.toFixed(4)}, gamma=${gamma.toFixed(4)}, T1_s=${t1.toFixed(3)}`,
+        "Period_s,GB50011_Alpha,GB50011_Sd_cm" + (showAsce ? ",ASCE7_Sa_g,ASCE7_Sd_cm" : "")
+      ];
       let maxSa = 0, maxSd = 0;
 
       for (let i = 0; i < nP; i++) {
@@ -2940,7 +3010,13 @@
           { x: freqs, y: res.hWithin, color: "#9e2a2b", width: 1.25, dash: "4.5,3", label: isZh ? "内部基岩 |H|" : "Within |H|" }
         ]
       });
-      const csvRows = ["Freq_Hz,H_outcrop,H_within"];
+      const csvRows = [
+        `# 1D Layered Viscoelastic SH Haskell-Thomson Transfer Function`,
+        `# Vs30_m_s=${res.vs30.toFixed(2)}, NEHRP_Class=${res.nehrp}, GB50011_Class=${res.gbClass}, dz_m=${res.dz.toFixed(2)}, vse_m_s=${res.vse.toFixed(2)}, Fundamental_f0_Hz=${res.peakFreq.toFixed(3)}, Peak_Outcrop_Amp=${res.peakAmp.toFixed(3)}`,
+        ...siteLayers.map((ly, idx) => `# Layer_${idx + 1}: h_m=${ly.h}, Vs_m_s=${ly.vs}, rho_kg_m3=${ly.rho}, xi_pct=${ly.xi}`),
+        `# Bedrock_HalfSpace: Vs_m_s=${rock.vs}, rho_kg_m3=${rock.rho}, xi_pct=${rock.xi}`,
+        "Freq_Hz,H_outcrop,H_within"
+      ];
       for (let i = 0; i < nF; i++) csvRows.push(`${freqs[i].toFixed(3)},${res.hOutcrop[i].toFixed(5)},${res.hWithin[i].toFixed(5)}`);
       stLastCsv = csvRows.join("\n");
       if (activeTabKey === "site") drawSingleAnimFrame(0);
@@ -2974,6 +3050,7 @@
       iea15: { H: 140.0, Db: 10.0, Dt: 6.50, tb: 58.0, mRna: 1017, vs: 190, rpm: "5.0-7.56", fnd: "monopile" }
     };
 
+    let wtLastCsv = "";
     function renderWindTool() {
       const H = parseFloat(mountEl.querySelector("#wtHInput").value) || 87.6;
       const Db = parseFloat(mountEl.querySelector("#wtDbInput").value) || 6.0;
@@ -2987,7 +3064,7 @@
       const rpmMax = rpmParts[1] > rpmMin ? rpmParts[1] : rpmMin * 1.6;
 
       const res = solveWindTurbineModal({ H, Db, Dt, tb, tt: tb * 0.70, mRna, vsSoil, fndType, rpmMin, rpmMax });
-      animState.wtAnim = { f1: res.ssi.f1, shape1: res.ssi.shape1, rpmMean: 0.5 * (rpmMin + rpmMax), safe: res.safe };
+      animState.wtAnim = { f1: res.ssi.f1, shape1: res.ssi.shape1, rpmMean: 0.5 * (rpmMin + rpmMax), safe: res.safe, fndType };
 
       const regMapZh = {
         "soft-stiff": "Soft-Stiff 安全窗 ✓",
@@ -3048,6 +3125,25 @@
         ]
       });
 
+      const nNodes = res.ssi.zNodes.length;
+      const wtRows = [
+        `# Wind Turbine Tapered Euler-Bernoulli FEM Modal & SSI Campbell Analysis`,
+        `# H_m=${H}, Db_m=${Db}, Dt_m=${Dt}, tb_mm=${tb}, tt_mm=${(tb * 0.70).toFixed(2)}, mRNA_t=${mRna}, TowerMass_t=${res.towerMassT.toFixed(2)}, Foundation=${fndType}, Soil_Vs_m_s=${vsSoil}, RotorBand_rpm=${rpmMin}-${rpmMax}`,
+        `# f1_FB_Hz=${res.fb.f1.toFixed(5)}, f2_FB_Hz=${res.fb.f2.toFixed(5)}, f1_SSI_Hz=${res.ssi.f1.toFixed(5)}, f2_SSI_Hz=${res.ssi.f2.toFixed(5)}, SSI_FreqShift_pct=${res.ssiDropPct.toFixed(2)}, f1P_band_Hz=${res.f1Pmin.toFixed(3)}-${res.f1Pmax.toFixed(3)}, f3P_band_Hz=${res.f3Pmin.toFixed(3)}-${res.f3Pmax.toFixed(3)}, DNV_ST_0126_Regime=${res.regime}`,
+        "Node,Elevation_z_m,OuterDia_m,WallThick_mm,Mode1_SSI,Mode2_SSI,Mode1_FB,Mode2_FB,Campbell_Omega_rpm,Campbell_1P_Hz,Campbell_3P_Hz,Campbell_f1_SSI_Hz,Campbell_f1_FB_Hz"
+      ];
+      for (let i = 0; i < nNodes; i++) {
+        const frac = i / Math.max(1, nNodes - 1);
+        const zVal = res.ssi.zNodes[i];
+        const dVal = Db + (Dt - Db) * frac;
+        const tVal = tb * (1.0 - 0.30 * frac);
+        const omVal = frac * rEnd;
+        wtRows.push(
+          `${i + 1},${zVal.toFixed(3)},${dVal.toFixed(4)},${tVal.toFixed(3)},${res.ssi.shape1[i].toFixed(6)},${res.ssi.shape2[i].toFixed(6)},${res.fb.shape1[i].toFixed(6)},${res.fb.shape2[i].toFixed(6)},${omVal.toFixed(3)},${(omVal / 60).toFixed(5)},${((3 * omVal) / 60).toFixed(5)},${res.ssi.f1.toFixed(5)},${res.fb.f1.toFixed(5)}`
+        );
+      }
+      wtLastCsv = wtRows.join("\n");
+
       mountEl.querySelector("#wtFootNote").textContent = isZh
         ? `20单元变截面欧拉–伯努利梁有限元（含重力P-Δ二阶几何刚度软化、RNA偏心转动惯量及 Arany/Gazetas 桩–土耦合刚度矩阵 KL/KR/KLR）特征值求解`
         : `20-element tapered Euler–Bernoulli FEM modal solver with P–Δ softening, RNA rotary inertia & coupled Arany/Gazetas SSI stiffness matrix`;
@@ -3070,6 +3166,9 @@
       mountEl.querySelector(s).addEventListener("input", renderWindTool);
       mountEl.querySelector(s).addEventListener("change", renderWindTool);
     });
+    mountEl.querySelector("#wtExportCsv").addEventListener("click", () => {
+      if (wtLastCsv) downloadBlob("wind_turbine_ssi_modal.csv", wtLastCsv, "text/csv;charset=utf-8");
+    });
     mountEl.querySelector("#wtExportSvg").addEventListener("click", () => {
       const svg = mountEl.querySelector("#wtChartLeft").innerHTML.trim();
       if (svg) downloadBlob("wind_turbine_campbell.svg", svg, "image/svg+xml;charset=utf-8");
@@ -3083,6 +3182,7 @@
       oblique: { mw: 6.6, ds: 5.5, strike: 60,  dip: 55, rake: 45,  beta: 3.6 }
     };
 
+    let srLastCsv = "";
     function renderSourceTool() {
       const mw = Math.max(2.0, Math.min(9.5, parseFloat(mountEl.querySelector("#srMwInput").value) || 7.9));
       const ds = Math.max(0.05, Math.min(200, parseFloat(mountEl.querySelector("#srDsInput").value) || 6.5));
@@ -3130,6 +3230,21 @@
       });
 
       const g = mech.gcmt;
+      const srRows = [
+        `# Seismic Source Scaling (IASPEI / Wells-Coppersmith / Brune) & GCMT Focal Mechanism`,
+        `# Mw=${mw.toFixed(2)}, M0_Nm=${sc.M0_Nm.toExponential(4)}, M0_dyncm=${sc.M0_dyncm.toExponential(4)}, StressDrop_MPa=${ds.toFixed(2)}, Beta_km_s=${beta.toFixed(2)}, FaultStyle=${fStyle}`,
+        `# RuptureL_km=${sc.L_km.toFixed(3)}, RuptureW_km=${sc.W_km.toFixed(3)}, Area_km2=${sc.A_km2.toFixed(3)}, MeanSlip_m=${sc.slip_m.toFixed(4)}, CornerFreq_fc_Hz=${sc.fc_Hz.toFixed(4)}, BruneRadius_r0_km=${sc.r0_km.toFixed(3)}, RadiatedEnergy_Es_J=${sc.Es_J.toExponential(4)}`,
+        `# NodalPlane1_Strike_Dip_Rake_deg=${strike.toFixed(1)}/${dip.toFixed(1)}/${rake.toFixed(1)}, NodalPlane2_Strike_Dip_Rake_deg=${mech.plane2.strike.toFixed(1)}/${mech.plane2.dip.toFixed(1)}/${mech.plane2.rake.toFixed(1)}, P_Axis_Trend_Plunge_deg=${mech.Pax.trend.toFixed(1)}/${mech.Pax.plunge.toFixed(1)}, T_Axis_Trend_Plunge_deg=${mech.Tax.trend.toFixed(1)}/${mech.Tax.plunge.toFixed(1)}`,
+        `# GCMT_Normalized_MomentTensor_M_over_M0: Mrr=${g.Mrr.toFixed(5)}, Mtt=${g.Mtt.toFixed(5)}, Mpp=${g.Mpp.toFixed(5)}, Mrt=${g.Mrt.toFixed(5)}, Mrp=${g.Mrp.toFixed(5)}, Mtp=${g.Mtp.toFixed(5)}`,
+        "Freq_Hz,MomentRate_Norm_Mdot_over_M0,SourceVel_Norm,SourceAcc_Norm,MomentRate_Nm"
+      ];
+      for (let i = 0; i < nF; i++) {
+        const f = fArr[i];
+        const velNorm = (f / Math.max(1e-9, sc.fc_Hz)) * dispNorm[i];
+        srRows.push(`${f.toFixed(5)},${dispNorm[i].toFixed(6)},${velNorm.toFixed(6)},${accNorm[i].toFixed(6)},${(sc.M0_Nm * dispNorm[i]).toExponential(5)}`);
+      }
+      srLastCsv = srRows.join("\n");
+
       mountEl.querySelector("#srTensorFoot").textContent = isZh
         ? `GCMT 双力偶矩张量 (M/M₀)：Mrr=${g.Mrr.toFixed(3)}, Mtt=${g.Mtt.toFixed(3)}, Mpp=${g.Mpp.toFixed(3)}, Mrt=${g.Mrt.toFixed(3)}, Mrp=${g.Mrp.toFixed(3)}, Mtp=${g.Mtp.toFixed(3)} · 辐射能量 Es ≈ ${sc.Es_J.toExponential(2)} J`
         : `GCMT Moment Tensor (M/M₀): Mrr=${g.Mrr.toFixed(3)}, Mtt=${g.Mtt.toFixed(3)}, Mpp=${g.Mpp.toFixed(3)}, Mrt=${g.Mrt.toFixed(3)}, Mrp=${g.Mrp.toFixed(3)}, Mtp=${g.Mtp.toFixed(3)} · Es ≈ ${sc.Es_J.toExponential(2)} J`;
@@ -3147,6 +3262,9 @@
       renderSourceTool();
     });
     ["#srMwInput", "#srDsInput", "#srStrikeInput", "#srDipInput", "#srRakeInput", "#srBetaInput"].forEach((s) => mountEl.querySelector(s).addEventListener("input", renderSourceTool));
+    mountEl.querySelector("#srExportCsv").addEventListener("click", () => {
+      if (srLastCsv) downloadBlob("source_scaling_spectrum.csv", srLastCsv, "text/csv;charset=utf-8");
+    });
     mountEl.querySelector("#srExportSvg").addEventListener("click", () => {
       const svg = mountEl.querySelector("#srChartLeft").innerHTML.trim();
       if (svg) downloadBlob("focal_mechanism_beachball.svg", svg, "image/svg+xml;charset=utf-8");
@@ -3169,6 +3287,7 @@
       mountEl.querySelector("#wvP2Input").step = mode === "vel" ? "10" : "0.01";
     }
 
+    let wvLastCsv = "";
     function renderWaveTool() {
       const mode = mountEl.querySelector("#wvModeSel").value;
       const p1 = parseFloat(mountEl.querySelector("#wvP1Input").value) || 850;
@@ -3229,6 +3348,25 @@
         ]
       });
 
+      const wvRows = [
+        `# Elastodynamic Wave Moduli, Exact Rayleigh Velocity, FEM/SEM Mesh & Viscoelastic Artificial Boundary`,
+        `# Vp_m_s=${wv.vp.toFixed(3)}, Vs_m_s=${wv.vs.toFixed(3)}, VR_m_s=${wv.vr.toFixed(3)}, VR_over_Vs=${wv.vrRatio.toFixed(6)}, Vp_over_Vs=${wv.vpVs.toFixed(6)}, Density_kg_m3=${rho.toFixed(1)}, Poisson_nu=${wv.nu.toFixed(6)}`,
+        `# ShearModulus_G_GPa=${wv.G_GPa.toFixed(6)}, YoungModulus_E_GPa=${wv.E_GPa.toFixed(6)}, BulkModulus_K_GPa=${wv.K_GPa.toFixed(6)}, Lame_lambda_GPa=${wv.lam_GPa.toFixed(6)}, PWaveModulus_M_GPa=${wv.M_GPa.toFixed(6)}`,
+        `# fmax_Hz=${fmax}, lambdaS_min_m=${wv.lamS.toFixed(4)}, lambdaR_min_m=${wv.lamR.toFixed(4)}, dx_FEM_10ppw_m=${wv.dxFem.toFixed(4)}, dx_SEM_N4_m=${wv.dxSem.toFixed(4)}, dt_CFL_ms=${(wv.dtFem * 1000).toFixed(4)}`,
+        `# ViscoelasticBoundary_LiuJingbo_DeeksRandolph: Dimension=${dim.toUpperCase()}, Rb_m=${rb}, Kn_Pa_m=${wv.kBn.toFixed(2)}, Cn_Pa_s_m=${wv.cBn.toFixed(2)}, Kt_Pa_m=${wv.kBt.toFixed(2)}, Ct_Pa_s_m=${wv.cBt.toFixed(2)}`,
+        "Freq_Hz,Lambda_S_m,Lambda_R_m,dx_FEM_10ppw_m,dx_SEM_N4_m,Poisson_nu_grid,VR_over_Vs_exact,Vs_over_Vp_exact"
+      ];
+      for (let i = 0; i < nWf; i++) {
+        const f = fArr[i];
+        const nuGrid = (i / Math.max(1, nWf - 1)) * 0.495;
+        const vrR = solveExactRayleighRatio(nuGrid);
+        const vsVpR = Math.sqrt((1 - 2 * nuGrid) / (2 * (1 - nuGrid)));
+        wvRows.push(
+          `${f.toFixed(4)},${lSArr[i].toFixed(4)},${lRArr[i].toFixed(4)},${(lSArr[i] / 10).toFixed(4)},${(lSArr[i] / 1.25).toFixed(4)},${nuGrid.toFixed(5)},${vrR.toFixed(6)},${vsVpR.toFixed(6)}`
+        );
+      }
+      wvLastCsv = wvRows.join("\n");
+
       mountEl.querySelector("#wvBoundaryFoot").textContent = !wv.valid
         ? (isZh ? "提示：输入 Vp < √2·Vs（ν<0），已按热力学物理界限 ν=0 修正计算。" : "Note: Input Vp < √2·Vs implies ν < 0; clamped to ν = 0.")
         : (isZh
@@ -3257,6 +3395,9 @@
     ["#wvP1Input", "#wvP2Input", "#wvRhoInput", "#wvFmaxInput", "#wvRbInput", "#wvDimSel"].forEach((s) => {
       mountEl.querySelector(s).addEventListener("input", renderWaveTool);
       mountEl.querySelector(s).addEventListener("change", renderWaveTool);
+    });
+    mountEl.querySelector("#wvExportCsv").addEventListener("click", () => {
+      if (wvLastCsv) downloadBlob("wave_moduli_boundary.csv", wvLastCsv, "text/csv;charset=utf-8");
     });
     mountEl.querySelector("#wvExportSvg").addEventListener("click", () => {
       const svg = mountEl.querySelector("#wvChartLeft").innerHTML.trim();
