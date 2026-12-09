@@ -400,12 +400,12 @@ window.SITE_DATA = {
             "src": "assets/img/anim-wave3d.webp",
             "poster": "assets/img/anim-wave3d-poster.png",
             "liveLabel": {
-              "en": "SH WAVEFIELD & SEISMOGRAMS",
-              "zh": "有限断层SH波场与台站波形"
+              "en": "WAVEFIELD & SEISMOGRAMS",
+              "zh": "有限断层波场与台站波形"
             },
             "alt": {
-              "en": "Finite-difference SH wavefield from a finite-fault rupture in a layered crust with a hill and a sedimentary basin, with synchronized surface velocity at four stations",
-              "zh": "有限差分模拟的有限断层破裂SH波场在含山丘与沉积盆地的层状地壳中传播，右侧同步显示四个台站的地表速度"
+              "en": "Finite-difference seismic wavefield from a finite-fault rupture in a layered crust with a hill and a sedimentary basin, with synchronized surface velocity at four stations",
+              "zh": "有限差分模拟的有限断层破裂地震波场在含山丘与沉积盆地的层状地壳中传播，右侧同步显示四个台站的地表速度"
             }
           }
         ],

@@ -3157,19 +3157,23 @@ html.dark .tier-searchbox-icon, html.dark .tier-searchbox-tag { color: #8fb3e0; 
   background: var(--bg-card);
 }
 
-.stools-tabs.stools-tabs-6 {
+.stools-tabs.stools-tabs-6,
+.stools-tabs.stools-tabs-9 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.stools-tabs.stools-tabs-6 .stools-tab:nth-child(3n) {
+.stools-tabs.stools-tabs-6 .stools-tab:nth-child(3n),
+.stools-tabs.stools-tabs-9 .stools-tab:nth-child(3n) {
   border-right: 0;
 }
 
-.stools-tabs.stools-tabs-6 .stools-tab:nth-child(-n+3) {
+.stools-tabs.stools-tabs-6 .stools-tab:nth-child(-n+3),
+.stools-tabs.stools-tabs-9 .stools-tab:nth-child(-n+6) {
   border-bottom: 1px solid var(--border-subtle);
 }
 
-.stools-tabs.stools-tabs-6 .stools-tab.active {
+.stools-tabs.stools-tabs-6 .stools-tab.active,
+.stools-tabs.stools-tabs-9 .stools-tab.active {
   border-bottom: 2px solid var(--accent);
 }
 
@@ -3613,7 +3617,8 @@ html.dark .tier-searchbox-icon, html.dark .tier-searchbox-tag { color: #8fb3e0; 
 
 @media (max-width: 720px) {
   .stools-tabs,
-  .stools-tabs.stools-tabs-6 {
+  .stools-tabs.stools-tabs-6,
+  .stools-tabs.stools-tabs-9 {
     grid-template-columns: 1fr;
   }
   .stools-tab {

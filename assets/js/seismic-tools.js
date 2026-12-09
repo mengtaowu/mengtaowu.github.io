@@ -1,13 +1,16 @@
 /* ==========================================================================
-   Self-Developed Earthquake, Wave-Mechanics & Wind-Turbine Interactive Suite (v3.0 Audited)
+   Self-Developed Earthquake, Wave-Mechanics & Wind-Turbine Interactive Suite (v4.0 9-Tool 3x3 Edition)
    Developed by Dr. Mengtao Wu's Research Group — Sichuan University
    - Tool 01: Ground-Motion Time-History, FFT, Exact Nigam-Jennings Spectrum & Code Scaling
-   - Tool 02: Multi-Code Seismic Design Spectrum (GB 50011-2010/2016 + Rare Tg+0.05s + ASCE 7-22)
-   - Tool 03: Layered Site Vs30, GB 50011 Clause 4.1.4/4.1.6 & 1D Viscoelastic SH Transfer Matrix
-   - Tool 04: Wind-Turbine Tower-RNA-SSI Eigenfrequency & 1P/3P Campbell Resonance Check (DNV-ST-0126)
-   - Tool 05: Earthquake Source Scaling (IASPEI / Wells-Coppersmith / Brune) & Exact SVG Beachball
-   - Tool 06: Elastodynamic Wave Moduli, Exact Rayleigh Speed, FEM/SEM Mesh & Artificial Boundary
-   Includes real-time 60-FPS physics-driven HTML5 Canvas animations + vector SVG/CSV export
+   - Tool 02: Multi-Format Strong-Motion Converter (.AT2/K-NET/SAC/ABAQUS/OpenSees), Zero-Phase Filter & 2C Rotation
+   - Tool 03: Analytical Ricker Wavelet & Boundary-Traction Pulse Generator (u/v/a/-2ρcv & Spectrum)
+   - Tool 04: Multi-Code Seismic Design Spectrum (GB 50011-2010/2016 + Rare Tg+0.05s + ASCE 7-22)
+   - Tool 05: Layered Site Vs30, GB 50011 Clause 4.1.4/4.1.6 & 1D Viscoelastic Shear-Wave Transfer Matrix
+   - Tool 06: Wind-Turbine Tower-RNA-SSI Eigenfrequency & 1P/3P Campbell Resonance Check (DNV-ST-0126)
+   - Tool 07: Earthquake Source Scaling (IASPEI / Wells-Coppersmith / Brune) & USGS Moment-Tensor Beachball
+   - Tool 08: Multiscale FK / SPECFEM3D / FEM Coordinate, Polarity & Moment-Tensor Converter (WGS-84/UTM/CMTSOLUTION)
+   - Tool 09: Elastodynamic Wave Moduli, Rayleigh Speed, Q / Rayleigh Damping (α, β), Mesh & Artificial Boundary
+   Includes real-time physics-driven HTML5 Canvas schematics + vector SVG & rectangular CSV/solver export
    ========================================================================== */
 (function () {
   "use strict";
@@ -980,7 +983,9 @@
     return {
       n, d, n2, d2, B,
       plane2: { strike: (phi2 * RAD2DEG) % 360, dip: del2 * RAD2DEG, rake: lam2 * RAD2DEG },
-      Tax: axisTrendPlunge(T), Pax: axisTrendPlunge(P), Bax: axisTrendPlunge(B), gcmt
+      Tax: axisTrendPlunge(T), Pax: axisTrendPlunge(P), Bax: axisTrendPlunge(B),
+      ned: { Mxx: Mned[0][0], Myy: Mned[1][1], Mzz: Mned[2][2], Mxy: Mned[0][1], Mxz: Mned[0][2], Myz: Mned[1][2] },
+      gcmt
     };
   }
 
@@ -1142,6 +1147,640 @@
       G_GPa: G / 1e9, E_GPa: E / 1e9, K_GPa: K / 1e9, lam_GPa: lam / 1e9, M_GPa: M / 1e9,
       Zp: r * vp, Zs: r * vs, lamS, lamP, lamR, dxFem, dxSem, dtFem, dtSem,
       kBn: (alphaN * G) / R, kBt: (alphaT * G) / R, cBn: r * vp, cBt: r * vs
+    };
+  }
+
+  function solveRayleighDamping(xiPct, f1In, f2In) {
+    const xi = Math.max(0.0005, Math.min(0.45, (Number(xiPct) || 2.0) / 100));
+    const fa = Math.max(0.02, Math.min(Number(f1In) || 0.8, Number(f2In) || 8.0));
+    const fb = Math.max(fa + 0.05, Math.max(Number(f1In) || 0.8, Number(f2In) || 8.0));
+    const w1 = 2 * Math.PI * fa, w2 = 2 * Math.PI * fb;
+    const alpha = (2 * xi * w1 * w2) / (w1 + w2);
+    const beta = (2 * xi) / (w1 + w2);
+    const fMin = Math.sqrt(fa * fb);
+    const xiMin = Math.sqrt(alpha * beta);
+    const Qs = 1 / (2 * xi);
+    return { xi, xiPct: xi * 100, Qs, f1: fa, f2: fb, alpha, beta, fMin, xiMin };
+  }
+
+  /* ------------------------------------------------------------------------
+     6B. Analytical Ricker Wavelet & Equivalent Boundary Traction Kernel
+         (Anchored in M. Wu's main.m, RickerWavelet.m & RICKERF.for)
+     ------------------------------------------------------------------------ */
+  function generateRickerWavelet(cfg) {
+    const kind = cfg.kind || "disp"; // "disp" | "vel" | "acc"
+    const fp = Math.max(0.05, Math.min(80, Number(cfg.fp) || 2.0));
+    const tp = 1 / fp;
+    const ts = Math.max(0.0, Number(cfg.ts) !== undefined ? Number(cfg.ts) : 1.5);
+    const amp = Math.max(1e-8, Math.abs(Number(cfg.amp) || 0.01));
+    const sgn = Number(cfg.pol) < 0 ? -1 : 1;
+    const dt = Math.max(0.0001, Math.min(0.2, Number(cfg.dt) || 0.005));
+    const dur = Math.max(dt * 32, Math.min(120, Number(cfg.dur) || 4.0));
+    const rho = Math.max(100, Number(cfg.rho) || 2000);
+    const cWave = Math.max(20, Number(cfg.cWave) || 300);
+
+    const n = Math.min(40000, Math.max(33, Math.floor(dur / dt) + 1));
+    const t = new Float64Array(n);
+    const u = new Float64Array(n);
+    const v = new Float64Array(n);
+    const a = new Float64Array(n);
+    const trKpa = new Float64Array(n);
+
+    const gam = Math.pow(Math.PI * fp, 2);
+    const exp0 = Math.exp(-gam * ts * ts);
+    let maxU = 0, maxV = 0, maxA = 0, maxTr = 0;
+
+    for (let i = 0; i < n; i++) {
+      const ti = i * dt;
+      t[i] = ti;
+      const tau = ti - ts;
+      const g2 = gam * tau * tau;
+      const ex = Math.exp(-g2);
+      let ui, vi, ai;
+      if (kind === "disp") {
+        // Displacement u(t) is Ricker wavelet (Wu main.m / RICKERF.for)
+        ui = sgn * amp * (1 - 2 * g2) * ex;
+        vi = sgn * amp * 2 * gam * tau * (2 * g2 - 3) * ex;
+        ai = sgn * amp * 2 * gam * (-4 * g2 * g2 + 12 * g2 - 3) * ex;
+      } else if (kind === "vel") {
+        // Velocity v(t) is Ricker wavelet; exact analytical integral u(t) = s*A*tau*exp(-gam*tau^2)
+        ui = sgn * amp * tau * ex;
+        vi = sgn * amp * (1 - 2 * g2) * ex;
+        ai = sgn * amp * 2 * gam * tau * (2 * g2 - 3) * ex;
+      } else {
+        // Acceleration a(t) is Ricker wavelet; exact zero-drift analytical integrals for v(t), u(t)
+        ai = sgn * amp * (1 - 2 * g2) * ex;
+        vi = sgn * amp * tau * ex;
+        ui = (sgn * amp / (2 * gam)) * (exp0 - ex);
+      }
+      const sigKpa = (-2.0 * rho * cWave * vi) / 1000.0; // -2*rho*c*v in kPa (main.m line 15)
+      u[i] = ui; v[i] = vi; a[i] = ai; trKpa[i] = sigKpa;
+      if (Math.abs(ui) > maxU) maxU = Math.abs(ui);
+      if (Math.abs(vi) > maxV) maxV = Math.abs(vi);
+      if (Math.abs(ai) > maxA) maxA = Math.abs(ai);
+      if (Math.abs(sigKpa) > maxTr) maxTr = Math.abs(sigKpa);
+    }
+
+    // Closed-form Fourier amplitude spectrum of the Ricker channel + numerical check
+    const nSpec = 200;
+    const fMaxPlot = Math.min(1 / (2 * dt), fp * 3.6);
+    const freqs = new Float64Array(nSpec);
+    const specAmp = new Float64Array(nSpec);
+    const specNorm = new Float64Array(nSpec);
+    const peakSpec = (2 * amp) / (Math.sqrt(Math.PI) * Math.E * fp);
+    for (let i = 0; i < nSpec; i++) {
+      const f = (i / (nSpec - 1)) * fMaxPlot;
+      freqs[i] = f;
+      const r2 = Math.pow(f / fp, 2);
+      const val = ((2 * amp) / (Math.sqrt(Math.PI) * fp)) * r2 * Math.exp(-r2);
+      specAmp[i] = val;
+      specNorm[i] = peakSpec > 0 ? val / peakSpec : 0;
+    }
+
+    const zeroCrossWidth = Math.SQRT2 / (Math.PI * fp);
+    const fCutoff = 2.5 * fp;
+    const causalOk = ts >= 1.35 / fp;
+    return {
+      kind, fp, tp, ts, amp, pol: sgn, dt, dur: (n - 1) * dt, n, rho, cWave,
+      t, u, v, a, trKpa, maxU, maxV, maxA, maxTr,
+      freqs, specAmp, specNorm, peakSpec, zeroCrossWidth, fCutoff, causalOk
+    };
+  }
+
+  /* ------------------------------------------------------------------------
+     6C. Multi-Format Strong-Motion Parser (.AT2 / K-NET / SAC Bin & ASCII / CSV),
+         Zero-Phase Butterworth Bandpass Filter, Poly Detrend & 2C Rotation
+     ------------------------------------------------------------------------ */
+  function build2CPreset(kind) {
+    const dt = 0.01;
+    if (kind === "basin2c") {
+      const n = 2200;
+      const rand = mulberry32(20220905);
+      const accE = new Float64Array(n), accN = new Float64Array(n);
+      const freqs = [0.55, 0.92, 1.45, 2.3, 3.6, 5.8, 8.9];
+      const phE = freqs.map(() => rand() * 2 * Math.PI);
+      const phN = freqs.map(() => rand() * 2 * Math.PI);
+      for (let i = 0; i < n; i++) {
+        const t = i * dt;
+        const env = t < 1.2 ? 0 : Math.pow((t - 1.2) / 4.8, 1.7) * Math.exp(-(t - 1.2) / 4.1);
+        let se = (rand() - 0.5) * 0.08, sn = (rand() - 0.5) * 0.08;
+        for (let k = 0; k < freqs.length; k++) {
+          const ak = 0.14 / (1 + 0.25 * k);
+          se += ak * Math.sin(2 * Math.PI * freqs[k] * t + phE[k]);
+          sn += 0.82 * ak * Math.sin(2 * Math.PI * freqs[k] * t + phN[k]);
+        }
+        // Inject slight synthetic baseline drift (0.0018g linear) to demonstrate baseline correction
+        accE[i] = env * se + 0.0012 * (t / 22);
+        accN[i] = env * sn - 0.0009 * (t / 22);
+      }
+      let mx = 0;
+      for (let i = 0; i < n; i++) mx = Math.max(mx, Math.hypot(accE[i], accN[i]));
+      for (let i = 0; i < n; i++) { accE[i] *= 0.24 / (mx || 1); accN[i] *= 0.24 / (mx || 1); }
+      return { dt, accE, accN, fmt: "SYNTH-2C", nameEn: "2C Basin Broadband Motion (E/N, with drift)", nameZh: "盆地宽频水平双分量合成波（E/N，含基线偏移）" };
+    }
+    // Default: Near-fault directional pulse polarized along Fault-Normal (Strike = 32 deg -> FN = 122 deg)
+    const n = 2000;
+    const rand = mulberry32(20080512);
+    const accE = new Float64Array(n), accN = new Float64Array(n);
+    const strikeRad = 32 * DEG2RAD, fnRad = (32 + 90) * DEG2RAD;
+    for (let i = 0; i < n; i++) {
+      const t = i * dt;
+      const env = t < 0.8 ? 0 : Math.pow((t - 0.8) / 2.6, 1.8) * Math.exp(-(t - 0.8) / 3.0);
+      const tau = (t - 4.2) / 0.62;
+      const fnPulse = 0.36 * (1 - 2 * tau * tau) * Math.exp(-tau * tau);
+      const fpPulse = 0.11 * tau * Math.exp(-0.9 * tau * tau);
+      const hf1 = env * (0.08 * Math.sin(2 * Math.PI * 3.8 * t) + 0.05 * Math.sin(2 * Math.PI * 7.4 * t) + (rand() - 0.5) * 0.06);
+      const hf2 = env * (0.07 * Math.cos(2 * Math.PI * 3.1 * t) + 0.04 * Math.sin(2 * Math.PI * 6.5 * t) + (rand() - 0.5) * 0.06);
+      const aFN = fnPulse + hf1, aFP = fpPulse + hf2;
+      // Convert (FP along strike, FN along strike+90) back to (E, N) + slight sensor baseline offset
+      accN[i] = aFP * Math.cos(strikeRad) + aFN * Math.cos(fnRad) + 0.0016 * (t / 20 - 0.3);
+      accE[i] = aFP * Math.sin(strikeRad) + aFN * Math.sin(fnRad) - 0.0013 * (t / 20 - 0.2);
+    }
+    return { dt, accE, accN, fmt: "SYNTH-2C", nameEn: "2C Near-Fault Directional Pulse (Strike 32°, E/N)", nameZh: "近断层方向性双分量脉冲波（走向32°，E/N含零漂）" };
+  }
+
+  function parseAnyStrongMotionBuffer(bufferOrText, fileName, defaultDt, unitScaleToG) {
+    // 1. Check Binary SAC first if ArrayBuffer is provided
+    if (bufferOrText instanceof ArrayBuffer && bufferOrText.byteLength >= 636) {
+      const dv = new DataView(bufferOrText);
+      const nvLE = dv.getInt32(304, true);
+      const nvBE = dv.getInt32(304, false);
+      if (nvLE === 6 || nvBE === 6) {
+        const le = nvLE === 6;
+        const dtSac = dv.getFloat32(0, le);
+        const npts = dv.getInt32(316, le);
+        if (dtSac > 1e-5 && dtSac < 5 && npts >= 16 && 632 + npts * 4 <= bufferOrText.byteLength + 4) {
+          const cap = Math.min(npts, Math.floor((bufferOrText.byteLength - 632) / 4), 60000);
+          const arr = new Float64Array(cap);
+          for (let i = 0; i < cap; i++) arr[i] = dv.getFloat32(632 + i * 4, le) * unitScaleToG;
+          return { dt: Number(dtSac.toFixed(6)), acc: arr, acc2: null, fmt: le ? "SAC-BIN (LE)" : "SAC-BIN (BE)", name: fileName || "record.sac" };
+        }
+      }
+      bufferOrText = new TextDecoder("utf-8", { fatal: false }).decode(new Uint8Array(bufferOrText));
+    }
+
+    const text = String(bufferOrText || "").trim();
+    if (!text) return null;
+    const lines = text.split(/\r?\n/);
+
+    // 2. Check Japan NIED K-NET / KiK-net format ("Sampling Freq(Hz)" + "Scale Factor" + "Memo.")
+    let knetFs = 0, knetScaleGal = 0, knetMemoIdx = -1;
+    for (let i = 0; i < Math.min(25, lines.length); i++) {
+      const ln = lines[i];
+      const mFs = ln.match(/Sampling\s+Freq.*?(\d+(?:\.\d+)?)\s*Hz/i);
+      if (mFs) knetFs = parseFloat(mFs[1]);
+      const mSf = ln.match(/Scale\s+Factor.*?([+-]?\d+(?:\.\d+)?)\s*\(gal\)\s*\/\s*([+-]?\d+(?:\.\d+)?)/i);
+      if (mSf) knetScaleGal = parseFloat(mSf[1]) / (parseFloat(mSf[2]) || 1);
+      if (/^Memo\./i.test(ln.trim())) { knetMemoIdx = i; break; }
+    }
+    if (knetFs > 0 && knetScaleGal > 0 && knetMemoIdx >= 0) {
+      const rawCounts = [];
+      for (let i = knetMemoIdx + 1; i < lines.length; i++) {
+        const parts = lines[i].trim().split(/\s+/);
+        for (let j = 0; j < parts.length; j++) {
+          if (!parts[j]) continue;
+          const v = Number(parts[j]);
+          if (Number.isFinite(v)) rawCounts.push(v);
+        }
+      }
+      if (rawCounts.length >= 16) {
+        let meanC = 0;
+        for (let i = 0; i < rawCounts.length; i++) meanC += rawCounts[i];
+        meanC /= rawCounts.length;
+        const cap = Math.min(rawCounts.length, 60000);
+        const arr = new Float64Array(cap);
+        const galToG = 1 / 980.665;
+        for (let i = 0; i < cap; i++) arr[i] = (rawCounts[i] - meanC) * knetScaleGal * galToG;
+        return { dt: Number((1 / knetFs).toFixed(6)), acc: arr, acc2: null, fmt: "K-NET/KiK-net", name: fileName || "knet.EW" };
+      }
+    }
+
+    // 3. Check SAC ASCII (30 header lines; line 0 has DELTA, line 14 has NVHDR == 6 and NPTS)
+    if (lines.length > 32) {
+      const row0 = lines[0].trim().split(/\s+/).map(Number);
+      const row14 = lines[14].trim().split(/\s+/).map(Number);
+      if (row0.length >= 5 && row0[0] > 1e-5 && row0[0] < 5 && row14.length >= 5 && row14[1] === 6 && row14[4] >= 16) {
+        const vals = [];
+        for (let i = 30; i < lines.length; i++) {
+          const toks = lines[i].trim().split(/\s+/);
+          for (let j = 0; j < toks.length; j++) {
+            const v = Number(toks[j]);
+            if (toks[j] && Number.isFinite(v)) vals.push(v * unitScaleToG);
+          }
+        }
+        if (vals.length >= 16) {
+          const cap = Math.min(vals.length, 60000);
+          return { dt: row0[0], acc: Float64Array.from(vals.slice(0, cap)), acc2: null, fmt: "SAC-ASCII", name: fileName || "sac.asc" };
+        }
+      }
+    }
+
+    // 4. Check PEER NGA-West2 (.AT2/.VT2/.DT2) or multi-column CSV / 1-2-3 col text
+    const p1 = parseAccelerationText(text, defaultDt, unitScaleToG);
+    if (!p1) return null;
+    if (p1.isAt2) return { dt: p1.dt, acc: p1.acc, acc2: null, fmt: "PEER-AT2", name: fileName || "peer.AT2" };
+
+    // Check if tabular 3-column (t, E, N) was uploaded in a single CSV/TXT!
+    const numRows = [];
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i].trim();
+      if (!ln || ln.startsWith("#") || ln.startsWith("%") || ln.startsWith("//")) continue;
+      const nums = ln.split(/[\s,;\t]+/).filter(Boolean).map(Number);
+      if (nums.length && nums.every(Number.isFinite)) numRows.push(nums);
+    }
+    if (numRows.length >= 20 && numRows.every((r) => r.length >= 3) && numRows[1][0] > numRows[0][0]) {
+      const dt3 = numRows[1][0] - numRows[0][0];
+      const cap = Math.min(numRows.length, 60000);
+      const a1 = new Float64Array(cap), a2 = new Float64Array(cap);
+      for (let i = 0; i < cap; i++) { a1[i] = numRows[i][1] * unitScaleToG; a2[i] = numRows[i][2] * unitScaleToG; }
+      return { dt: dt3 > 1e-5 ? Number(dt3.toFixed(6)) : p1.dt, acc: a1, acc2: a2, fmt: "3-COL (t,E,N)", name: fileName || "motion_2c.csv" };
+    }
+    return { dt: p1.dt, acc: p1.acc, acc2: null, fmt: "ASCII/CSV", name: fileName || "record.txt" };
+  }
+
+  function polyDetrend(arr, order) {
+    const n = arr.length;
+    const out = Float64Array.from(arr);
+    if (order < 0 || n < 8) return out;
+    if (order === 0) {
+      let s = 0;
+      for (let i = 0; i < n; i++) s += out[i];
+      s /= n;
+      for (let i = 0; i < n; i++) out[i] -= s;
+      return out;
+    }
+    const m = Math.min(3, order) + 1;
+    const ATA = Array.from({ length: m }, () => new Float64Array(m));
+    const ATy = new Float64Array(m);
+    for (let i = 0; i < n; i++) {
+      const u = (2 * i) / (n - 1) - 1; // [-1, 1] well-conditioned domain
+      const p = [1, u, u * u, u * u * u];
+      for (let r = 0; r < m; r++) {
+        ATy[r] += p[r] * out[i];
+        for (let c = 0; c < m; c++) ATA[r][c] += p[r] * p[c];
+      }
+    }
+    // Gaussian elimination on small m x m (m <= 4)
+    for (let k = 0; k < m; k++) {
+      let piv = k;
+      for (let i = k + 1; i < m; i++) if (Math.abs(ATA[i][k]) > Math.abs(ATA[piv][k])) piv = i;
+      if (piv !== k) { const t1 = ATA[k]; ATA[k] = ATA[piv]; ATA[piv] = t1; const t2 = ATy[k]; ATy[k] = ATy[piv]; ATy[piv] = t2; }
+      const d = ATA[k][k] || 1e-18;
+      for (let i = k + 1; i < m; i++) {
+        const f = ATA[i][k] / d;
+        for (let j = k; j < m; j++) ATA[i][j] -= f * ATA[k][j];
+        ATy[i] -= f * ATy[k];
+      }
+    }
+    const coef = new Float64Array(m);
+    for (let i = m - 1; i >= 0; i--) {
+      let s = ATy[i];
+      for (let j = i + 1; j < m; j++) s -= ATA[i][j] * coef[j];
+      coef[i] = s / (ATA[i][i] || 1e-18);
+    }
+    for (let i = 0; i < n; i++) {
+      const u = (2 * i) / (n - 1) - 1;
+      let tr = 0, up = 1;
+      for (let k = 0; k < m; k++) { tr += coef[k] * up; up *= u; }
+      out[i] -= tr;
+    }
+    return out;
+  }
+
+  function applyBiquadFiltFilt(arr, b0, b1, b2, a1, a2) {
+    const n = arr.length;
+    const fwd = new Float64Array(n);
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < n; i++) {
+      const x0 = arr[i];
+      const y0 = b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+      fwd[i] = y0; x2 = x1; x1 = x0; y2 = y1; y1 = y0;
+    }
+    const out = new Float64Array(n);
+    x1 = 0; x2 = 0; y1 = 0; y2 = 0;
+    for (let i = n - 1; i >= 0; i--) {
+      const x0 = fwd[i];
+      const y0 = b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+      out[i] = y0; x2 = x1; x1 = x0; y2 = y1; y1 = y0;
+    }
+    return out;
+  }
+
+  function zeroPhaseButterworthBandpass(arr, dt, fHp, fLp) {
+    let sig = Float64Array.from(arr);
+    const fs = 1 / dt;
+    const nyq = 0.5 * fs;
+    // Cascaded 2-section 4th-order Butterworth via bilinear pre-warping (Q1 = 0.5411961, Q2 = 1.3065630)
+    const Qs = [0.5411961, 1.3065630];
+    if (fHp > 0.002 && fHp < 0.45 * fs) {
+      const K = Math.tan((Math.PI * fHp) / fs);
+      Qs.forEach((Q) => {
+        const norm = 1 / (1 + K / Q + K * K);
+        sig = applyBiquadFiltFilt(sig, norm, -2 * norm, norm, 2 * (K * K - 1) * norm, (1 - K / Q + K * K) * norm);
+      });
+    }
+    if (fLp > 0.2 && fLp < 0.94 * nyq) {
+      const K = Math.tan((Math.PI * fLp) / fs);
+      Qs.forEach((Q) => {
+        const norm = 1 / (1 + K / Q + K * K);
+        const b0 = K * K * norm;
+        sig = applyBiquadFiltFilt(sig, b0, 2 * b0, b0, 2 * (K * K - 1) * norm, (1 - K / Q + K * K) * norm);
+      });
+    }
+    return sig;
+  }
+
+  function integrateCleanVelDisp(accG, dt, removeVelTrend) {
+    const n = accG.length;
+    const vel = new Float64Array(n);
+    const disp = new Float64Array(n);
+    const c = G_ACC * 100; // cm/s^2 per g
+    for (let i = 1; i < n; i++) vel[i] = vel[i - 1] + 0.5 * (accG[i - 1] + accG[i]) * c * dt;
+    const vClean = removeVelTrend ? polyDetrend(vel, 1) : vel;
+    for (let i = 1; i < n; i++) disp[i] = disp[i - 1] + 0.5 * (vClean[i - 1] + vClean[i]) * dt;
+    let pga = 0, pgv = 0, pgd = 0;
+    for (let i = 0; i < n; i++) {
+      if (Math.abs(accG[i]) > pga) pga = Math.abs(accG[i]);
+      if (Math.abs(vClean[i]) > pgv) pgv = Math.abs(vClean[i]);
+      if (Math.abs(disp[i]) > pgd) pgd = Math.abs(disp[i]);
+    }
+    return { velCms: vClean, dispCm: disp, pgaG: pga, pgvCms: pgv, pgdCm: pgd };
+  }
+
+  function processAndRotate2C(cfg) {
+    const dt = cfg.dt;
+    const rawE = cfg.accE;
+    const n = rawE.length;
+    const has2C = Boolean(cfg.accN && cfg.accN.length >= n);
+    const rawN = has2C ? cfg.accN.subarray(0, n) : new Float64Array(n);
+    const detOrder = Number(cfg.detOrder); // -1 = none, 0..3 = poly order
+    const fHp = Number(cfg.fHp) || 0;
+    const fLp = Number(cfg.fLp) || 0;
+
+    let cleanE = detOrder >= 0 ? polyDetrend(rawE, detOrder) : Float64Array.from(rawE);
+    let cleanN = has2C ? (detOrder >= 0 ? polyDetrend(rawN, detOrder) : Float64Array.from(rawN)) : new Float64Array(n);
+    cleanE = zeroPhaseButterworthBandpass(cleanE, dt, fHp, fLp);
+    if (has2C) cleanN = zeroPhaseButterworthBandpass(cleanN, dt, fHp, fLp);
+
+    // Rotation convention (clockwise azimuth from North: N=0 deg, E=90 deg):
+    // Mode "strike": Fault Strike phi -> H1 = FN (phi+90), H2 = FP (phi)
+    // Mode "baz": Station Back-Azimuth Baz -> Az = (Baz+180)%360 -> H1 = Radial R (Az), H2 = Transverse T (Az+90)
+    // Mode "az": Custom azimuth theta -> H1 along theta, H2 along theta+90
+    const angIn = ((Number(cfg.angleDeg) || 0) % 360 + 360) % 360;
+    let az1 = angIn, az2 = (angIn + 90) % 360, lbl1 = "H1'", lbl2 = "H2'";
+    if (cfg.rotMode === "strike") {
+      az2 = angIn; // FP along strike
+      az1 = (angIn + 90) % 360; // FN normal to strike
+      lbl1 = "FN"; lbl2 = "FP";
+    } else if (cfg.rotMode === "baz") {
+      az1 = (angIn + 180) % 360; // Radial away from source
+      az2 = (az1 + 90) % 360; // Transverse 90 deg clockwise
+      lbl1 = "R"; lbl2 = "T";
+    }
+    const r1 = az1 * DEG2RAD, r2 = az2 * DEG2RAD;
+    const c1 = Math.cos(r1), s1 = Math.sin(r1), c2 = Math.cos(r2), s2 = Math.sin(r2);
+    const rot1 = new Float64Array(n), rot2 = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      rot1[i] = has2C ? (cleanN[i] * c1 + cleanE[i] * s1) : cleanE[i];
+      rot2[i] = has2C ? (cleanN[i] * c2 + cleanE[i] * s2) : 0;
+    }
+
+    const rawImE = integrateCleanVelDisp(rawE, dt, false);
+    const cleanImE = integrateCleanVelDisp(cleanE, dt, detOrder >= 0 || fHp > 0.002);
+    const cleanImN = integrateCleanVelDisp(cleanN, dt, detOrder >= 0 || fHp > 0.002);
+    const im1 = integrateCleanVelDisp(rot1, dt, detOrder >= 0 || fHp > 0.002);
+    const im2 = integrateCleanVelDisp(rot2, dt, detOrder >= 0 || fHp > 0.002);
+
+    // Azimuthal PGV(theta) & PGA(theta) across [0, 180] deg -> RotD50 & RotD100
+    const nAz = 91;
+    const azGrid = new Float64Array(nAz), pgvAz = new Float64Array(nAz), pgaAz = new Float64Array(nAz);
+    let rotD100Pgv = 0, rotD100Az = 0;
+    for (let k = 0; k < nAz; k++) {
+      const deg = k * 2;
+      azGrid[k] = deg;
+      const rad = deg * DEG2RAD, co = Math.cos(rad), si = Math.sin(rad);
+      let mv = 0, ma = 0;
+      for (let i = 0; i < n; i++) {
+        const aTh = has2C ? (cleanN[i] * co + cleanE[i] * si) : cleanE[i] * si;
+        const vTh = has2C ? (cleanImN.velCms[i] * co + cleanImE.velCms[i] * si) : cleanImE.velCms[i] * si;
+        if (Math.abs(aTh) > ma) ma = Math.abs(aTh);
+        if (Math.abs(vTh) > mv) mv = Math.abs(vTh);
+      }
+      pgaAz[k] = ma; pgvAz[k] = mv;
+      if (k < 90 && mv > rotD100Pgv) { rotD100Pgv = mv; rotD100Az = deg; }
+    }
+    const sortedPgv = Array.from(pgvAz.subarray(0, 90)).sort((a, b) => a - b);
+    const rotD50Pgv = 0.5 * (sortedPgv[44] + sortedPgv[45]);
+
+    return {
+      dt, n, has2C, az1, az2, lbl1, lbl2,
+      rawE, rawN, cleanE, cleanN, rot1, rot2,
+      rawDispE: rawImE.dispCm, cleanVelE: cleanImE.velCms, cleanVelN: cleanImN.velCms,
+      vel1: im1.velCms, disp1: im1.dispCm, vel2: im2.velCms, disp2: im2.dispCm,
+      pga1: im1.pgaG, pgv1: im1.pgvCms, pgd1: im1.pgdCm, pga2: im2.pgaG, pgv2: im2.pgvCms,
+      azGrid, pgvAz, pgaAz, rotD100Pgv, rotD100Az, rotD50Pgv
+    };
+  }
+
+  function exportConvertedFormat(fmt, res, outUnit) {
+    const uFactor = outUnit === "gal" ? 980.665 : outUnit === "ms2" ? 9.80665 : 1.0;
+    const uLabel = outUnit === "gal" ? "cm/s^2 (Gal)" : outUnit === "ms2" ? "m/s^2" : "g";
+    const arr = res.rot1, n = res.n, dt = res.dt;
+
+    if (fmt === "at2") {
+      const lines = [
+        `PEER NGA STRONG MOTION DATABASE RECORD (CONVERTED BY MENGTAOWU.COM)`,
+        `ROTATED COMPONENT ${res.lbl1} (AZ=${res.az1.toFixed(1)} DEG), FILTERED BANDPASS`,
+        `ACCELERATION TIME SERIES IN UNITS OF ${uLabel.toUpperCase()}`,
+        `NPTS=   ${n}, DT=   ${dt.toFixed(5)} SEC`
+      ];
+      for (let i = 0; i < n; i += 5) {
+        const row = [];
+        for (let j = 0; j < 5 && i + j < n; j++) row.push((arr[i + j] * uFactor).toExponential(6).padStart(15, " "));
+        lines.push(row.join(""));
+      }
+      return { ext: `${res.lbl1}.AT2`, text: lines.join("\n") };
+    }
+    if (fmt === "abaqus") {
+      const lines = [
+        `** ABAQUS Tabular Amplitude Card — Component ${res.lbl1} (Az=${res.az1.toFixed(1)} deg), Unit=${uLabel}`,
+        `*AMPLITUDE, NAME=GM_${res.lbl1.replace(/[^A-Za-z0-9]/g, "")}, TIME=TOTAL TIME`
+      ];
+      for (let i = 0; i < n; i += 4) {
+        const pairs = [];
+        for (let j = 0; j < 4 && i + j < n; j++) {
+          pairs.push(`${((i + j) * dt).toFixed(5)}, ${(arr[i + j] * uFactor).toExponential(6)}`);
+        }
+        lines.push(" " + pairs.join(", "));
+      }
+      return { ext: `ABAQUS_${res.lbl1}.inp`, text: lines.join("\n") };
+    }
+    if (fmt === "opensees") {
+      const lines = [];
+      for (let i = 0; i < n; i++) lines.push((arr[i] * uFactor).toExponential(7));
+      return { ext: `OpenSees_${res.lbl1}_dt${dt}.acc`, text: lines.join("\n") };
+    }
+    if (fmt === "specfem") {
+      const lines = [];
+      for (let i = 0; i < n; i++) lines.push(`${(i * dt).toFixed(6)}   ${(arr[i] * uFactor).toExponential(7)}`);
+      return { ext: `SPECFEM_${res.lbl1}_2col.txt`, text: lines.join("\n") };
+    }
+    if (fmt === "sac") {
+      let depmin = Infinity, depmax = -Infinity, sum = 0;
+      for (let i = 0; i < n; i++) {
+        const v = arr[i] * uFactor;
+        if (v < depmin) depmin = v;
+        if (v > depmax) depmax = v;
+        sum += v;
+      }
+      const fPad = (v) => Number(v).toFixed(6).padStart(15, " ");
+      const iPad = (v) => String(Math.round(v)).padStart(10, " ");
+      const hdr = [];
+      hdr.push(fPad(dt) + fPad(depmin) + fPad(depmax) + fPad(1.0) + fPad(-12345));
+      hdr.push(fPad(0.0) + fPad((n - 1) * dt) + fPad(-12345) + fPad(-12345) + fPad(-12345));
+      for (let r = 2; r < 11; r++) hdr.push(fPad(-12345).repeat(5));
+      hdr.push(fPad(-12345).repeat(2) + fPad(res.az1) + fPad(90.0) + fPad(-12345));
+      hdr.push(fPad(sum / n) + fPad(-12345).repeat(4));
+      hdr.push(fPad(-12345).repeat(5));
+      hdr.push(iPad(2026) + iPad(1) + iPad(0) + iPad(0) + iPad(0));
+      hdr.push(iPad(0) + iPad(6) + iPad(0) + iPad(0) + iPad(n));
+      for (let r = 16; r < 22; r++) hdr.push(iPad(r === 17 ? 1 : r === 21 ? 1 : -12345).repeat(5));
+      hdr.push("STA     ".padEnd(8, " ") + "-12345          ");
+      for (let r = 23; r < 30; r++) hdr.push("-12345  -12345  -12345  ");
+      for (let i = 0; i < n; i += 5) {
+        const row = [];
+        for (let j = 0; j < 5 && i + j < n; j++) row.push((arr[i + j] * uFactor).toExponential(7).padStart(15, " "));
+        hdr.push(row.join(""));
+      }
+      return { ext: `${res.lbl1}.sac.asc`, text: hdr.join("\n") };
+    }
+    // Default full CSV
+    const rows = [
+      `# Processed & Rotated Strong-Motion Time-History (mengtaowu.com)`,
+      `# dt_s=${dt}, N_pts=${n}, AccUnit=${uLabel}, H1_Label=${res.lbl1} (Az=${res.az1.toFixed(1)} deg), H2_Label=${res.lbl2} (Az=${res.az2.toFixed(1)} deg), RotD50_PGV_cm_s=${res.rotD50Pgv.toFixed(3)}, RotD100_PGV_cm_s=${res.rotD100Pgv.toFixed(3)} (@${res.rotD100Az} deg)`,
+      `Time_s,${res.lbl1}_Acc_${outUnit},${res.lbl2}_Acc_${outUnit},${res.lbl1}_Vel_cm_s,${res.lbl1}_Disp_cm,Raw_E_Acc_g,Raw_N_Acc_g`
+    ];
+    for (let i = 0; i < n; i++) {
+      rows.push(`${(i * dt).toFixed(4)},${(res.rot1[i] * uFactor).toFixed(7)},${(res.rot2[i] * uFactor).toFixed(7)},${res.vel1[i].toFixed(5)},${res.disp1[i].toFixed(5)},${res.rawE[i].toFixed(7)},${res.rawN[i].toFixed(7)}`);
+    }
+    return { ext: `converted_motion_${res.lbl1}.csv`, text: rows.join("\n") };
+  }
+
+  /* ------------------------------------------------------------------------
+     6D. Multiscale FK / SPECFEM3D / FEM Coordinate & Moment-Tensor Converter
+         (WGS-84 Local ENU & UTM + Orthogonal 3x3 Rotation + NED / GCMT / FEM Tensor)
+     ------------------------------------------------------------------------ */
+  function wgs84ToUtm(lonDeg, latDeg) {
+    const a = 6378137.0, f = 1 / 298.257223563, k0 = 0.9996;
+    const e2 = 2 * f - f * f, ep2 = e2 / (1 - e2);
+    const zone = Math.max(1, Math.min(60, Math.floor((lonDeg + 180) / 6) + 1));
+    const lon0 = ((zone - 1) * 6 - 180 + 3) * DEG2RAD;
+    const phi = latDeg * DEG2RAD, lam = lonDeg * DEG2RAD;
+    const sp = Math.sin(phi), cp = Math.cos(phi), tp = Math.tan(phi);
+    const N = a / Math.sqrt(1 - e2 * sp * sp);
+    const T = tp * tp, C = ep2 * cp * cp, A = cp * (lam - lon0);
+    const M = a * ((1 - e2 / 4 - (3 * e2 * e2) / 64) * phi - ((3 * e2) / 8 + (3 * e2 * e2) / 32) * Math.sin(2 * phi) + ((15 * e2 * e2) / 256) * Math.sin(4 * phi));
+    const easting = 500000 + k0 * N * (A + ((1 - T + C) * Math.pow(A, 3)) / 6 + ((5 - 18 * T + T * T + 72 * C - 58 * ep2) * Math.pow(A, 5)) / 120);
+    const northing = (latDeg < 0 ? 10000000 : 0) + k0 * (M + N * tp * ((A * A) / 2 + ((5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4)) / 24));
+    return { zone, hemi: latDeg >= 0 ? "N" : "S", easting, northing };
+  }
+
+  function solveMultiscaleCoords(cfg) {
+    const lon0 = Number(cfg.lon0) || 103.40, lat0 = Number(cfg.lat0) || 31.00;
+    const lonS = Number(cfg.lonS) !== undefined ? Number(cfg.lonS) : 103.32;
+    const latS = Number(cfg.latS) !== undefined ? Number(cfg.latS) : 31.01;
+    const depSkm = Math.max(0, Number(cfg.depSkm) !== undefined ? Number(cfg.depSkm) : 15.0);
+    const lonR = Number(cfg.lonR) !== undefined ? Number(cfg.lonR) : 103.62;
+    const latR = Number(cfg.latR) !== undefined ? Number(cfg.latR) : 31.18;
+    const elevRm = Number(cfg.elevRm) || 0;
+    const femXAz = ((Number(cfg.femXAz) !== undefined ? Number(cfg.femXAz) : 90) % 360 + 360) % 360;
+    const fkZUp = cfg.fkZPol !== "down"; // Lupei Zhu fk syn .z is +Up by default; Aki-Richards NED is +Down
+    const strike = Number(cfg.strike) || 229, dip = Number(cfg.dip) || 33, rake = Number(cfg.rake) || 122;
+    const mw = Number(cfg.mw) || 6.8;
+
+    // WGS-84 radii of curvature at local origin (lon0, lat0)
+    const aWgs = 6378137.0, fWgs = 1 / 298.257223563, e2 = 2 * fWgs - fWgs * fWgs;
+    const phi0 = lat0 * DEG2RAD;
+    const sin0 = Math.sin(phi0), cos0 = Math.cos(phi0);
+    const RN = aWgs / Math.sqrt(1 - e2 * sin0 * sin0);
+    const RM = (aWgs * (1 - e2)) / Math.pow(1 - e2 * sin0 * sin0, 1.5);
+
+    function toEnu(lon, lat, zUpM) {
+      return {
+        E: (lon - lon0) * DEG2RAD * RN * cos0,
+        N: (lat - lat0) * DEG2RAD * RM,
+        U: zUpM
+      };
+    }
+    const srcEnu = toEnu(lonS, latS, -depSkm * 1000);
+    const recEnu = toEnu(lonR, latR, elevRm);
+    const srcUtm = wgs84ToUtm(lonS, latS);
+    const recUtm = wgs84ToUtm(lonR, latR);
+    const orgUtm = wgs84ToUtm(lon0, lat0);
+
+    // Source -> Receiver cylindrical vector (FK geometry)
+    const dE = recEnu.E - srcEnu.E, dN = recEnu.N - srcEnu.N;
+    const rEpicM = Math.hypot(dE, dN);
+    const rEpicKm = rEpicM / 1000;
+    const rHypKm = Math.hypot(rEpicKm, depSkm + elevRm / 1000);
+    const azDeg = rEpicM > 1e-3 ? ((Math.atan2(dE, dN) * RAD2DEG) + 360) % 360 : 0;
+    const bazDeg = (azDeg + 180) % 360;
+
+    // Right-handed local FEM basis vectors in ENU:
+    // e_X' at azimuth femXAz clockwise from North; e_Z' = Up (0,0,1); e_Y' = e_Z' x e_X' = (-cos(femXAz), sin(femXAz), 0)
+    const axR = femXAz * DEG2RAD;
+    const eXp = [Math.sin(axR), Math.cos(axR), 0];
+    const eYp = [-Math.cos(axR), Math.sin(axR), 0];
+    const eZp = [0, 0, 1];
+    const R_enu2fem = [eXp, eYp, eZp]; // u_FEM = R_enu2fem * u_ENU (det = +1)
+
+    function enuToFem(p) {
+      return {
+        X: eXp[0] * p.E + eXp[1] * p.N,
+        Y: eYp[0] * p.E + eYp[1] * p.N,
+        Z: p.U
+      };
+    }
+    const srcFem = enuToFem(srcEnu), recFem = enuToFem(recEnu);
+
+    // FK component unit vectors in ENU: +r along Az, +t along Az+90 (clockwise), +z_FK = +Up (+1) or +Down (-1)
+    const azR = azDeg * DEG2RAD;
+    const eFkR = [Math.sin(azR), Math.cos(azR), 0];
+    const eFkT = [Math.cos(azR), -Math.sin(azR), 0];
+    const eFkZ = [0, 0, fkZUp ? 1 : -1];
+    const fkBasis = [eFkR, eFkT, eFkZ];
+
+    // Exact 3x3 transformation T_fk2fem: [Ux', Uy', Uz']^T = T_fk2fem * [Ur, Ut, Uz_fk]^T
+    const dot3 = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    const T_fk2fem = R_enu2fem.map((ei) => fkBasis.map((fj) => dot3(ei, fj)));
+    const T_fk2enu = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((ei) => fkBasis.map((fj) => dot3(ei, fj)));
+
+    // 3-System Seismic Moment Tensor: Aki-Richards (NED), Harvard GCMT/SPECFEM (RTP/USE), and Rotated FEM (X'Y'Z')
+    const mech = solveFocalMechanism(strike, dip, rake);
+    const M0_Nm = Math.pow(10, 1.5 * mw + 9.1);
+    const M0_dyncm = M0_Nm * 1e7;
+    const ned = mech.ned; // { Mxx(NN), Myy(EE), Mzz(DD), Mxy(NE), Mxz(ND), Myz(ED) } normalized by M0
+    const gcmt = mech.gcmt; // { Mrr, Mtt, Mpp, Mrt, Mrp, Mtp } normalized by M0
+    // Build 3x3 symmetric tensor in ENU from Aki-Richards NED (E = +y_NED, N = +x_NED, U = -z_NED):
+    const M_enu = [
+      [ned.Myy, ned.Mxy, -ned.Myz],
+      [ned.Mxy, ned.Mxx, -ned.Mxz],
+      [-ned.Myz, -ned.Mxz, ned.Mzz]
+    ];
+    // Rotate M_fem = R_enu2fem * M_enu * R_enu2fem^T
+    const M_fem = Array.from({ length: 3 }, (_, i) =>
+      Array.from({ length: 3 }, (__, j) => {
+        let s = 0;
+        for (let p = 0; p < 3; p++) for (let q = 0; q < 3; q++) s += R_enu2fem[i][p] * M_enu[p][q] * R_enu2fem[j][q];
+        return s;
+      })
+    );
+
+    return {
+      lon0, lat0, lonS, latS, depSkm, lonR, latR, elevRm, femXAz, fkZUp, strike, dip, rake, mw,
+      M0_Nm, M0_dyncm, orgUtm, srcUtm, recUtm, srcEnu, recEnu, srcFem, recFem,
+      rEpicKm, rHypKm, azDeg, bazDeg, R_enu2fem, T_fk2fem, T_fk2enu,
+      ned, gcmt, M_fem: { Mxx: M_fem[0][0], Myy: M_fem[1][1], Mzz: M_fem[2][2], Mxy: M_fem[0][1], Mxz: M_fem[0][2], Myz: M_fem[1][2] }
     };
   }
 
@@ -1702,7 +2341,7 @@
 
       drawRichText(ctx, `f_0 = ${A.peakFreq.toFixed(2)} Hz`, 10, 15, "left", 11.0);
       drawRichText(ctx, `|H(f_0)| = ${A.peakAmp.toFixed(2)}×`, w - 10, 15, "right", 11.0);
-      drawRichText(ctx, isZh ? "(a) 分层土柱一维 SH 波传播与放大" : "(a) 1D stratified SH-wave amplification", w / 2, h - 4, "center", 11.0);
+      drawRichText(ctx, isZh ? "(a) 分层土柱一维剪切波传播与放大" : "(a) 1D stratified shear-wave amplification", w / 2, h - 4, "center", 11.0);
     },
 
     // 04: Slender Utility-Scale 3-Blade Wind Turbine + Coupled Monopile SSI Mode (Track-A Law 6.5)
@@ -2032,6 +2671,250 @@
       drawRichText(ctx, `V_R = ${state.wvAnim.vr.toFixed(0)} m/s`, 10, 15, "left", 11.0);
       drawRichText(ctx, `λ_R = ${state.wvAnim.lamR.toFixed(1)} m`, w - 10, 15, "right", 11.0);
       drawRichText(ctx, isZh ? "(a) 瑞雷面波质点逆行椭圆运动与衰减" : "(a) Rayleigh retrograde elliptical motion", w / 2, h - 4, "center", 11.0);
+    },
+
+    // 02 (NEW): Horizontal 2C Particle Velocity Hodogram & Rotated Orthogonal Axes (FN/FP or R/T)
+    conv: function (canvas, state, tSec, isZh) {
+      const c = prepareHiDpiCanvas(canvas);
+      if (!c || !state.cvAnim) return;
+      const { ctx, w, h } = c;
+      const A = state.cvAnim;
+      const cx = w * 0.5, cy = 91, R = 56;
+
+      // Softened circular compass frame + N/E reference ticks
+      ctx.fillStyle = "#faf8f4";
+      ctx.strokeStyle = "#8c939d";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#c8c3b8";
+      ctx.lineWidth = 0.65;
+      ctx.setLineDash([2.5, 2.5]);
+      ctx.beginPath();
+      ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
+      ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#5c6672";
+      ctx.font = `10.2px ${SERIF_FONT}`;
+      ctx.textAlign = "center";
+      ctx.fillText("N", cx, cy - R - 4);
+      ctx.fillText("E", cx + R + 7, cy + 3.5);
+
+      const n = A.vE.length;
+      const sc = (R * 0.84) / Math.max(A.maxV, 1e-4);
+      const step = Math.max(1, Math.floor(n / 450));
+
+      // Full pale hodogram trace
+      ctx.strokeStyle = "#d5d0c5";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      for (let i = 0; i < n; i += step) {
+        const px = cx + A.vE[i] * sc, py = cy - A.vN[i] * sc;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Rotated orthogonal unit axes H1' (#9e2a2b) and H2' (#23496d)
+      const a1 = A.az1 * DEG2RAD, a2 = A.az2 * DEG2RAD;
+      const x1 = cx + (R - 5) * Math.sin(a1), y1 = cy - (R - 5) * Math.cos(a1);
+      const x2 = cx + (R - 9) * Math.sin(a2), y2 = cy - (R - 9) * Math.cos(a2);
+      drawArrowLine(ctx, cx, cy, x1, y1, "#9e2a2b");
+      drawArrowLine(ctx, cx, cy, x2, y2, "#23496d");
+      ctx.font = `600 10.2px ${SERIF_FONT}`;
+      ctx.fillStyle = "#9e2a2b";
+      ctx.fillText(A.lbl1, cx + (R + 9) * Math.sin(a1), cy - (R + 8) * Math.cos(a1) + 3.5);
+      ctx.fillStyle = "#23496d";
+      ctx.fillText(A.lbl2, cx + (R + 9) * Math.sin(a2), cy - (R + 8) * Math.cos(a2) + 3.5);
+
+      // Animated particle progression
+      const dur = Math.max(0.5, (n - 1) * A.dt);
+      const idxCur = Math.min(n - 1, Math.floor(((tSec * 2.4) % dur) / A.dt));
+      ctx.strokeStyle = "#141414";
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      for (let i = 0; i <= idxCur; i += step) {
+        const px = cx + A.vE[i] * sc, py = cy - A.vN[i] * sc;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      const curX = cx + A.vE[idxCur] * sc, curY = cy - A.vN[idxCur] * sc;
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#9e2a2b";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(curX, curY, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      drawRichText(ctx, `${A.lbl1} = ${A.az1.toFixed(0)}°`, 10, 15, "left", 11.0);
+      drawRichText(ctx, `RotD100 = ${A.rotD100.toFixed(1)} cm/s`, w - 10, 15, "right", 11.0);
+      drawRichText(ctx, isZh ? "(a) 水平双分量质点轨迹与坐标旋转" : "(a) Horizontal 2C hodogram & rotation", w / 2, h - 4, "center", 11.0);
+    },
+
+    // 03 (NEW): Propagating Ricker Wavelet Pulse & Viscoelastic Artificial Boundary Input
+    ricker: function (canvas, state, tSec, isZh) {
+      const c = prepareHiDpiCanvas(canvas);
+      if (!c || !state.rkAnim) return;
+      const { ctx, w, h } = c;
+      const A = state.rkAnim;
+      const xL = 22, xR = w - 30, yMid = 96;
+
+      // Elastic computational domain block with warm stone tint & viscoelastic right boundary
+      ctx.fillStyle = "#f7f4ed";
+      ctx.strokeStyle = "#24292f";
+      ctx.lineWidth = 0.85;
+      ctx.fillRect(xL, 42, xR - xL, 108);
+      ctx.strokeRect(xL, 42, xR - xL, 108);
+
+      // Right artificial boundary spring-dashpot CAD markers
+      [62, 96, 130].forEach((yy) => {
+        ctx.strokeStyle = "#23496d";
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(xR, yy);
+        ctx.lineTo(xR + 4, yy - 2.5);
+        ctx.lineTo(xR + 8, yy + 2.5);
+        ctx.lineTo(xR + 12, yy - 2.5);
+        ctx.lineTo(xR + 15, yy);
+        ctx.stroke();
+        ctx.strokeStyle = "#141414";
+        ctx.beginPath();
+        ctx.moveTo(xR + 15, yy - 4.5);
+        ctx.lineTo(xR + 15, yy + 4.5);
+        ctx.stroke();
+      });
+
+      // Baseline reference
+      ctx.strokeStyle = "#9aa1ab";
+      ctx.lineWidth = 0.65;
+      ctx.setLineDash([3, 2.5]);
+      ctx.beginPath();
+      ctx.moveTo(xL + 4, yMid);
+      ctx.lineTo(xR - 4, yMid);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Propagating Ricker pulse u(xi) and derivative envelope v(xi)
+      const prog = (tSec * 0.42) % 1.0;
+      const xCenter = xL + 18 + prog * (xR - xL - 36);
+      const halfW = Math.max(14, Math.min(36, 44 / Math.sqrt(Math.max(0.4, A.fp))));
+      ctx.strokeStyle = "#23496d";
+      ctx.lineWidth = 1.05;
+      ctx.setLineDash([3.5, 2.2]);
+      ctx.beginPath();
+      for (let px = xL + 3; px <= xR - 3; px += 1.5) {
+        const tau = (px - xCenter) / halfW;
+        const g2 = tau * tau;
+        const vy = A.pol * 0.72 * tau * (2 * g2 - 3) * Math.exp(-g2);
+        const py = yMid - vy * 22;
+        if (px === xL + 3) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = "#141414";
+      ctx.lineWidth = 1.55;
+      ctx.beginPath();
+      for (let px = xL + 3; px <= xR - 3; px += 1.5) {
+        const tau = (px - xCenter) / halfW;
+        const g2 = tau * tau;
+        const uy = A.pol * (1 - 2 * g2) * Math.exp(-g2);
+        const py = yMid - uy * 34;
+        if (px === xL + 3) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      drawArrowLine(ctx, xL + 10, 54, xL + 40, 54, "#9e2a2b");
+      ctx.fillStyle = "#9e2a2b";
+      ctx.font = `10.2px ${SERIF_FONT}`;
+      ctx.textAlign = "left";
+      ctx.fillText(isZh ? "入射波 c" : "Incident c", xL + 44, 57.5);
+
+      drawRichText(ctx, `f_p = ${A.fp.toFixed(2)} Hz`, 10, 15, "left", 11.0);
+      drawRichText(ctx, `T_p = ${(1 / A.fp).toFixed(3)} s`, w - 10, 15, "right", 11.0);
+      drawRichText(ctx, isZh ? "(a) Ricker 子波脉冲传播与人工边界输入" : "(a) Ricker pulse propagation & boundary load", w / 2, h - 4, "center", 11.0);
+    },
+
+    // 08 (NEW): 3D Isometric FK (NED/RTZ) - SPECFEM3D (ENU) - Local FEM (X'Y'Z') Right-Handed Triads
+    coord: function (canvas, state, tSec, isZh) {
+      const c = prepareHiDpiCanvas(canvas);
+      if (!c || !state.coAnim) return;
+      const { ctx, w, h } = c;
+      const A = state.coAnim;
+      const cx = w * 0.5, cy = 104;
+      const yaw = -0.62 + 0.14 * Math.sin(tSec * 0.85);
+      const pitch = 0.52;
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw), cpt = Math.cos(pitch), spt = Math.sin(pitch);
+
+      function proj(e, n, u) {
+        const x1 = e * cyw - n * syw;
+        const y1 = e * syw + n * cyw;
+        return [cx + x1, cy - (y1 * spt + u * cpt)];
+      }
+
+      // Horizontal ground reference square in ENU
+      const R = 44;
+      const corners = [[-R, -R, 0], [R, -R, 0], [R, R, 0], [-R, R, 0]].map((p) => proj(p[0], p[1], p[2]));
+      ctx.fillStyle = "#f7f4ed";
+      ctx.strokeStyle = "#b5afa3";
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      corners.forEach((p, i) => (i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])));
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // SPECFEM3D reference ENU triad (dashed slate)
+      const p0 = proj(0, 0, 0), pE = proj(R * 0.92, 0, 0), pN = proj(0, R * 0.92, 0), pU = proj(0, 0, 38);
+      ctx.setLineDash([2.5, 2.2]);
+      drawArrowLine(ctx, p0[0], p0[1], pE[0], pE[1], "#5c6672");
+      drawArrowLine(ctx, p0[0], p0[1], pN[0], pN[1], "#5c6672");
+      ctx.setLineDash([]);
+      drawArrowLine(ctx, p0[0], p0[1], pU[0], pU[1], "#141414");
+
+      ctx.font = `10.0px ${SERIF_FONT}`;
+      ctx.fillStyle = "#5c6672";
+      ctx.textAlign = "center";
+      ctx.fillText("E", pE[0] + 6, pE[1] + 3);
+      ctx.fillText("N", pN[0] - 5, pN[1] - 4);
+      ctx.fillStyle = "#141414";
+      ctx.fillText("U/Z'", pU[0], pU[1] - 5);
+
+      // Rotated FEM local horizontal axes X' (#9e2a2b) and Y' (#23496d)
+      const axR = A.femXAz * DEG2RAD;
+      const pXp = proj(R * 0.88 * Math.sin(axR), R * 0.88 * Math.cos(axR), 0);
+      const pYp = proj(-R * 0.78 * Math.cos(axR), R * 0.78 * Math.sin(axR), 0);
+      drawArrowLine(ctx, p0[0], p0[1], pXp[0], pXp[1], "#9e2a2b");
+      drawArrowLine(ctx, p0[0], p0[1], pYp[0], pYp[1], "#23496d");
+      ctx.font = `600 10.2px ${SERIF_FONT}`;
+      ctx.fillStyle = "#9e2a2b";
+      ctx.fillText("X'", pXp[0] + 6, pXp[1] + 4);
+      ctx.fillStyle = "#23496d";
+      ctx.fillText("Y'", pYp[0] - 6, pYp[1] + 3);
+
+      // Source -> Station ray along Az (pine green)
+      const azR = A.azDeg * DEG2RAD;
+      const pRay = proj(R * 0.72 * Math.sin(azR), R * 0.72 * Math.cos(azR), -12);
+      ctx.strokeStyle = "#3d6b58";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(p0[0], p0[1] + 10);
+      ctx.lineTo(pRay[0], pRay[1]);
+      ctx.stroke();
+      ctx.fillStyle = "#3d6b58";
+      ctx.beginPath();
+      ctx.arc(pRay[0], pRay[1], 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawRichText(ctx, `Az = ${A.azDeg.toFixed(1)}°`, 10, 15, "left", 11.0);
+      drawRichText(ctx, `X' = ${A.femXAz.toFixed(0)}°`, w - 10, 15, "right", 11.0);
+      drawRichText(ctx, isZh ? "(a) FK–谱元–有限元右手坐标系耦合" : "(a) FK–SEM–FEM right-handed triads", w / 2, h - 4, "center", 11.0);
     }
   };
 
@@ -2050,11 +2933,14 @@
     const T = isZh
       ? {
           tab1: "01 · 地震动反应谱与选波调幅",
-          tab2: "02 · 抗震规范设计反应谱对比",
-          tab3: "03 · 分层场地 Vs30 与传递函数",
-          tab4: "04 · 风机频率、SSI 与 1P/3P 共振",
-          tab5: "05 · 震源定标与震源机制沙滩球",
-          tab6: "06 · 弹性波模量、瑞雷波与网格/人工边界",
+          tabConv: "02 · 多格式强震动互转与滤波旋转",
+          tabRicker: "03 · Ricker 子波与理论脉冲生成",
+          tab2: "04 · 抗震规范设计反应谱对比",
+          tab3: "05 · 分层场地 Vs30 与传递函数",
+          tab4: "06 · 风机频率、SSI 与 1P/3P 共振",
+          tab5: "07 · 震源定标与震源机制沙滩球",
+          tabCoord: "08 · FK / 谱元 / 有限元多坐标系转换",
+          tab6: "09 · 波速模量、阻尼 Q/αβ 与网格边界",
           liveTag: "物理模型与动力示意",
           pauseBtn: "暂停",
           playBtn: "播放",
@@ -2144,15 +3030,89 @@
           imMod: "弹性模量输入 (E, ν, ρ)",
           fmaxLbl: "最高模拟频率 f_max (Hz)",
           rbLbl: "人工边界半径 R_b (m)",
-          dimLbl: "人工边界维度"
+          dimLbl: "人工边界维度",
+          xiWaveLbl: "阻尼比 ξ (%)",
+          fBandLbl: "瑞利频带 f₁-f₂ (Hz)",
+          wvViewLbl: "右侧视图",
+          wvViewDamp: "瑞利阻尼 ξ(f) 与 Q 拟合",
+          wvViewLam: "波长频散 λ(f) 与网格",
+          // Tool 02 (Format Converter & 2C Rotation)
+          cvPresetLbl: "示例双分量记录",
+          cvNear: "近断层方向性双分量波 (走向32°)",
+          cvBasin: "盆地宽频双分量波 (含基线偏移)",
+          cvUpE: "导入 E/H1 (.AT2/K-NET/SAC/CSV)",
+          cvUpN: "导入 N/H2 (可选第二分量)",
+          cvDetLbl: "基线纠偏",
+          cvDetNone: "不纠偏",
+          cvDetLin: "一次线性去趋势",
+          cvDetQuad: "二次多项式纠偏",
+          cvDetCub: "三次多项式纠偏",
+          cvHpLbl: "高通 f_hp (Hz)",
+          cvLpLbl: "低通 f_lp (Hz)",
+          cvRotModeLbl: "水平旋转准则",
+          cvRotStrike: "按断层走向 φ → FN / FP",
+          cvRotBaz: "按反方位角 Baz → R / T",
+          cvRotAz: "自定义方位角 θ → H1' / H2'",
+          cvAngLbl: "角度 (°)",
+          cvViewLbl: "中间视图",
+          cvViewDisp: "纠偏前后位移对比 d(t)",
+          cvViewRotV: "旋转后双分量速度 v₁/v₂",
+          cvViewRotA: "旋转后双分量加速度 a₁/a₂",
+          cvFmtLbl: "目标导出格式",
+          cvOutUnitLbl: "导出单位",
+          cvExpTarget: "导出目标格式",
+          // Tool 03 (Ricker Wavelet)
+          rkPresetLbl: "典型 Ricker 子波预设",
+          rkP2: "2.0 Hz 点源基准波 (SPECFEM/FK)",
+          rkP5: "5.0 Hz 沉积盆地散射入射波",
+          rkP10: "10.0 Hz 局部场地精细脉冲 (Tp=0.1s)",
+          rkP05: "0.5 Hz 区域地壳低频长周期子波",
+          rkKindLbl: "Ricker 基准量",
+          rkKindDisp: "位移 u(t) 为 Ricker 子波",
+          rkKindVel: "速度 v(t) 为 Ricker 子波",
+          rkKindAcc: "加速度 a(t) 为 Ricker 子波",
+          rkFpLbl: "主频 f_p (Hz)",
+          rkTsLbl: "峰值时刻 t_s (s)",
+          rkAmpLbl: "幅值 A",
+          rkPolLbl: "极性",
+          rkPolPos: "+1 标准正峰",
+          rkPolNeg: "-1 反相负峰",
+          rkDtLbl: "步长 Δt (s)",
+          rkDurLbl: "总时长 T (s)",
+          rkImpLbl: "边界 ρ·c (kg/m³ · m/s)",
+          rkViewLbl: "时程视图",
+          rkViewAll: "u / v / a 归一化同屏对比",
+          rkViewU: "位移时程 u(t) (m)",
+          rkViewV: "速度时程 v(t) (m/s)",
+          rkViewA: "加速度时程 a(t) (m/s²)",
+          rkViewTr: "人工边界等效入射应力 -2ρcv (kPa)",
+          rkExp2Col: "导出双列 .txt (SPECFEM/ABAQUS)",
+          // Tool 08 (FK / SEM / FEM Coordinates)
+          coPresetLbl: "多尺度耦合场景预设",
+          coPwch: "龙门山–成都盆地多尺度模型 (走向229°)",
+          coPxsh: "鲜水河走滑断层–高山峡谷模型 (走向135°)",
+          coPenu: "标准正东–正北 SPECFEM3D 基准网格 (X'=90°)",
+          coOrgLbl: "网格原点 Lon₀, Lat₀ (°)",
+          coSrcLbl: "震源 Lon_s, Lat_s, Dep(km)",
+          coRecLbl: "台站/边界点 Lon_r, Lat_r, Elev(m)",
+          coFemAzLbl: "有限元 +X' 轴方位角 (°)",
+          coFkPolLbl: "FK 竖向极性",
+          coFkUp: "+Up (fk syn .z 默认向上)",
+          coFkDown: "+Down (Aki-Richards 向下)",
+          coSdrLbl: "断层 Strike/Dip/Rake (°)",
+          coMwLbl: "震级 Mw",
+          coExpSolver: "导出 CMTSOLUTION & STATIONS"
         }
       : {
           tab1: "01 · Ground-Motion & Spectrum",
-          tab2: "02 · Multi-Code Design Spectrum",
-          tab3: "03 · Site Vs30 & 1D Transfer",
-          tab4: "04 · Wind Turbine SSI & 1P/3P",
-          tab5: "05 · Source Scaling & Beachball",
-          tab6: "06 · Wave Moduli & Mesh/Boundary",
+          tabConv: "02 · Record Converter & 2C Rotation",
+          tabRicker: "03 · Ricker Wavelet & Pulse Generator",
+          tab2: "04 · Multi-Code Design Spectrum",
+          tab3: "05 · Site Vs30 & 1D Transfer",
+          tab4: "06 · Wind Turbine SSI & 1P/3P",
+          tab5: "07 · Source Scaling & Beachball",
+          tabCoord: "08 · FK / SEM / FEM Coordinates",
+          tab6: "09 · Wave Moduli, Q/Rayleigh & Boundary",
           liveTag: "Physical schematic",
           pauseBtn: "Pause",
           playBtn: "Play",
@@ -2237,7 +3197,78 @@
           imMod: "Elastic Moduli (E, ν, ρ)",
           fmaxLbl: "Max Frequency f_max (Hz)",
           rbLbl: "Boundary Radius R_b (m)",
-          dimLbl: "Boundary Dimension"
+          dimLbl: "Boundary Dimension",
+          xiWaveLbl: "Damping ξ (%)",
+          fBandLbl: "Rayleigh Band f₁-f₂ (Hz)",
+          wvViewLbl: "Right Plot",
+          wvViewDamp: "Rayleigh ξ(f) & Q Fit",
+          wvViewLam: "Wavelength λ(f) & Mesh",
+          // Tool 02
+          cvPresetLbl: "2C Example Motion",
+          cvNear: "2C Near-Fault Pulse (Strike 32°)",
+          cvBasin: "2C Basin Broadband (with Drift)",
+          cvUpE: "Load E/H1 (.AT2/K-NET/SAC/CSV)",
+          cvUpN: "Load N/H2 (Optional 2nd Comp)",
+          cvDetLbl: "Baseline Detrend",
+          cvDetNone: "None",
+          cvDetLin: "Linear (Order 1)",
+          cvDetQuad: "Quadratic (Order 2)",
+          cvDetCub: "Cubic (Order 3)",
+          cvHpLbl: "High-Pass f_hp (Hz)",
+          cvLpLbl: "Low-Pass f_lp (Hz)",
+          cvRotModeLbl: "2C Rotation Rule",
+          cvRotStrike: "Fault Strike φ → FN / FP",
+          cvRotBaz: "Back-Azimuth Baz → R / T",
+          cvRotAz: "Custom Azimuth θ → H1' / H2'",
+          cvAngLbl: "Angle (°)",
+          cvViewLbl: "Center Plot",
+          cvViewDisp: "Raw vs. Corrected Disp. d(t)",
+          cvViewRotV: "Rotated 2C Velocity v₁ / v₂",
+          cvViewRotA: "Rotated 2C Accel. a₁ / a₂",
+          cvFmtLbl: "Target Format",
+          cvOutUnitLbl: "Output Unit",
+          cvExpTarget: "Export Target File",
+          // Tool 03
+          rkPresetLbl: "Ricker Wavelet Preset",
+          rkP2: "2.0 Hz Point-Source (SPECFEM/FK)",
+          rkP5: "5.0 Hz Basin Scattering Incident",
+          rkP10: "10.0 Hz Local Site Pulse (Tp=0.1s)",
+          rkP05: "0.5 Hz Regional Crustal Long-Period",
+          rkKindLbl: "Ricker Channel",
+          rkKindDisp: "Displacement u(t) = Ricker",
+          rkKindVel: "Velocity v(t) = Ricker",
+          rkKindAcc: "Acceleration a(t) = Ricker",
+          rkFpLbl: "Peak Freq f_p (Hz)",
+          rkTsLbl: "Peak Delay t_s (s)",
+          rkAmpLbl: "Amplitude A",
+          rkPolLbl: "Polarity",
+          rkPolPos: "+1 Positive Peak",
+          rkPolNeg: "-1 Inverted Peak",
+          rkDtLbl: "Time Step Δt (s)",
+          rkDurLbl: "Duration T (s)",
+          rkImpLbl: "Boundary ρ·c (kg/m³ · m/s)",
+          rkViewLbl: "Waveform Plot",
+          rkViewAll: "Normalized u / v / a Overlay",
+          rkViewU: "Displacement u(t) (m)",
+          rkViewV: "Velocity v(t) (m/s)",
+          rkViewA: "Acceleration a(t) (m/s²)",
+          rkViewTr: "Boundary Traction -2ρcv (kPa)",
+          rkExp2Col: "Export 2-Col .txt (SPECFEM/ABAQUS)",
+          // Tool 08
+          coPresetLbl: "Multiscale Coupling Preset",
+          coPwch: "Longmenshan–Chengdu Basin (Strike 229°)",
+          coPxsh: "Xianshuihe Strike-Slip–Canyon (Strike 135°)",
+          coPenu: "Standard East–North SPECFEM Grid (X'=90°)",
+          coOrgLbl: "Origin Lon₀, Lat₀ (°)",
+          coSrcLbl: "Source Lon_s, Lat_s, Dep(km)",
+          coRecLbl: "Station Lon_r, Lat_r, Elev(m)",
+          coFemAzLbl: "FEM +X' Azimuth (°)",
+          coFkPolLbl: "FK Vertical Polarity",
+          coFkUp: "+Up (fk syn .z default)",
+          coFkDown: "+Down (Aki-Richards NED)",
+          coSdrLbl: "Fault Strike/Dip/Rake (°)",
+          coMwLbl: "Magnitude Mw",
+          coExpSolver: "Export CMTSOLUTION & STATIONS"
         };
 
     const animBoxHtml = (canvasId) => `
@@ -2252,12 +3283,15 @@
 
     mountEl.innerHTML = `
       <div class="stools-shell">
-        <div class="stools-tabs stools-tabs-6" role="tablist">
+        <div class="stools-tabs stools-tabs-9" role="tablist">
           <button class="stools-tab active" data-stool-tab="gm" type="button">${T.tab1}</button>
+          <button class="stools-tab" data-stool-tab="conv" type="button">${T.tabConv}</button>
+          <button class="stools-tab" data-stool-tab="ricker" type="button">${T.tabRicker}</button>
           <button class="stools-tab" data-stool-tab="code" type="button">${T.tab2}</button>
           <button class="stools-tab" data-stool-tab="site" type="button">${T.tab3}</button>
           <button class="stools-tab" data-stool-tab="wind" type="button">${T.tab4}</button>
           <button class="stools-tab" data-stool-tab="source" type="button">${T.tab5}</button>
+          <button class="stools-tab" data-stool-tab="coord" type="button">${T.tabCoord}</button>
           <button class="stools-tab" data-stool-tab="wave" type="button">${T.tab6}</button>
         </div>
 
@@ -2419,7 +3453,7 @@
             <div class="stools-chart-box" id="stChartRight"></div>
           </div>
           <div class="stools-foot">
-            <span class="stools-status">${isZh ? "按 GB 50011 第4.1.4–4.1.6条自动判定覆盖层厚度dz与等效剪切波速vse，并由一维黏弹性SH波 Haskell–Thomson 复传递矩阵求解放大谱" : "GB 50011 Clauses 4.1.4–4.1.6 dz & vse classification + 1D viscoelastic SH Haskell–Thomson transfer matrix"}</span>
+            <span class="stools-status">${isZh ? "按 GB 50011 第4.1.4–4.1.6条自动判定覆盖层厚度dz与等效剪切波速vse，并由一维黏弹性剪切波 Haskell–Thomson 复传递矩阵求解放大谱" : "GB 50011 Clauses 4.1.4–4.1.6 dz & vse classification + 1D viscoelastic shear-wave Haskell–Thomson transfer matrix"}</span>
             <div class="stools-actions">
               <button class="card-more-btn" id="stExportCsv" type="button">${T.expCsv}</button>
               <button class="card-more-btn" id="stExportSvg" type="button">${T.expSvg}</button>
@@ -2566,6 +3600,18 @@
                 <option value="2d">2D (αN=1.00, αT=0.50)</option>
               </select>
             </label>
+            <label class="stools-field stools-field-sm"><span>${T.xiWaveLbl}</span>
+              <input id="wvXiInput" type="number" step="0.2" min="0.1" max="30" value="2.0" />
+            </label>
+            <label class="stools-field stools-field-sm"><span>${T.fBandLbl}</span>
+              <input id="wvFbandInput" type="text" value="0.8-8.0" />
+            </label>
+            <label class="stools-field"><span>${T.wvViewLbl}</span>
+              <select id="wvRightViewSel">
+                <option value="damp">${T.wvViewDamp}</option>
+                <option value="lam">${T.wvViewLam}</option>
+              </select>
+            </label>
           </div>
           <div class="stools-kpis" id="wvKpiStrip"></div>
           <div class="stools-visual-trio">
@@ -2581,19 +3627,222 @@
             </div>
           </div>
         </div>
+
+        <!-- ==================== TOOL 02: MULTI-FORMAT RECORD CONVERTER, FILTER & 2C ROTATION ==================== -->
+        <div class="stools-pane" id="stoolPaneConv">
+          <div class="stools-controls">
+            <label class="stools-field"><span>${T.cvPresetLbl}</span>
+              <select id="cvPresetSel">
+                <option value="near2c">${T.cvNear}</option>
+                <option value="basin2c">${T.cvBasin}</option>
+              </select>
+            </label>
+            <div class="stools-upload-wrap">
+              <input id="cvFileE" type="file" accept=".at2,.AT2,.vt2,.dt2,.ew,.EW,.ew1,.ew2,.sac,.SAC,.txt,.csv,.dat" hidden />
+              <button class="section-more-btn" id="cvBtnE" type="button">${T.cvUpE}</button>
+            </div>
+            <div class="stools-upload-wrap">
+              <input id="cvFileN" type="file" accept=".at2,.AT2,.vt2,.dt2,.ns,.NS,.ns1,.ns2,.sac,.SAC,.txt,.csv,.dat" hidden />
+              <button class="section-more-btn" id="cvBtnN" type="button">${T.cvUpN}</button>
+            </div>
+            <label class="stools-field"><span>${T.cvDetLbl}</span>
+              <select id="cvDetSel">
+                <option value="1" selected>${T.cvDetLin}</option>
+                <option value="2">${T.cvDetQuad}</option>
+                <option value="3">${T.cvDetCub}</option>
+                <option value="-1">${T.cvDetNone}</option>
+              </select>
+            </label>
+            <label class="stools-field stools-field-sm"><span>${T.cvHpLbl}</span>
+              <input id="cvHpInput" type="number" step="0.02" min="0" max="5" value="0.08" />
+            </label>
+            <label class="stools-field stools-field-sm"><span>${T.cvLpLbl}</span>
+              <input id="cvLpInput" type="number" step="1" min="1" max="48" value="25" />
+            </label>
+            <label class="stools-field"><span>${T.cvRotModeLbl}</span>
+              <select id="cvRotModeSel">
+                <option value="strike" selected>${T.cvRotStrike}</option>
+                <option value="baz">${T.cvRotBaz}</option>
+                <option value="az">${T.cvRotAz}</option>
+              </select>
+            </label>
+            <label class="stools-field stools-field-sm"><span>${T.cvAngLbl}</span>
+              <input id="cvAngInput" type="number" step="2" min="0" max="360" value="32" />
+            </label>
+            <label class="stools-field"><span>${T.cvViewLbl}</span>
+              <select id="cvViewSel">
+                <option value="rotv" selected>${T.cvViewRotV}</option>
+                <option value="disp">${T.cvViewDisp}</option>
+                <option value="rota">${T.cvViewRotA}</option>
+              </select>
+            </label>
+            <label class="stools-field"><span>${T.cvFmtLbl}</span>
+              <select id="cvFmtSel">
+                <option value="abaqus">ABAQUS (*AMPLITUDE)</option>
+                <option value="opensees">OpenSees (1-Col Path)</option>
+                <option value="specfem">SPECFEM3D (2-Col t, a)</option>
+                <option value="at2">PEER NGA (.AT2)</option>
+                <option value="sac">SAC ASCII (.sac.asc)</option>
+              </select>
+            </label>
+            <label class="stools-field stools-field-sm"><span>${T.cvOutUnitLbl}</span>
+              <select id="cvOutUnitSel">
+                <option value="g">g</option>
+                <option value="ms2" selected>m/s²</option>
+                <option value="gal">cm/s² (Gal)</option>
+              </select>
+            </label>
+          </div>
+          <div class="stools-kpis" id="cvKpiStrip"></div>
+          <div class="stools-visual-trio">
+            ${animBoxHtml("cvAnimCanvas")}
+            <div class="stools-chart-box" id="cvChartLeft"></div>
+            <div class="stools-chart-box" id="cvChartRight"></div>
+          </div>
+          <div class="stools-foot">
+            <span class="stools-status" id="cvFootNote"></span>
+            <div class="stools-actions">
+              <button class="card-more-btn" id="cvExportTarget" type="button">${T.cvExpTarget}</button>
+              <button class="card-more-btn" id="cvExportCsv" type="button">${T.expCsv}</button>
+              <button class="card-more-btn" id="cvExportSvg" type="button">${T.expSvg}</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TOOL 03: ANALYTICAL RICKER WAVELET & PULSE GENERATOR ==================== -->
+        <div class="stools-pane" id="stoolPaneRicker">
+          <div class="stools-controls">
+            <label class="stools-field"><span>${T.rkPresetLbl}</span>
+              <select id="rkPresetSel">
+                <option value="p2" selected>${T.rkP2}</option>
+                <option value="p5">${T.rkP5}</option>
+                <option value="p10">${T.rkP10}</option>
+                <option value="p05">${T.rkP05}</option>
+              </select>
+            </label>
+            <label class="stools-field"><span>${T.rkKindLbl}</span>
+              <select id="rkKindSel">
+                <option value="disp" selected>${T.rkKindDisp}</option>
+                <option value="vel">${T.rkKindVel}</option>
+                <option value="acc">${T.rkKindAcc}</option>
+              </select>
+            </label>
+            <label class="stools-field stools-field-sm"><span>${T.rkFpLbl}</span>
+              <input id="rkFpInput" type="number" step="0.2" min="0.05" max="60" value="2.0" />
+            </label>
+            <label class="stools-field stools-field-sm"><span>${T.rkTsLbl}</span>
+              <input id="rkTsInput" type="number" step="0.1" min="0.02" max="30" value="1.2" />
+            </label>
+            <label class="stools-field stools-field-sm"><span>${T.rkAmpLbl}</span>
+              <input id="rkAmpInput" type="number" step="0.01" min="0.0001" max="100" value="0.01" />
+            </label>
+            <label class="stools-field"><span>${T.rkPolLbl}</span>
+              <select id="rkPolSel">
+                <option value="1" selected>${T.rkPolPos}</option>
+                <option value="-1">${T.rkPolNeg}</option>
+              </select>
+            </label>
+            <label class="stools-field stools-field-sm"><span>${T.rkDtLbl}</span>
+              <input id="rkDtInput" type="number" step="0.001" min="0.0002" max="0.1" value="0.005" />
+            </label>
+            <label class="stools-field stools-field-sm"><span>${T.rkDurLbl}</span>
+              <input id="rkDurInput" type="number" step="0.5" min="0.2" max="60" value="3.0" />
+            </label>
+            <label class="stools-field"><span>${T.rkImpLbl}</span>
+              <input id="rkImpInput" type="text" value="2000, 300" />
+            </label>
+            <label class="stools-field"><span>${T.rkViewLbl}</span>
+              <select id="rkViewSel">
+                <option value="all" selected>${T.rkViewAll}</option>
+                <option value="u">${T.rkViewU}</option>
+                <option value="v">${T.rkViewV}</option>
+                <option value="a">${T.rkViewA}</option>
+                <option value="tr">${T.rkViewTr}</option>
+              </select>
+            </label>
+          </div>
+          <div class="stools-kpis" id="rkKpiStrip"></div>
+          <div class="stools-visual-trio">
+            ${animBoxHtml("rkAnimCanvas")}
+            <div class="stools-chart-box" id="rkChartLeft"></div>
+            <div class="stools-chart-box" id="rkChartRight"></div>
+          </div>
+          <div class="stools-foot">
+            <span class="stools-status" id="rkFootNote"></span>
+            <div class="stools-actions">
+              <button class="card-more-btn" id="rkExport2Col" type="button">${T.rkExp2Col}</button>
+              <button class="card-more-btn" id="rkExportCsv" type="button">${T.expCsv}</button>
+              <button class="card-more-btn" id="rkExportSvg" type="button">${T.expSvg}</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TOOL 08: FK / SPECFEM3D / FEM COORDINATE CONVERTER ==================== -->
+        <div class="stools-pane" id="stoolPaneCoord">
+          <div class="stools-controls">
+            <label class="stools-field"><span>${T.coPresetLbl}</span>
+              <select id="coPresetSel">
+                <option value="wch" selected>${T.coPwch}</option>
+                <option value="xsh">${T.coPxsh}</option>
+                <option value="enu">${T.coPenu}</option>
+              </select>
+            </label>
+            <label class="stools-field"><span>${T.coOrgLbl}</span>
+              <input id="coOrgInput" type="text" value="103.40, 31.00" />
+            </label>
+            <label class="stools-field"><span>${T.coSrcLbl}</span>
+              <input id="coSrcInput" type="text" value="103.32, 31.01, 15.0" />
+            </label>
+            <label class="stools-field"><span>${T.coRecLbl}</span>
+              <input id="coRecInput" type="text" value="103.65, 31.20, 520" />
+            </label>
+            <label class="stools-field stools-field-sm"><span>${T.coFemAzLbl}</span>
+              <input id="coFemAzInput" type="number" step="5" min="0" max="360" value="49" />
+            </label>
+            <label class="stools-field"><span>${T.coFkPolLbl}</span>
+              <select id="coFkPolSel">
+                <option value="up" selected>${T.coFkUp}</option>
+                <option value="down">${T.coFkDown}</option>
+              </select>
+            </label>
+            <label class="stools-field"><span>${T.coSdrLbl}</span>
+              <input id="coSdrInput" type="text" value="229, 33, 122" />
+            </label>
+            <label class="stools-field stools-field-sm"><span>${T.coMwLbl}</span>
+              <input id="coMwInput" type="number" step="0.1" min="2.5" max="9.5" value="7.9" />
+            </label>
+          </div>
+          <div class="stools-kpis" id="coKpiStrip"></div>
+          <div class="stools-visual-trio">
+            ${animBoxHtml("coAnimCanvas")}
+            <div class="stools-chart-box" id="coChartLeft"></div>
+            <div class="stools-chart-box" id="coChartRight"></div>
+          </div>
+          <div class="stools-foot">
+            <span class="stools-status" id="coFootNote"></span>
+            <div class="stools-actions">
+              <button class="card-more-btn" id="coExportSolver" type="button">${T.coExpSolver}</button>
+              <button class="card-more-btn" id="coExportCsv" type="button">${T.expCsv}</button>
+              <button class="card-more-btn" id="coExportSvg" type="button">${T.expSvg}</button>
+            </div>
+          </div>
+        </div>
       </div>
     `;
 
     // Shared animation state
     let activeTabKey = "gm";
     let animPaused = prefersReduced;
-    const animState = { gmAnim: null, cdAnim: null, stAnim: null, wtAnim: null, srAnim: null, wvAnim: null };
+    const animState = { gmAnim: null, cvAnim: null, rkAnim: null, cdAnim: null, stAnim: null, wtAnim: null, srAnim: null, coAnim: null, wvAnim: null };
     const canvasMap = {
       gm: mountEl.querySelector("#gmAnimCanvas"),
+      conv: mountEl.querySelector("#cvAnimCanvas"),
+      ricker: mountEl.querySelector("#rkAnimCanvas"),
       code: mountEl.querySelector("#cdAnimCanvas"),
       site: mountEl.querySelector("#stAnimCanvas"),
       wind: mountEl.querySelector("#wtAnimCanvas"),
       source: mountEl.querySelector("#srAnimCanvas"),
+      coord: mountEl.querySelector("#coAnimCanvas"),
       wave: mountEl.querySelector("#wvAnimCanvas")
     };
 
@@ -2623,10 +3872,13 @@
     const tabs = mountEl.querySelectorAll("[data-stool-tab]");
     const panes = {
       gm: mountEl.querySelector("#stoolPaneGm"),
+      conv: mountEl.querySelector("#stoolPaneConv"),
+      ricker: mountEl.querySelector("#stoolPaneRicker"),
       code: mountEl.querySelector("#stoolPaneCode"),
       site: mountEl.querySelector("#stoolPaneSite"),
       wind: mountEl.querySelector("#stoolPaneWind"),
       source: mountEl.querySelector("#stoolPaneSource"),
+      coord: mountEl.querySelector("#stoolPaneCoord"),
       wave: mountEl.querySelector("#stoolPaneWave")
     };
     tabs.forEach((btn) => {
@@ -3011,7 +4263,7 @@
         ]
       });
       const csvRows = [
-        `# 1D Layered Viscoelastic SH Haskell-Thomson Transfer Function`,
+        `# 1D Layered Viscoelastic Shear-Wave Haskell-Thomson Transfer Function`,
         `# Vs30_m_s=${res.vs30.toFixed(2)}, NEHRP_Class=${res.nehrp}, GB50011_Class=${res.gbClass}, dz_m=${res.dz.toFixed(2)}, vse_m_s=${res.vse.toFixed(2)}, Fundamental_f0_Hz=${res.peakFreq.toFixed(3)}, Peak_Outcrop_Amp=${res.peakAmp.toFixed(3)}`,
         ...siteLayers.map((ly, idx) => `# Layer_${idx + 1}: h_m=${ly.h}, Vs_m_s=${ly.vs}, rho_kg_m3=${ly.rho}, xi_pct=${ly.xi}`),
         `# Bedrock_HalfSpace: Vs_m_s=${rock.vs}, rho_kg_m3=${rock.rho}, xi_pct=${rock.xi}`,
@@ -3298,6 +4550,12 @@
       const dim = mountEl.querySelector("#wvDimSel").value;
 
       const wv = solveWaveModuli(mode, p1, p2, rho, fmax, rb, dim);
+      const xiPct = parseFloat(mountEl.querySelector("#wvXiInput").value) || 2.0;
+      const fbParts = String(mountEl.querySelector("#wvFbandInput").value || "0.8-8.0").split(/[-~,\s]+/).map(Number).filter(Number.isFinite);
+      const f1In = fbParts[0] || 0.8;
+      const f2In = fbParts[1] > f1In ? fbParts[1] : Math.max(f1In * 4, fmax * 0.6);
+      const rd = solveRayleighDamping(xiPct, f1In, f2In);
+      const rightMode = mountEl.querySelector("#wvRightViewSel").value;
       animState.wvAnim = { vr: wv.vr, lamR: wv.lamR, nu: wv.nu };
 
       const fmtMod = (gpa) => (gpa >= 1 ? `${gpa.toFixed(3)} GPa` : `${(gpa * 1000).toFixed(1)} MPa`);
@@ -3306,8 +4564,8 @@
 
       mountEl.querySelector("#wvKpiStrip").innerHTML = [
         [isZh ? "瑞雷面波速度 V<sub>R</sub>" : "Rayleigh-Wave Velocity V<sub>R</sub>", `${wv.vr.toFixed(1)} m/s`, `V<sub>p</sub> = ${wv.vp.toFixed(0)} · V<sub>s</sub> = ${wv.vs.toFixed(0)}m/s`],
-        [isZh ? "剪切模量 G" : "Shear Modulus G", fmtMod(wv.G_GPa), `E = ${fmtMod(wv.E_GPa)} · ν = ${wv.nu.toFixed(3)}`],
-        [isZh ? "体积模量 K" : "Bulk Modulus K", fmtMod(wv.K_GPa), `λ = ${fmtMod(wv.lam_GPa)} · M = ${fmtMod(wv.M_GPa)}`],
+        [isZh ? "剪切模量 G / 弹模 E" : "Shear G & Young E", fmtMod(wv.G_GPa), `E = ${fmtMod(wv.E_GPa)} · ν = ${wv.nu.toFixed(3)}`],
+        [isZh ? "瑞利阻尼 α / β" : "Rayleigh α / β", `${rd.alpha.toFixed(3)} / ${rd.beta.toExponential(2)}`, `Q<sub>s</sub> ≈ ${rd.Qs.toFixed(1)} (ξ = ${rd.xiPct.toFixed(1)}%)`],
         [isZh ? "有限元网格 Δx<sub>FEM</sub>" : "FEM Mesh Δx<sub>FEM</sub>", `≤ ${wv.dxFem.toFixed(2)} m`, `SEM ≤ ${wv.dxSem.toFixed(1)}m · Δt ≤ ${(wv.dtFem * 1000).toFixed(2)}ms`],
         [isZh ? "法向边界 K<sub>n</sub> / C<sub>n</sub>" : "Normal Boundary K<sub>n</sub>", fmtStiff(wv.kBn), `C<sub>n</sub> = ${fmtDamp(wv.cBn)}`],
         [isZh ? "切向边界 K<sub>t</sub> / C<sub>t</sub>" : "Tangential Boundary K<sub>t</sub>", fmtStiff(wv.kBt), `C<sub>t</sub> = ${fmtDamp(wv.cBt)}`]
@@ -3330,31 +4588,63 @@
         ]
       });
 
-      const nWf = 120, fPlotMax = Math.max(5, fmax * 1.6), fMinPlot = Math.max(0.5, fPlotMax / 25);
+      const nWf = 120, fPlotMax = Math.max(5, fmax * 1.4, rd.f2 * 1.45), fMinPlot = Math.max(0.15, fPlotMax / 45);
       const fArr = new Float64Array(nWf), lSArr = new Float64Array(nWf), lRArr = new Float64Array(nWf);
+      const xiTotArr = new Float64Array(nWf), xiMassArr = new Float64Array(nWf), xiStiffArr = new Float64Array(nWf), xiTargetArr = new Float64Array(nWf);
       for (let i = 0; i < nWf; i++) {
         const f = fMinPlot + (i / (nWf - 1)) * (fPlotMax - fMinPlot);
-        fArr[i] = f; lSArr[i] = wv.vs / f; lRArr[i] = wv.vr / f;
+        const om = 2 * Math.PI * f;
+        fArr[i] = f;
+        lSArr[i] = wv.vs / f;
+        lRArr[i] = wv.vr / f;
+        xiMassArr[i] = (rd.alpha / (2 * om)) * 100;
+        xiStiffArr[i] = ((rd.beta * om) / 2) * 100;
+        xiTotArr[i] = xiMassArr[i] + xiStiffArr[i];
+        xiTargetArr[i] = rd.xiPct;
       }
-      mountEl.querySelector("#wvChartRight").innerHTML = renderCartesianSvg({
-        xMin: 0, xMax: fPlotMax, yMin: 0, yMax: (wv.vs / fMinPlot) * 1.08,
-        xLabel: isZh ? "频率 f (Hz)" : "Frequency, f (Hz)",
-        yLabel: isZh ? "波长 λ (m)" : "Wavelength, λ (m)",
-        vLines: [{ x: fmax, color: "#7a7a7a", label: `f_{max} = ${fmax} Hz`, yOff: 68 }],
-        dots: [{ x: fmax, y: wv.lamS, color: "#141414", fill: "#ffffff" }],
-        series: [
-          { x: fArr, y: lSArr, color: "#141414", width: 1.45, label: "λ_S = V_s / f" },
-          { x: fArr, y: lRArr, color: "#23496d", width: 1.25, dash: "4.5,3", label: "λ_R = V_R / f" }
-        ]
-      });
+
+      if (rightMode === "lam") {
+        mountEl.querySelector("#wvChartRight").innerHTML = renderCartesianSvg({
+          xMin: 0, xMax: fPlotMax, yMin: 0, yMax: (wv.vs / Math.max(0.5, fMinPlot)) * 1.08,
+          xLabel: isZh ? "频率 f (Hz)" : "Frequency, f (Hz)",
+          yLabel: isZh ? "波长 λ (m)" : "Wavelength, λ (m)",
+          vLines: [{ x: fmax, color: "#7a7a7a", label: `f_{max} = ${fmax} Hz`, yOff: 68 }],
+          dots: [{ x: fmax, y: wv.lamS, color: "#141414", fill: "#ffffff" }],
+          series: [
+            { x: fArr, y: lSArr, color: "#141414", width: 1.45, label: "λ_S = V_s / f" },
+            { x: fArr, y: lRArr, color: "#23496d", width: 1.25, dash: "4.5,3", label: "λ_R = V_R / f" }
+          ]
+        });
+      } else {
+        mountEl.querySelector("#wvChartRight").innerHTML = renderCartesianSvg({
+          xMin: 0, xMax: fPlotMax, yMin: 0, yMax: Math.max(rd.xiPct * 2.35, 1.0),
+          xLabel: isZh ? "频率 f (Hz)" : "Frequency, f (Hz)",
+          yLabel: isZh ? "阻尼比 ξ(f) (%)" : "Damping ratio, ξ(f) (%)",
+          vLines: [
+            { x: rd.f1, color: "#7a7a7a", label: `f_1 = ${rd.f1}Hz`, yOff: 15 },
+            { x: rd.f2, color: "#7a7a7a", label: `f_2 = ${rd.f2}Hz`, yOff: 88 }
+          ],
+          dots: [
+            { x: rd.f1, y: rd.xiPct, color: "#141414", fill: "#ffffff" },
+            { x: rd.f2, y: rd.xiPct, color: "#141414", fill: "#ffffff" }
+          ],
+          series: [
+            { x: fArr, y: xiTotArr, color: "#141414", width: 1.5, label: "ξ(f) = α/2ω + βω/2" },
+            { x: fArr, y: xiMassArr, color: "#23496d", width: 1.15, dash: "4.5,3", label: "α / 2ω" },
+            { x: fArr, y: xiStiffArr, color: "#9e2a2b", width: 1.15, dash: "2.2,2.2", label: "βω / 2" },
+            { x: fArr, y: xiTargetArr, color: "#3d6b58", width: 1.05, dash: "6,3", label: `1/(2Q) = ${rd.xiPct.toFixed(1)}%` }
+          ]
+        });
+      }
 
       const wvRows = [
-        `# Elastodynamic Wave Moduli, Exact Rayleigh Velocity, FEM/SEM Mesh & Viscoelastic Artificial Boundary`,
+        `# Elastodynamic Wave Moduli, Rayleigh Damping (alpha, beta <-> Q), FEM/SEM Mesh & Viscoelastic Boundary`,
         `# Vp_m_s=${wv.vp.toFixed(3)}, Vs_m_s=${wv.vs.toFixed(3)}, VR_m_s=${wv.vr.toFixed(3)}, VR_over_Vs=${wv.vrRatio.toFixed(6)}, Vp_over_Vs=${wv.vpVs.toFixed(6)}, Density_kg_m3=${rho.toFixed(1)}, Poisson_nu=${wv.nu.toFixed(6)}`,
         `# ShearModulus_G_GPa=${wv.G_GPa.toFixed(6)}, YoungModulus_E_GPa=${wv.E_GPa.toFixed(6)}, BulkModulus_K_GPa=${wv.K_GPa.toFixed(6)}, Lame_lambda_GPa=${wv.lam_GPa.toFixed(6)}, PWaveModulus_M_GPa=${wv.M_GPa.toFixed(6)}`,
+        `# RayleighDamping_and_QualityFactor: Target_xi_pct=${rd.xiPct.toFixed(3)}, Q_s=${rd.Qs.toFixed(3)}, f1_Hz=${rd.f1}, f2_Hz=${rd.f2}, alpha_s_inv=${rd.alpha.toFixed(6)}, beta_s=${rd.beta.toExponential(6)}, ABAQUS="*DAMPING, ALPHA=${rd.alpha.toFixed(5)}, BETA=${rd.beta.toExponential(5)}"`,
         `# fmax_Hz=${fmax}, lambdaS_min_m=${wv.lamS.toFixed(4)}, lambdaR_min_m=${wv.lamR.toFixed(4)}, dx_FEM_10ppw_m=${wv.dxFem.toFixed(4)}, dx_SEM_N4_m=${wv.dxSem.toFixed(4)}, dt_CFL_ms=${(wv.dtFem * 1000).toFixed(4)}`,
         `# ViscoelasticBoundary_LiuJingbo_DeeksRandolph: Dimension=${dim.toUpperCase()}, Rb_m=${rb}, Kn_Pa_m=${wv.kBn.toFixed(2)}, Cn_Pa_s_m=${wv.cBn.toFixed(2)}, Kt_Pa_m=${wv.kBt.toFixed(2)}, Ct_Pa_s_m=${wv.cBt.toFixed(2)}`,
-        "Freq_Hz,Lambda_S_m,Lambda_R_m,dx_FEM_10ppw_m,dx_SEM_N4_m,Poisson_nu_grid,VR_over_Vs_exact,Vs_over_Vp_exact"
+        "Freq_Hz,Rayleigh_xi_pct,MassTerm_pct,StiffTerm_pct,Lambda_S_m,Lambda_R_m,Poisson_nu_grid,VR_over_Vs_exact,Vs_over_Vp_exact"
       ];
       for (let i = 0; i < nWf; i++) {
         const f = fArr[i];
@@ -3362,7 +4652,7 @@
         const vrR = solveExactRayleighRatio(nuGrid);
         const vsVpR = Math.sqrt((1 - 2 * nuGrid) / (2 * (1 - nuGrid)));
         wvRows.push(
-          `${f.toFixed(4)},${lSArr[i].toFixed(4)},${lRArr[i].toFixed(4)},${(lSArr[i] / 10).toFixed(4)},${(lSArr[i] / 1.25).toFixed(4)},${nuGrid.toFixed(5)},${vrR.toFixed(6)},${vsVpR.toFixed(6)}`
+          `${f.toFixed(4)},${xiTotArr[i].toFixed(5)},${xiMassArr[i].toFixed(5)},${xiStiffArr[i].toFixed(5)},${lSArr[i].toFixed(4)},${lRArr[i].toFixed(4)},${nuGrid.toFixed(5)},${vrR.toFixed(6)},${vsVpR.toFixed(6)}`
         );
       }
       wvLastCsv = wvRows.join("\n");
@@ -3370,8 +4660,8 @@
       mountEl.querySelector("#wvBoundaryFoot").textContent = !wv.valid
         ? (isZh ? "提示：输入 Vp < √2·Vs（ν<0），已按热力学物理界限 ν=0 修正计算。" : "Note: Input Vp < √2·Vs implies ν < 0; clamped to ν = 0.")
         : (isZh
-            ? `最小波长 λs,min=${wv.lamS.toFixed(2)}m，λR,min=${wv.lamR.toFixed(2)}m · 刘晶波 / Deeks–Randolph 黏弹性人工边界参数可直接填入 ABAQUS / OpenSees`
-            : `Min wavelengths λs,min=${wv.lamS.toFixed(2)}m, λR,min=${wv.lamR.toFixed(2)}m · Liu Jingbo / Deeks–Randolph viscoelastic boundary parameters for ABAQUS / OpenSees`);
+            ? `ABAQUS 阻尼卡片：*DAMPING, ALPHA=${rd.alpha.toFixed(4)}, BETA=${rd.beta.toExponential(3)}（等效 Qs=${rd.Qs.toFixed(1)}）· 刘晶波 / Deeks–Randolph 黏弹性人工边界参数可直接填入 ABAQUS / OpenSees`
+            : `ABAQUS card: *DAMPING, ALPHA=${rd.alpha.toFixed(4)}, BETA=${rd.beta.toExponential(3)} (Qs=${rd.Qs.toFixed(1)}) · Liu Jingbo / Deeks–Randolph viscoelastic boundary for ABAQUS / OpenSees`);
       if (activeTabKey === "wave") drawSingleAnimFrame(0);
     }
 
@@ -3392,25 +4682,471 @@
       mountEl.querySelector("#wvP2Input").value = mode === "mod" ? "0.417" : "320";
       syncWaveModeLabels(); renderWaveTool();
     });
-    ["#wvP1Input", "#wvP2Input", "#wvRhoInput", "#wvFmaxInput", "#wvRbInput", "#wvDimSel"].forEach((s) => {
+    ["#wvP1Input", "#wvP2Input", "#wvRhoInput", "#wvFmaxInput", "#wvRbInput", "#wvDimSel", "#wvXiInput", "#wvFbandInput", "#wvRightViewSel"].forEach((s) => {
       mountEl.querySelector(s).addEventListener("input", renderWaveTool);
       mountEl.querySelector(s).addEventListener("change", renderWaveTool);
     });
     mountEl.querySelector("#wvExportCsv").addEventListener("click", () => {
-      if (wvLastCsv) downloadBlob("wave_moduli_boundary.csv", wvLastCsv, "text/csv;charset=utf-8");
+      if (wvLastCsv) downloadBlob("wave_moduli_damping_boundary.csv", wvLastCsv, "text/csv;charset=utf-8");
     });
     mountEl.querySelector("#wvExportSvg").addEventListener("click", () => {
-      const svg = mountEl.querySelector("#wvChartLeft").innerHTML.trim();
-      if (svg) downloadBlob("wave_velocity_ratios.svg", svg, "image/svg+xml;charset=utf-8");
+      const svg = mountEl.querySelector("#wvChartRight").innerHTML.trim() || mountEl.querySelector("#wvChartLeft").innerHTML.trim();
+      if (svg) downloadBlob("wave_moduli_damping.svg", svg, "image/svg+xml;charset=utf-8");
+    });
+
+    /* ================= WIRE TOOL 02 (MULTI-FORMAT CONVERTER, FILTER & 2C ROTATION) ================= */
+    let cvState = build2CPreset("near2c");
+    let cvLastRes = null;
+
+    function renderConvTool() {
+      const detOrder = parseInt(mountEl.querySelector("#cvDetSel").value, 10);
+      const fHp = parseFloat(mountEl.querySelector("#cvHpInput").value) || 0;
+      const fLp = parseFloat(mountEl.querySelector("#cvLpInput").value) || 0;
+      const rotMode = mountEl.querySelector("#cvRotModeSel").value;
+      const angleDeg = parseFloat(mountEl.querySelector("#cvAngInput").value) || 0;
+      const viewMode = mountEl.querySelector("#cvViewSel").value;
+
+      const res = processAndRotate2C({
+        dt: cvState.dt, accE: cvState.accE, accN: cvState.accN,
+        detOrder, fHp, fLp, rotMode, angleDeg
+      });
+      cvLastRes = res;
+
+      let maxV = 0;
+      for (let i = 0; i < res.n; i++) maxV = Math.max(maxV, Math.hypot(res.cleanVelE[i], res.cleanVelN[i]));
+      animState.cvAnim = {
+        dt: res.dt, vE: res.cleanVelE, vN: res.cleanVelN, maxV: maxV || 1,
+        az1: res.az1, az2: res.az2, lbl1: res.lbl1, lbl2: res.lbl2, rotD100: res.rotD100Pgv
+      };
+
+      mountEl.querySelector("#cvKpiStrip").innerHTML = [
+        [isZh ? "识别格式与采样" : "Input Format & Δt", cvState.fmt, `N = ${res.n} · Δt = ${res.dt}s`],
+        [`${res.lbl1} (${res.az1.toFixed(0)}°) PGA`, `${res.pga1.toFixed(3)} g`, `PGV = ${res.pgv1.toFixed(1)} cm/s`],
+        [`${res.lbl2} (${res.az2.toFixed(0)}°) PGA`, `${res.pga2.toFixed(3)} g`, `PGV = ${res.pgv2.toFixed(1)} cm/s`],
+        ["RotD100 / RotD50 PGV", `${res.rotD100Pgv.toFixed(1)} cm/s`, `RotD50 = ${res.rotD50Pgv.toFixed(1)} · @${res.rotD100Az}°`]
+      ].map((k) => `<div class="stools-kpi"><div class="stools-kpi-lbl">${k[0]}</div><div class="stools-kpi-val">${k[1]}</div><div class="stools-kpi-sub">${k[2]}</div></div>`).join("");
+
+      const tArr = new Float64Array(res.n);
+      for (let i = 0; i < res.n; i++) tArr[i] = i * res.dt;
+
+      if (viewMode === "disp") {
+        let ym = 0.5;
+        for (let i = 0; i < res.n; i++) ym = Math.max(ym, Math.abs(res.rawDispE[i]), Math.abs(res.disp1[i]));
+        mountEl.querySelector("#cvChartLeft").innerHTML = renderCartesianSvg({
+          xMin: 0, xMax: tArr[res.n - 1] || 1, yMin: -ym * 1.12, yMax: ym * 1.12,
+          xLabel: isZh ? "时间 t (s)" : "Time, t (s)",
+          yLabel: isZh ? "积分位移 d(t) (cm)" : "Displacement, d(t) (cm)",
+          series: [
+            { x: tArr, y: res.rawDispE, color: "#9e2a2b", width: 1.15, dash: "5,3", label: isZh ? "未纠偏原始位移" : "Uncorrected d(t)" },
+            { x: tArr, y: res.disp1, color: "#141414", width: 1.4, label: `${res.lbl1} (滤波纠偏)` }
+          ]
+        });
+      } else if (viewMode === "rota") {
+        const ym = Math.max(res.pga1, res.pga2, 0.05) * 1.15;
+        mountEl.querySelector("#cvChartLeft").innerHTML = renderCartesianSvg({
+          xMin: 0, xMax: tArr[res.n - 1] || 1, yMin: -ym, yMax: ym,
+          xLabel: isZh ? "时间 t (s)" : "Time, t (s)",
+          yLabel: isZh ? "旋转加速度 a(t) (g)" : "Rotated accel., a(t) (g)",
+          series: [
+            { x: tArr, y: res.rot1, color: "#141414", width: 1.2, label: `${res.lbl1} (${res.az1.toFixed(0)}°)` },
+            { x: tArr, y: res.rot2, color: "#23496d", width: 1.05, dash: "4.5,3", label: `${res.lbl2} (${res.az2.toFixed(0)}°)` }
+          ]
+        });
+      } else {
+        const ym = Math.max(res.pgv1, res.pgv2, 1.0) * 1.15;
+        mountEl.querySelector("#cvChartLeft").innerHTML = renderCartesianSvg({
+          xMin: 0, xMax: tArr[res.n - 1] || 1, yMin: -ym, yMax: ym,
+          xLabel: isZh ? "时间 t (s)" : "Time, t (s)",
+          yLabel: isZh ? "旋转速度 v(t) (cm/s)" : "Rotated velocity, v(t) (cm/s)",
+          series: [
+            { x: tArr, y: res.vel1, color: "#141414", width: 1.35, label: `${res.lbl1} (${res.az1.toFixed(0)}°)` },
+            { x: tArr, y: res.vel2, color: "#23496d", width: 1.1, dash: "4.5,3", label: `${res.lbl2} (${res.az2.toFixed(0)}°)` }
+          ]
+        });
+      }
+
+      const azFold = res.az1 % 180;
+      mountEl.querySelector("#cvChartRight").innerHTML = renderCartesianSvg({
+        xMin: 0, xMax: 180, yMin: 0, yMax: Math.max(res.rotD100Pgv * 1.18, 2.0),
+        xLabel: isZh ? "水平旋转方位角 θ (°)" : "Horizontal azimuth, θ (°)",
+        yLabel: isZh ? "定向峰值速度 PGV(θ) (cm/s)" : "Directional PGV(θ) (cm/s)",
+        vLines: [{ x: azFold, color: "#9e2a2b", label: `${res.lbl1} (${azFold.toFixed(0)}°)`, yOff: azFold > 95 ? 58 : 16 }],
+        dots: [{ x: res.rotD100Az, y: res.rotD100Pgv, color: "#141414", fill: "#ffffff" }],
+        series: [
+          { x: res.azGrid, y: res.pgvAz, color: "#141414", width: 1.45, label: "PGV(θ)" },
+          { x: [0, 180], y: [res.rotD50Pgv, res.rotD50Pgv], color: "#23496d", width: 1.15, dash: "5,3", label: "RotD50" }
+        ]
+      });
+
+      mountEl.querySelector("#cvFootNote").textContent = isZh
+        ? `当前记录：${cvState.nameZh || cvState.nameEn} · 零相位双向四阶 Butterworth 带通 [${fHp}–${fLp} Hz] · 支持 PEER (.AT2)、K-NET、SAC 二进制/ASCII、ABAQUS 与 OpenSees 格式互转`
+        : `Active: ${cvState.nameEn} · Zero-phase 4th-order acausal Butterworth [${fHp}–${fLp} Hz] · Converts PEER .AT2, K-NET, binary/ASCII SAC, ABAQUS & OpenSees`;
+      if (activeTabKey === "conv") drawSingleAnimFrame(0);
+    }
+
+    mountEl.querySelector("#cvPresetSel").addEventListener("change", (e) => {
+      cvState = build2CPreset(e.target.value);
+      renderConvTool();
+    });
+    function loadConvComponent(file, isCompN) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const parsed = parseAnyStrongMotionBuffer(reader.result, file.name, cvState.dt, 1.0);
+        if (!parsed) return;
+        if (!isCompN) {
+          cvState = {
+            dt: parsed.dt,
+            accE: parsed.acc,
+            accN: parsed.acc2 || (cvState.accN && cvState.accN.length === parsed.acc.length ? cvState.accN : null),
+            fmt: parsed.fmt,
+            nameEn: parsed.name,
+            nameZh: parsed.name
+          };
+        } else {
+          cvState.accN = parsed.acc;
+          cvState.fmt = cvState.fmt + " (2C)";
+          cvState.nameEn = `${cvState.nameEn} + ${parsed.name}`;
+          cvState.nameZh = cvState.nameEn;
+        }
+        renderConvTool();
+      };
+      reader.readAsArrayBuffer(file);
+    }
+    mountEl.querySelector("#cvBtnE").addEventListener("click", () => mountEl.querySelector("#cvFileE").click());
+    mountEl.querySelector("#cvBtnN").addEventListener("click", () => mountEl.querySelector("#cvFileN").click());
+    mountEl.querySelector("#cvFileE").addEventListener("change", (e) => { if (e.target.files && e.target.files[0]) loadConvComponent(e.target.files[0], false); });
+    mountEl.querySelector("#cvFileN").addEventListener("change", (e) => { if (e.target.files && e.target.files[0]) loadConvComponent(e.target.files[0], true); });
+    ["#cvDetSel", "#cvHpInput", "#cvLpInput", "#cvRotModeSel", "#cvAngInput", "#cvViewSel"].forEach((s) => {
+      mountEl.querySelector(s).addEventListener("input", renderConvTool);
+      mountEl.querySelector(s).addEventListener("change", renderConvTool);
+    });
+    mountEl.querySelector("#cvExportTarget").addEventListener("click", () => {
+      if (!cvLastRes) return;
+      const fmt = mountEl.querySelector("#cvFmtSel").value;
+      const outUnit = mountEl.querySelector("#cvOutUnitSel").value;
+      const out = exportConvertedFormat(fmt, cvLastRes, outUnit);
+      downloadBlob(out.ext, out.text, "text/plain;charset=utf-8");
+    });
+    mountEl.querySelector("#cvExportCsv").addEventListener("click", () => {
+      if (!cvLastRes) return;
+      const outUnit = mountEl.querySelector("#cvOutUnitSel").value;
+      const out = exportConvertedFormat("csv", cvLastRes, outUnit);
+      downloadBlob(out.ext, out.text, "text/csv;charset=utf-8");
+    });
+    mountEl.querySelector("#cvExportSvg").addEventListener("click", () => {
+      const svg = mountEl.querySelector("#cvChartLeft").innerHTML.trim();
+      if (svg) downloadBlob("rotated_waveform.svg", svg, "image/svg+xml;charset=utf-8");
+    });
+
+    /* ================= WIRE TOOL 03 (ANALYTICAL RICKER WAVELET GENERATOR) ================= */
+    const RICKER_PRESETS = {
+      p2:  { kind: "disp", fp: 2.0,  ts: 1.2, amp: 0.01, pol: 1, dt: 0.005, dur: 3.0, imp: "2200, 500" },
+      p5:  { kind: "disp", fp: 5.0,  ts: 0.6, amp: 0.01, pol: 1, dt: 0.002, dur: 1.5, imp: "2050, 350" },
+      p10: { kind: "disp", fp: 10.0, ts: 0.5, amp: 0.01, pol: -1, dt: 0.001, dur: 1.0, imp: "2000, 200" },
+      p05: { kind: "disp", fp: 0.5,  ts: 4.0, amp: 0.05, pol: 1, dt: 0.02,  dur: 10.0, imp: "2650, 3200" }
+    };
+    let rkLastRes = null, rkLastCsv = "";
+
+    function renderRickerTool() {
+      const kind = mountEl.querySelector("#rkKindSel").value;
+      const fp = parseFloat(mountEl.querySelector("#rkFpInput").value) || 2.0;
+      const ts = parseFloat(mountEl.querySelector("#rkTsInput").value) || 1.2;
+      const amp = parseFloat(mountEl.querySelector("#rkAmpInput").value) || 0.01;
+      const pol = parseInt(mountEl.querySelector("#rkPolSel").value, 10) || 1;
+      const dt = parseFloat(mountEl.querySelector("#rkDtInput").value) || 0.005;
+      const dur = parseFloat(mountEl.querySelector("#rkDurInput").value) || 3.0;
+      const impParts = String(mountEl.querySelector("#rkImpInput").value || "2000, 300").split(/[,;\s/]+/).map(Number).filter(Number.isFinite);
+      const rho = impParts[0] || 2000, cWave = impParts[1] || 300;
+      const viewMode = mountEl.querySelector("#rkViewSel").value;
+
+      const rk = generateRickerWavelet({ kind, fp, ts, amp, pol, dt, dur, rho, cWave });
+      rkLastRes = rk;
+      animState.rkAnim = { fp: rk.fp, pol: rk.pol };
+
+      mountEl.querySelector("#rkKpiStrip").innerHTML = [
+        [isZh ? "主周期 T<sub>p</sub> / 脉宽" : "Main Period T<sub>p</sub>", `${rk.tp.toFixed(3)} s`, `Δt<sub>0</sub> = ${rk.zeroCrossWidth.toFixed(3)}s · N = ${rk.n}`],
+        [isZh ? "位移峰值 |u|<sub>max</sub>" : "Peak Disp. |u|<sub>max</sub>", `${rk.maxU.toExponential(3)} m`, `|v|<sub>max</sub> = ${rk.maxV.toExponential(3)} m/s`],
+        [isZh ? "加速度峰值 |a|<sub>max</sub>" : "Peak Accel. |a|<sub>max</sub>", `${rk.maxA.toFixed(3)} m/s<sup>2</sup>`, `${(rk.maxA / G_ACC).toFixed(3)} g`],
+        [isZh ? "等效边界应力 |-2ρcv|" : "Boundary Traction |-2ρcv|", `${rk.maxTr.toFixed(2)} kPa`, `f<sub>max,-20dB</sub> ≈ ${rk.fCutoff.toFixed(1)} Hz`]
+      ].map((k) => `<div class="stools-kpi"><div class="stools-kpi-lbl">${k[0]}</div><div class="stools-kpi-val">${k[1]}</div><div class="stools-kpi-sub">${k[2]}</div></div>`).join("");
+
+      const tMinPlot = Math.max(0, rk.ts - 2.6 * rk.tp);
+      const tMaxPlot = Math.min(rk.dur, Math.max(tMinPlot + 0.2, rk.ts + 2.6 * rk.tp));
+
+      if (viewMode === "all") {
+        const uN = new Float64Array(rk.n), vN = new Float64Array(rk.n), aN = new Float64Array(rk.n);
+        for (let i = 0; i < rk.n; i++) {
+          uN[i] = rk.u[i] / (rk.maxU || 1);
+          vN[i] = rk.v[i] / (rk.maxV || 1);
+          aN[i] = rk.a[i] / (rk.maxA || 1);
+        }
+        mountEl.querySelector("#rkChartLeft").innerHTML = renderCartesianSvg({
+          xMin: 0, xMax: rk.dur, yMin: -1.16, yMax: 1.16,
+          xLabel: isZh ? "时间 t (s)" : "Time, t (s)",
+          yLabel: isZh ? "归一化幅值 u, v, a" : "Normalized u(t), v(t), a(t)",
+          vLines: [{ x: rk.ts, color: "#7a7a7a", label: `t_s = ${rk.ts}s`, yOff: 15 }],
+          series: [
+            { x: rk.t, y: uN, color: "#141414", width: 1.5, label: "u / |u|_{max}" },
+            { x: rk.t, y: vN, color: "#23496d", width: 1.2, dash: "5,3", label: "v / |v|_{max}" },
+            { x: rk.t, y: aN, color: "#9e2a2b", width: 1.1, dash: "2.2,2.2", label: "a / |a|_{max}" }
+          ]
+        });
+      } else {
+        const mapCh = {
+          u: { arr: rk.u, mx: rk.maxU, col: "#141414", yl: isZh ? "位移 u(t) (m)" : "Displacement, u(t) (m)", lb: "u(t)" },
+          v: { arr: rk.v, mx: rk.maxV, col: "#23496d", yl: isZh ? "速度 v(t) (m/s)" : "Velocity, v(t) (m/s)", lb: "v(t)" },
+          a: { arr: rk.a, mx: rk.maxA, col: "#9e2a2b", yl: isZh ? "加速度 a(t) (m/s^2)" : "Acceleration, a(t) (m/s^2)", lb: "a(t)" },
+          tr: { arr: rk.trKpa, mx: rk.maxTr, col: "#3d6b58", yl: isZh ? "边界等效入射应力 σ_eq (kPa)" : "Boundary traction, -2ρcv (kPa)", lb: "-2ρcv(t)" }
+        }[viewMode];
+        const ym = (mapCh.mx || 1) * 1.16;
+        mountEl.querySelector("#rkChartLeft").innerHTML = renderCartesianSvg({
+          xMin: 0, xMax: rk.dur, yMin: -ym, yMax: ym,
+          xLabel: isZh ? "时间 t (s)" : "Time, t (s)",
+          yLabel: mapCh.yl,
+          vLines: [{ x: rk.ts, color: "#7a7a7a", label: `t_s = ${rk.ts}s`, yOff: 15 }],
+          series: [{ x: rk.t, y: mapCh.arr, color: mapCh.col, width: 1.45, label: mapCh.lb }]
+        });
+      }
+
+      mountEl.querySelector("#rkChartRight").innerHTML = renderCartesianSvg({
+        xMin: 0, xMax: rk.freqs[rk.freqs.length - 1] || rk.fp * 3, yMin: 0, yMax: 1.15,
+        xLabel: isZh ? "频率 f (Hz)" : "Frequency, f (Hz)",
+        yLabel: isZh ? "归一化傅里叶谱 |F(f)| / |F(f_p)|" : "Normalized spectrum, |F(f)| / |F(f_p)|",
+        vLines: [
+          { x: rk.fp, color: "#141414", label: `f_p = ${rk.fp}Hz`, yOff: 16 },
+          { x: rk.fCutoff, color: "#9e2a2b", label: `2.5f_p = ${rk.fCutoff.toFixed(1)}Hz`, yOff: 50 }
+        ],
+        dots: [{ x: rk.fp, y: 1.0, color: "#141414", fill: "#ffffff" }],
+        series: [{ x: rk.freqs, y: rk.specNorm, color: "#141414", width: 1.5, label: "|F(f)| / |F(f_p)|" }]
+      });
+
+      const rkRows = [
+        `# Analytical Ricker Wavelet & Viscous-Boundary Traction Time-History (mengtaowu.com)`,
+        `# RickerChannel=${rk.kind}, PeakFreq_fp_Hz=${rk.fp}, MainPeriod_Tp_s=${rk.tp.toFixed(5)}, PeakDelay_ts_s=${rk.ts}, Amplitude_A=${rk.amp}, Polarity=${rk.pol}, dt_s=${rk.dt}, N_pts=${rk.n}, Density_kg_m3=${rk.rho}, WaveSpeed_m_s=${rk.cWave}`,
+        `# Peak_u_m=${rk.maxU.toExponential(6)}, Peak_v_m_s=${rk.maxV.toExponential(6)}, Peak_a_m_s2=${rk.maxA.toExponential(6)}, Peak_BoundaryTraction_kPa=${rk.maxTr.toFixed(4)}`,
+        "Time_s,Disp_u_m,Vel_v_m_s,Acc_a_m_s2,BoundaryTraction_minus2rhocv_kPa"
+      ];
+      for (let i = 0; i < rk.n; i++) {
+        rkRows.push(`${rk.t[i].toFixed(6)},${rk.u[i].toExponential(7)},${rk.v[i].toExponential(7)},${rk.a[i].toExponential(7)},${rk.trKpa[i].toFixed(6)}`);
+      }
+      rkLastCsv = rkRows.join("\n");
+
+      mountEl.querySelector("#rkFootNote").textContent = !rk.causalOk
+        ? (isZh ? `提示：当前峰值时刻 ts=${rk.ts}s < 1.35/fp（${(1.35 / rk.fp).toFixed(2)}s），t=0 处非零截断，建议适当增大 ts` : `Note: Peak delay ts=${rk.ts}s < 1.35/fp (${(1.35 / rk.fp).toFixed(2)}s); increase ts to avoid t=0 truncation`)
+        : (isZh
+            ? `解析闭式 Ricker 子波：u(t)、v(t)=du/dt、a(t)=d²u/dt² 及黏性边界等效入射荷载 σ_eq=-2ρc·v(t) 零数值漂移同步生成`
+            : `Closed-form analytical Ricker triplet u(t), v(t), a(t) & viscous-boundary traction -2ρc·v(t) with zero numerical drift`);
+      if (activeTabKey === "ricker") drawSingleAnimFrame(0);
+    }
+
+    mountEl.querySelector("#rkPresetSel").addEventListener("change", (e) => {
+      const p = RICKER_PRESETS[e.target.value] || RICKER_PRESETS.p2;
+      mountEl.querySelector("#rkKindSel").value = p.kind;
+      mountEl.querySelector("#rkFpInput").value = p.fp;
+      mountEl.querySelector("#rkTsInput").value = p.ts;
+      mountEl.querySelector("#rkAmpInput").value = p.amp;
+      mountEl.querySelector("#rkPolSel").value = String(p.pol);
+      mountEl.querySelector("#rkDtInput").value = p.dt;
+      mountEl.querySelector("#rkDurInput").value = p.dur;
+      mountEl.querySelector("#rkImpInput").value = p.imp;
+      renderRickerTool();
+    });
+    ["#rkKindSel", "#rkFpInput", "#rkTsInput", "#rkAmpInput", "#rkPolSel", "#rkDtInput", "#rkDurInput", "#rkImpInput", "#rkViewSel"].forEach((s) => {
+      mountEl.querySelector(s).addEventListener("input", renderRickerTool);
+      mountEl.querySelector(s).addEventListener("change", renderRickerTool);
+    });
+    mountEl.querySelector("#rkExport2Col").addEventListener("click", () => {
+      if (!rkLastRes) return;
+      const vm = mountEl.querySelector("#rkViewSel").value;
+      const pick = vm === "v" ? { arr: rkLastRes.v, tag: "vel" } : vm === "a" ? { arr: rkLastRes.a, tag: "acc" } : vm === "tr" ? { arr: rkLastRes.trKpa, tag: "traction_kPa" } : { arr: rkLastRes.u, tag: "disp" };
+      const lines = [];
+      for (let i = 0; i < rkLastRes.n; i++) lines.push(`${rkLastRes.t[i].toFixed(6)}\t${pick.arr[i].toExponential(7)}`);
+      downloadBlob(`ricker_${rkLastRes.fp}Hz_${pick.tag}.txt`, lines.join("\n"), "text/plain;charset=utf-8");
+    });
+    mountEl.querySelector("#rkExportCsv").addEventListener("click", () => {
+      if (rkLastCsv) downloadBlob(`ricker_wavelet_${rkLastRes ? rkLastRes.fp : 2}Hz.csv`, rkLastCsv, "text/csv;charset=utf-8");
+    });
+    mountEl.querySelector("#rkExportSvg").addEventListener("click", () => {
+      const svg = mountEl.querySelector("#rkChartLeft").innerHTML.trim();
+      if (svg) downloadBlob("ricker_wavelet.svg", svg, "image/svg+xml;charset=utf-8");
+    });
+
+    /* ================= WIRE TOOL 08 (FK / SPECFEM3D / FEM MULTISCALE COORDINATES) ================= */
+    const COORD_PRESETS = {
+      wch: { org: "103.40, 31.00", src: "103.32, 31.01, 15.0", rec: "103.65, 31.20, 520", femAz: 49, pol: "up", sdr: "229, 33, 122", mw: 7.9 },
+      xsh: { org: "102.08, 29.59", src: "102.08, 29.59, 12.0", rec: "102.22, 29.45, 1380", femAz: 135, pol: "up", sdr: "135, 85, 5", mw: 6.8 },
+      enu: { org: "104.06, 30.67", src: "103.85, 30.72, 14.0", rec: "104.12, 30.65, 500", femAz: 90, pol: "up", sdr: "215, 42, 105", mw: 6.5 }
+    };
+    let coLastCsv = "", coLastBundle = "";
+
+    function renderCoordTool() {
+      const pNums = (sel, def) => {
+        const arr = String(mountEl.querySelector(sel).value || def).split(/[,;\s/]+/).map(Number).filter(Number.isFinite);
+        return arr.length ? arr : def.split(/[,;\s]+/).map(Number);
+      };
+      const org = pNums("#coOrgInput", "103.40, 31.00");
+      const src = pNums("#coSrcInput", "103.32, 31.01, 15.0");
+      const rec = pNums("#coRecInput", "103.65, 31.20, 520");
+      const sdr = pNums("#coSdrInput", "229, 33, 122");
+      const femXAz = parseFloat(mountEl.querySelector("#coFemAzInput").value);
+      const fkZPol = mountEl.querySelector("#coFkPolSel").value;
+      const mw = parseFloat(mountEl.querySelector("#coMwInput").value) || 6.8;
+
+      const co = solveMultiscaleCoords({
+        lon0: org[0], lat0: org[1],
+        lonS: src[0], latS: src[1], depSkm: src[2] !== undefined ? src[2] : 15,
+        lonR: rec[0], latR: rec[1], elevRm: rec[2] !== undefined ? rec[2] : 0,
+        femXAz: Number.isFinite(femXAz) ? femXAz : 90, fkZPol,
+        strike: sdr[0] || 229, dip: sdr[1] || 33, rake: sdr[2] !== undefined ? sdr[2] : 122, mw
+      });
+      animState.coAnim = { azDeg: co.azDeg, femXAz: co.femXAz };
+
+      mountEl.querySelector("#coKpiStrip").innerHTML = [
+        [isZh ? "FK 柱坐标 (r, Az, Baz)" : "FK Cylindrical (r, Az, Baz)", `${co.rEpicKm.toFixed(2)} km`, `Az = ${co.azDeg.toFixed(1)}° · Baz = ${co.bazDeg.toFixed(1)}°`],
+        [isZh ? "SPECFEM 台站 (E, N, U)" : "SPECFEM Station (E, N, U)", `${(co.recEnu.E / 1000).toFixed(2)}, ${(co.recEnu.N / 1000).toFixed(2)} km`, `U = ${co.recEnu.U.toFixed(0)}m · UTM ${co.recUtm.zone}${co.recUtm.hemi}`],
+        [isZh ? "工程有限元 (X', Y', Z')" : "Local FEM (X', Y', Z')", `${(co.recFem.X / 1000).toFixed(2)}, ${(co.recFem.Y / 1000).toFixed(2)} km`, `+X' = ${co.femXAz.toFixed(0)}° · R<sub>hyp</sub> = ${co.rHypKm.toFixed(2)}km`],
+        [isZh ? "FK→FEM 水平旋转矩阵" : "FK(R,T) → FEM(X',Y')", `[${co.T_fk2fem[0][0].toFixed(3)}, ${co.T_fk2fem[0][1].toFixed(3)}]`, `[${co.T_fk2fem[1][0].toFixed(3)}, ${co.T_fk2fem[1][1].toFixed(3)}] · Tz=${co.T_fk2fem[2][2]}`]
+      ].map((k) => `<div class="stools-kpi"><div class="stools-kpi-lbl">${k[0]}</div><div class="stools-kpi-val">${k[1]}</div><div class="stools-kpi-sub">${k[2]}</div></div>`).join("");
+
+      // Center SVG: Plan-view map in local ENU (km) showing Origin, Source, Station, Ray path & rotated FEM domain box
+      const sxK = co.srcEnu.E / 1000, syK = co.srcEnu.N / 1000;
+      const rxK = co.recEnu.E / 1000, ryK = co.recEnu.N / 1000;
+      const span = Math.max(8, Math.abs(sxK), Math.abs(syK), Math.abs(rxK), Math.abs(ryK)) * 1.38;
+      const boxHalf = span * 0.24;
+      const axR = co.femXAz * DEG2RAD;
+      const ux = [Math.sin(axR), Math.cos(axR)], uy = [-Math.cos(axR), Math.sin(axR)];
+      const femBox = [[-1, -0.7], [1, -0.7], [1, 0.7], [-1, 0.7], [-1, -0.7]].map((c) => [
+        rxK + boxHalf * (c[0] * ux[0] + c[1] * uy[0]),
+        ryK + boxHalf * (c[0] * ux[1] + c[1] * uy[1])
+      ]);
+      mountEl.querySelector("#coChartLeft").innerHTML = renderCartesianSvg({
+        xMin: -span, xMax: span, yMin: -span, yMax: span, xZeroLine: true, legendLeft: true,
+        xLabel: isZh ? "SPECFEM 东向坐标 X_E (km)" : "SPECFEM East, X_E (km)",
+        yLabel: isZh ? "SPECFEM 北向坐标 Y_N (km)" : "SPECFEM North, Y_N (km)",
+        polygons: [{ points: femBox.slice(0, 4), fill: "#d8cfc2", opacity: 0.36 }],
+        dots: [
+          { x: sxK, y: syK, color: "#9e2a2b", fill: "#9e2a2b" },
+          { x: rxK, y: ryK, color: "#23496d", fill: "#ffffff" }
+        ],
+        series: [
+          { x: [sxK, rxK], y: [syK, ryK], color: "#141414", width: 1.5, label: `r = ${co.rEpicKm.toFixed(1)} km` },
+          { x: femBox.map((p) => p[0]), y: femBox.map((p) => p[1]), color: "#23496d", width: 1.2, dash: "4.5,3", label: `FEM (X'=${co.femXAz}°)` },
+          { x: [rxK, rxK + boxHalf * 0.95 * ux[0]], y: [ryK, ryK + boxHalf * 0.95 * ux[1]], color: "#9e2a2b", width: 1.4, label: "+X' axis" }
+        ]
+      });
+
+      // Right SVG: 6 Normalized Moment-Tensor Components across 3 Coordinate Conventions (NED vs GCMT vs Local FEM)
+      const idxArr = [1, 2, 3, 4, 5, 6];
+      const nedVec = [co.ned.Mxx, co.ned.Myy, co.ned.Mzz, co.ned.Mxy, co.ned.Mxz, co.ned.Myz];
+      const gcmtVec = [co.gcmt.Mrr, co.gcmt.Mtt, co.gcmt.Mpp, co.gcmt.Mrt, co.gcmt.Mrp, co.gcmt.Mtp];
+      const femVec = [co.M_fem.Mxx, co.M_fem.Myy, co.M_fem.Mzz, co.M_fem.Mxy, co.M_fem.Mxz, co.M_fem.Myz];
+      mountEl.querySelector("#coChartRight").innerHTML = renderCartesianSvg({
+        xMin: 0.6, xMax: 6.4, yMin: -1.15, yMax: 1.15, xTicks: 6, legendLeft: true,
+        xLabel: isZh ? "张量分量序号 (11, 22, 33, 12, 13, 23)" : "Tensor component index (11, 22, 33, 12, 13, 23)",
+        yLabel: isZh ? "归一化矩张量 M_{ij} / M_0" : "Normalized tensor, M_{ij} / M_0",
+        dots: [
+          ...idxArr.map((x, i) => ({ x, y: nedVec[i], color: "#141414", fill: "#141414" })),
+          ...idxArr.map((x, i) => ({ x, y: gcmtVec[i], color: "#9e2a2b", fill: "#ffffff" })),
+          ...idxArr.map((x, i) => ({ x, y: femVec[i], color: "#23496d", fill: "#ffffff" }))
+        ],
+        series: [
+          { x: [0.6, 6.4], y: [0, 0], color: "#8c939d", width: 0.8, dash: "3,3" },
+          { x: idxArr, y: nedVec, color: "#141414", width: 1.35, label: "FK (NED)" },
+          { x: idxArr, y: gcmtVec, color: "#9e2a2b", width: 1.25, dash: "5,3", label: "SPECFEM (RTP)" },
+          { x: idxArr, y: femVec, color: "#23496d", width: 1.2, dash: "2.2,2.2", label: "FEM (X'Y'Z')" }
+        ]
+      });
+
+      const M0dc = co.M0_dyncm;
+      coLastBundle = [
+        `# =====================================================================`,
+        `# 1. SPECFEM3D_Cartesian DATA/CMTSOLUTION (GCMT RTP convention, dyn*cm)`,
+        `# =====================================================================`,
+        `PDE 2026 01 01 00 00 00.00 ${co.latS.toFixed(4)} ${co.lonS.toFixed(4)} ${co.depSkm.toFixed(2)} ${co.mw.toFixed(2)} ${co.mw.toFixed(2)} SYNTHETIC_COUPLED`,
+        `event name:      MULTISCALE_EVENT`,
+        `time shift:      0.0000`,
+        `half duration:   0.0000`,
+        `latorUTM:        ${co.srcEnu.N.toFixed(2)}`,
+        `longorUTM:       ${co.srcEnu.E.toFixed(2)}`,
+        `depth:           ${co.depSkm.toFixed(4)}`,
+        `Mrr:             ${(co.gcmt.Mrr * M0dc).toExponential(6)}`,
+        `Mtt:             ${(co.gcmt.Mtt * M0dc).toExponential(6)}`,
+        `Mpp:             ${(co.gcmt.Mpp * M0dc).toExponential(6)}`,
+        `Mrt:             ${(co.gcmt.Mrt * M0dc).toExponential(6)}`,
+        `Mrp:             ${(co.gcmt.Mrp * M0dc).toExponential(6)}`,
+        `Mtp:             ${(co.gcmt.Mtp * M0dc).toExponential(6)}`,
+        ``,
+        `# =====================================================================`,
+        `# 2. SPECFEM3D_Cartesian DATA/STATIONS (Local ENU meters & WGS-84 UTM Zone ${co.recUtm.zone}${co.recUtm.hemi})`,
+        `# =====================================================================`,
+        `STA01  SC  ${co.recEnu.N.toFixed(2)}  ${co.recEnu.E.toFixed(2)}  ${co.recEnu.U.toFixed(1)}  0.0`,
+        `# (If UTM_PROJECTION_ZONE=${co.recUtm.zone}: STA01  SC  ${co.recUtm.northing.toFixed(2)}  ${co.recUtm.easting.toFixed(2)}  ${co.recEnu.U.toFixed(1)}  0.0)`,
+        ``,
+        `# =====================================================================`,
+        `# 3. FK (Lupei Zhu syn) Command & FK->FEM 3x3 Component Transformation`,
+        `# =====================================================================`,
+        `# syn -M${co.mw.toFixed(2)}/${co.strike.toFixed(1)}/${co.dip.toFixed(1)}/${co.rake.toFixed(1)} -A${co.azDeg.toFixed(2)} -Ggreen_${co.rEpicKm.toFixed(2)}km.grn -Osta01.z`,
+        `# [Ux', Uy', Uz']^T = T_fk2fem * [Ur, Ut, Uz_fk]^T:`,
+        `# Ux' = (${co.T_fk2fem[0][0].toFixed(6)})*Ur + (${co.T_fk2fem[0][1].toFixed(6)})*Ut`,
+        `# Uy' = (${co.T_fk2fem[1][0].toFixed(6)})*Ur + (${co.T_fk2fem[1][1].toFixed(6)})*Ut`,
+        `# Uz' = (${co.T_fk2fem[2][2].toFixed(6)})*Uz_fk`
+      ].join("\n");
+
+      const coRows = [
+        `# Multiscale FK / SPECFEM3D / FEM Coordinate & Moment-Tensor Conversion Table`,
+        `# Origin_LonLat=${co.lon0},${co.lat0} (UTM_${co.orgUtm.zone}${co.orgUtm.hemi}: E=${co.orgUtm.easting.toFixed(2)}m, N=${co.orgUtm.northing.toFixed(2)}m)`,
+        `# EpicentralDist_km=${co.rEpicKm.toFixed(4)}, HypocentralDist_km=${co.rHypKm.toFixed(4)}, Azimuth_deg=${co.azDeg.toFixed(3)}, BackAzimuth_deg=${co.bazDeg.toFixed(3)}, FEM_Xprime_Az_deg=${co.femXAz}`,
+        `# T_fk2fem_Row1=${co.T_fk2fem[0].map((v) => v.toFixed(6)).join("/")}, Row2=${co.T_fk2fem[1].map((v) => v.toFixed(6)).join("/")}, Row3=${co.T_fk2fem[2].map((v) => v.toFixed(6)).join("/")}`,
+        "Point,Lon_deg,Lat_deg,SPECFEM_East_m,SPECFEM_North_m,SPECFEM_Up_m,UTM_Easting_m,UTM_Northing_m,FEM_Xprime_m,FEM_Yprime_m,FEM_Zprime_m",
+        `Origin,${co.lon0.toFixed(5)},${co.lat0.toFixed(5)},0.00,0.00,0.00,${co.orgUtm.easting.toFixed(2)},${co.orgUtm.northing.toFixed(2)},0.00,0.00,0.00`,
+        `Hypocenter,${co.lonS.toFixed(5)},${co.latS.toFixed(5)},${co.srcEnu.E.toFixed(2)},${co.srcEnu.N.toFixed(2)},${co.srcEnu.U.toFixed(2)},${co.srcUtm.easting.toFixed(2)},${co.srcUtm.northing.toFixed(2)},${co.srcFem.X.toFixed(2)},${co.srcFem.Y.toFixed(2)},${co.srcFem.Z.toFixed(2)}`,
+        `Receiver,${co.lonR.toFixed(5)},${co.latR.toFixed(5)},${co.recEnu.E.toFixed(2)},${co.recEnu.N.toFixed(2)},${co.recEnu.U.toFixed(2)},${co.recUtm.easting.toFixed(2)},${co.recUtm.northing.toFixed(2)},${co.recFem.X.toFixed(2)},${co.recFem.Y.toFixed(2)},${co.recFem.Z.toFixed(2)}`
+      ];
+      coLastCsv = coRows.join("\n");
+
+      mountEl.querySelector("#coFootNote").textContent = isZh
+        ? `U_X' = (${co.T_fk2fem[0][0].toFixed(3)})·Ur + (${co.T_fk2fem[0][1].toFixed(3)})·Ut，U_Y' = (${co.T_fk2fem[1][0].toFixed(3)})·Ur + (${co.T_fk2fem[1][1].toFixed(3)})·Ut，U_Z' = ${co.T_fk2fem[2][2] > 0 ? "+" : "-"}Uz · WGS-84 椭球曲率与 UTM ${co.recUtm.zone}${co.recUtm.hemi} 带投影`
+        : `U_X' = (${co.T_fk2fem[0][0].toFixed(3)})·Ur + (${co.T_fk2fem[0][1].toFixed(3)})·Ut, U_Y' = (${co.T_fk2fem[1][0].toFixed(3)})·Ur + (${co.T_fk2fem[1][1].toFixed(3)})·Ut, U_Z' = ${co.T_fk2fem[2][2] > 0 ? "+" : "-"}Uz · WGS-84 & UTM Zone ${co.recUtm.zone}${co.recUtm.hemi}`;
+      if (activeTabKey === "coord") drawSingleAnimFrame(0);
+    }
+
+    mountEl.querySelector("#coPresetSel").addEventListener("change", (e) => {
+      const p = COORD_PRESETS[e.target.value] || COORD_PRESETS.wch;
+      mountEl.querySelector("#coOrgInput").value = p.org;
+      mountEl.querySelector("#coSrcInput").value = p.src;
+      mountEl.querySelector("#coRecInput").value = p.rec;
+      mountEl.querySelector("#coFemAzInput").value = p.femAz;
+      mountEl.querySelector("#coFkPolSel").value = p.pol;
+      mountEl.querySelector("#coSdrInput").value = p.sdr;
+      mountEl.querySelector("#coMwInput").value = p.mw;
+      renderCoordTool();
+    });
+    ["#coOrgInput", "#coSrcInput", "#coRecInput", "#coFemAzInput", "#coFkPolSel", "#coSdrInput", "#coMwInput"].forEach((s) => {
+      mountEl.querySelector(s).addEventListener("input", renderCoordTool);
+      mountEl.querySelector(s).addEventListener("change", renderCoordTool);
+    });
+    mountEl.querySelector("#coExportSolver").addEventListener("click", () => {
+      if (coLastBundle) downloadBlob("SPECFEM_CMTSOLUTION_STATIONS_FK.txt", coLastBundle, "text/plain;charset=utf-8");
+    });
+    mountEl.querySelector("#coExportCsv").addEventListener("click", () => {
+      if (coLastCsv) downloadBlob("multiscale_coordinates_tensor.csv", coLastCsv, "text/csv;charset=utf-8");
+    });
+    mountEl.querySelector("#coExportSvg").addEventListener("click", () => {
+      const svg = mountEl.querySelector("#coChartLeft").innerHTML.trim();
+      if (svg) downloadBlob("multiscale_coordinate_plan.svg", svg, "image/svg+xml;charset=utf-8");
     });
 
     // Initial renders & start 60-FPS animation loop
     renderGmTool();
+    renderConvTool();
+    renderRickerTool();
     renderCodeTool();
     drawLayerRows();
     renderSiteTool();
     renderWindTool();
     renderSourceTool();
+    renderCoordTool();
     syncWaveModeLabels();
     renderWaveTool();
     drawSingleAnimFrame(0);
@@ -3430,7 +5166,13 @@
       solveSourceScaling,
       solveFocalMechanism,
       solveExactRayleighRatio,
-      solveWaveModuli
+      solveWaveModuli,
+      solveRayleighDamping,
+      generateRickerWavelet,
+      parseAnyStrongMotionBuffer,
+      processAndRotate2C,
+      exportConvertedFormat,
+      solveMultiscaleCoords
     }
   };
 })();
