@@ -598,6 +598,7 @@
       research: "Research | Mengtao Wu — Sichuan University",
       publications: "Publications | Mengtao Wu — Sichuan University",
       opportunities: "Openings | Mengtao Wu — Sichuan University",
+      resources: "Resources | Mengtao Wu — Sichuan University",
       journals: "Resources | Mengtao Wu — Sichuan University"
     };
     const mapZh = {
@@ -605,6 +606,7 @@
       research: "研究方向|吴孟桃—四川大学",
       publications: "论著发表|吴孟桃—四川大学",
       opportunities: "加入我们|吴孟桃—四川大学",
+      resources: "科研资源|吴孟桃—四川大学",
       journals: "科研资源|吴孟桃—四川大学"
     };
     try {
@@ -625,7 +627,7 @@
       { key: "research", href: "research.html", label: navLabels.research },
       { key: "publications", href: "publications.html", label: navLabels.publications },
       { key: "opportunities", href: "opportunities.html", label: navLabels.opportunities },
-      { key: "journals", href: "journals.html", label: navLabels.journals }
+      { key: "resources", href: "resources.html", label: navLabels.resources || navLabels.journals }
     ];
 
     const brandHtml =
@@ -1994,12 +1996,12 @@
   }
 
   /* ========================================================================
-     Tab 5: Resources (`journals.html`) — Web Calculators · Benchmarks · Journal Tiers · Portals
+     Tab 5: Resources (`resources.html`) — Web Calculators · Benchmarks · Journal Tiers · Portals
      ======================================================================== */
   function loadSeismicTools(cb) {
     if (window.SEISMIC_TOOLS) return cb(window.SEISMIC_TOOLS);
     const sc = document.createElement("script");
-    sc.src = "assets/js/seismic-tools.js?v=fb5f04d83cfb";
+    sc.src = "assets/js/seismic-tools.js?v=ab7fbba76fd4";
     sc.onload = () => cb(window.SEISMIC_TOOLS);
     sc.onerror = () => cb(null);
     document.head.appendChild(sc);
@@ -2945,7 +2947,7 @@
     else if (page === "research") renderResearch(root);
     else if (page === "publications") renderPublications(root);
     else if (page === "opportunities") renderOpportunities(root);
-    else if (page === "journals") renderJournals(root);
+    else if (page === "resources" || page === "journals") renderJournals(root);
     renderFooter();
     initAnalytics();
   }

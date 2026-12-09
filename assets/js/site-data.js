@@ -39,6 +39,7 @@ window.SITE_DATA = {
       "research": "Research",
       "publications": "Publications",
       "opportunities": "Openings",
+      "resources": "Resources",
       "journals": "Resources"
     },
     "zh": {
@@ -46,6 +47,7 @@ window.SITE_DATA = {
       "research": "研究方向",
       "publications": "论著发表",
       "opportunities": "加入我们",
+      "resources": "科研资源",
       "journals": "科研资源"
     }
   },

@@ -11,7 +11,7 @@ Static bilingual (`EN / 中文`) academic homepage (**[https://mengtaowu.com](ht
   - **Theme III**: Onshore, Underground and Offshore Infrastructure (`陆地、地下与海洋基础设施抗震`)
 - **`publications.html` (`Publications` / `论著发表`)**: 7×3 representative journal cover wall, Science Press monograph & industry standard, curated journal articles with full 95-paper searchable archive modal, multi-style citation & BibTeX/EndNote/RIS export, companion datasets & reproducible code, and granted patents & registered software packages.
 - **`opportunities.html` (`Openings` / `加入我们`)**: Graduate & interdisciplinary undergraduate openings, co-authored student research, competition & thesis achievements, teaching, and contact information.
-- **`journals.html` (`Resources` / `科研资源`)**: Searchable Sichuan University high-quality journal grading query (`A–E`, CAS, Xinrui, CCF, JCR), self-developed interactive earthquake engineering, wave-mechanics & wind-turbine SSI calculators, and curated strong-motion databases & open-source seismology toolkits.
+- **`resources.html` (`Resources` / `科研资源`, with `journals.html` legacy redirect)**: Searchable Sichuan University high-quality journal grading query (`A–E`, CAS, Xinrui, CCF, JCR), self-developed interactive earthquake engineering, wave-mechanics & wind-turbine SSI calculators, and curated strong-motion databases & open-source seismology toolkits.
 
 ## Configuration & Deployment
 
