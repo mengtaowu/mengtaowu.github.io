@@ -1,6 +1,6 @@
 # Mengtao Wu (吴孟桃) — Personal Academic Homepage
 
-Static bilingual (`EN / 中文`) academic homepage for **Dr. Mengtao Wu**, Associate Research Fellow in the Department of Civil Engineering and MOE Key Laboratory of Deep Earth Science and Engineering, Sichuan University (`mtwu@scu.edu.cn`).
+Static bilingual (`EN / 中文`) academic homepage (**[https://mengtaowu.com](https://mengtaowu.com)**) for **Dr. Mengtao Wu**, Associate Research Fellow in the Department of Civil Engineering and MOE Key Laboratory of Deep Earth Science and Engineering, Sichuan University (`mtwu@scu.edu.cn`).
 
 ## Structure
 
@@ -11,7 +11,7 @@ Static bilingual (`EN / 中文`) academic homepage for **Dr. Mengtao Wu**, Assoc
   - **Theme III**: Onshore, Underground and Offshore Infrastructure (`陆地、地下与海洋基础设施抗震`)
 - **`publications.html` (`Publications` / `论著发表`)**: 7×3 representative journal cover wall, Science Press monograph & industry standard, curated journal articles with full 95-paper searchable archive modal, multi-style citation & BibTeX/EndNote/RIS export, companion datasets & reproducible code, and granted patents & registered software packages.
 - **`opportunities.html` (`Openings` / `加入我们`)**: Graduate & interdisciplinary undergraduate openings, co-authored student research, competition & thesis achievements, teaching, and contact information.
-- **`journals.html` (`Journal Tiers` / `期刊分级`)**: Searchable Sichuan University high-quality journal grading query (`A–E`) cross-referenced with CAS, Xinrui, CCF, and JCR metrics.
+- **`journals.html` (`Resources` / `科研资源`)**: Searchable Sichuan University high-quality journal grading query (`A–E`, CAS, Xinrui, CCF, JCR), self-developed interactive earthquake engineering, wave-mechanics & wind-turbine SSI calculators, and curated strong-motion databases & open-source seismology toolkits.
 
 ## Configuration & Deployment
 

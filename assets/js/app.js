@@ -597,14 +597,14 @@
       research: "Research | Mengtao Wu — Sichuan University",
       publications: "Publications | Mengtao Wu — Sichuan University",
       opportunities: "Openings | Mengtao Wu — Sichuan University",
-      journals: "Journal Tiers | Mengtao Wu — Sichuan University"
+      journals: "Resources | Mengtao Wu — Sichuan University"
     };
     const mapZh = {
       about: "吴孟桃|四川大学个人学术主页",
       research: "研究方向|吴孟桃—四川大学",
       publications: "论著发表|吴孟桃—四川大学",
       opportunities: "加入我们|吴孟桃—四川大学",
-      journals: "期刊分级|吴孟桃—四川大学"
+      journals: "科研资源|吴孟桃—四川大学"
     };
     try {
       document.title = (currentLang === "zh" ? mapZh : mapEn)[page] || mapEn.about;
@@ -714,17 +714,20 @@
 
   function renderFooter() {
     const footerEl = document.getElementById("siteFooter");
+    const webSpan = CFG.links.website
+      ? ` · <a class="editorial-link" href="${escapeAttr(CFG.links.website)}" target="_blank" rel="noopener">${escapeAttr(CFG.links.websiteDisplay || "mengtaowu.com")}</a>`
+      : "";
     if (currentLang === "zh") {
       footerEl.innerHTML = `
         <div class="container footer-inner">
-          <span>© ${new Date().getFullYear()} ${DATA.profile.nameCn}（${DATA.profile.nameEn}） · 四川大学土木工程系</span>
+          <span>© ${new Date().getFullYear()} ${DATA.profile.nameCn}（${DATA.profile.nameEn}） · 四川大学土木工程系${webSpan}</span>
           <span>最近更新：${t(CFG.lastUpdated)}</span>
         </div>
       `;
     } else {
       footerEl.innerHTML = `
         <div class="container footer-inner">
-          <span>© ${new Date().getFullYear()} ${DATA.profile.nameEn} · Department of Civil Engineering, Sichuan University</span>
+          <span>© ${new Date().getFullYear()} ${DATA.profile.nameEn} · Department of Civil Engineering, Sichuan University${webSpan}</span>
           <span>Last updated ${t(CFG.lastUpdated)}</span>
         </div>
       `;
@@ -783,6 +786,7 @@
           </div>
           <nav class="side-links" aria-label="Profiles">
             <a class="side-link" href="mailto:${CFG.links.email}">${ICONS.mail}<span>${CFG.links.email}</span></a>
+            ${CFG.links.website ? `<a class="side-link side-link-web" href="${escapeAttr(CFG.links.website)}" target="_blank" rel="noopener">${ICONS.globe}<span class="brand-mark brand-web">mengtaowu<i>.com</i></span></a>` : ""}
             <a class="side-link" href="${CFG.links.scholar}" target="_blank" rel="noopener"><span class="brand-mark brand-gs"><i>G</i><i>o</i><i>o</i><i>g</i><i>l</i><i>e</i> <b>Scholar</b></span></a>
             <a class="side-link" href="${CFG.links.orcid}" target="_blank" rel="noopener"><span class="brand-mark brand-orcid">ORC<i>iD</i></span></a>
             <a class="side-link" href="${CFG.links.scopus}" target="_blank" rel="noopener"><span class="brand-mark brand-scopus">Scopus</span></a>
@@ -1988,8 +1992,17 @@
   }
 
   /* ========================================================================
-     Tab 5: Journal Tiers (`journals.html`) — SCU A–E grading x JCR 2022 query
+     Tab 5: Resources (`journals.html`) — Web Calculators · Benchmarks · Journal Tiers · Portals
      ======================================================================== */
+  function loadSeismicTools(cb) {
+    if (window.SEISMIC_TOOLS) return cb(window.SEISMIC_TOOLS);
+    const sc = document.createElement("script");
+    sc.src = "assets/js/seismic-tools.js?v=fb5f04d83cfb";
+    sc.onload = () => cb(window.SEISMIC_TOOLS);
+    sc.onerror = () => cb(null);
+    document.head.appendChild(sc);
+  }
+
   function loadJournalData(cb) {
     if (window.JOURNAL_DATA) return cb(window.JOURNAL_DATA);
     const sc = document.createElement("script");
@@ -1999,14 +2012,35 @@
     document.head.appendChild(sc);
   }
 
+  function stripHtmlTags(htmlStr) {
+    return String(htmlStr || "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .trim();
+  }
+
   function renderJournals(root) {
     const isZh = currentLang === "zh";
+    const dc = DATA.dataAndCode || { communityPortals: [] };
+    const portals = dc.communityPortals || [];
+
     const L = isZh
       ? {
-          eyebrow: "期刊分级与查询",
-          title: "期刊分级",
-          lead: "收录四川大学《高质量科技期刊及学术会议分级参考方案》全部9,185本期刊，并关联中科院分区（升级版）、新锐分区与JCR影响因子及分区，支持按刊名、简称或ISSN检索。",
-          fieldRow: "按领域浏览",
+          eyebrow: "期刊分级检索、自主开发计算工具与学术导航",
+          title: "科研资源",
+          lead: "收录9,185本科技期刊的四川大学分级与多维分区检索系统，课题组自主开发的6项地震工程、波动力学与风电结构实时动力在线计算工具，以及全球强震波形、经典开源程序与风电/AI防灾资源导航。",
+          chipTier: "川大期刊分级检索",
+          chipCalc: "自主开发在线工具 (6)",
+          chipPortals: "数据库与开源程序导航 (6类)",
+          calcTitle: "地震工程、波动力学与风电结构在线计算工具（自主开发）",
+          calcBadge: "SELF-DEVELOPED · 课题组自主研发",
+          calcSub: "内置6项实时物理动力动画演示 · 纯浏览器本地秒算 · 涵盖反应谱调幅、规范谱、场地传递函数、风机SSI与1P/3P共振、震源沙滩球及波动网格边界",
+          portalsTitle: "强震数据库、经典开源程序与风电/AI防灾导航",
+          portalsSub: "涵盖全球强震中心、朱露培教授FK/gCAP程序包、崔济东抗震工具集、NREL风电基准模型、物理引导AI及SeisMan开源手册",
+          fieldRow: "按领域快捷浏览",
           fieldLink: "地震、土木、力学与水利相关期刊分级",
           fieldSub: (n) => `共${n}本·按川大分级B→C→D→E排列`,
           fieldTh: ["期刊", "中科院2025", "新锐2026", "JCR 2025"],
@@ -2018,10 +2052,9 @@
           aiCTh: ["会议", "全称", "方向", "川大认定（主会长文）"],
           aiNote: "按川大方案：CCF-A主会长文对应B类，CCF-A主会短文与CCF-B主会长文对应C类。CCF目录为2026版。",
           ccfEq: (c) => (c === "A" ? "B类" : "C类"),
-          defTitle: "川大分级说明",
-          defSub: "高质量科技期刊分级（A–E）",
-          qTitle: "期刊查询",
-          qSub: "刊名/简称/ISSN",
+          defSummary: "查看四川大学期刊分级定义（A–E）与数据来源说明",
+          qTitle: "川大期刊分级与分区检索",
+          qSub: "9,185本期刊 · 川大A–E分级 × 中科院/新锐/JCR分区",
           ph: "输入刊名、简称或ISSN，例如Engineering Geology或0013-7952",
           searchTag: "期刊检索",
           kbdHint: "按/键快速定位搜索框",
@@ -2047,9 +2080,17 @@
           ]
         }
       : {
-          eyebrow: "Journal Grading & Query",
-          title: "Journal Tiers",
-          lead: "Searchable Sichuan University journal grading (A to E) for all 9,185 listed journals, joined with CAS zones (upgraded edition), Xinrui zones, and JCR impact factors and quartiles. Search by title, abbreviation, or ISSN.",
+          eyebrow: "Journal Tiers, Self-Developed Calculators & Open-Science Portals",
+          title: "Resources",
+          lead: "Searchable grading and quartile query across 9,185 scientific journals, six self-developed interactive calculators with real-time physics animations for earthquake, wave-mechanics, and wind-turbine engineering, and curated community databases and open-source software portals.",
+          chipTier: "Journal Tiers (9,185)",
+          chipCalc: "Self-Developed Calculators (6)",
+          chipPortals: "Databases & Open-Source (6)",
+          calcTitle: "Self-Developed Earthquake, Wave-Mechanics & Wind-Turbine Calculators",
+          calcBadge: "SELF-DEVELOPED · IN-HOUSE SUITE",
+          calcSub: "6 browser-native engineering solvers with live 60-FPS physics animations · Response spectra & scaling · GB 50011 / ASCE 7 · 1D site transfer · Wind-turbine SSI & 1P/3P · Source beachball · Wave moduli & mesh",
+          portalsTitle: "Databases, Classic Solvers & Wind / AI-for-Hazard Toolkits",
+          portalsSub: "Global waveform archives, Prof. Lupei Zhu's FK/gCAP packages, JDCUI tools, NREL/IEA wind-turbine models, physics-guided AI & Seismo-Learn manuals",
           fieldRow: "Browse by field",
           fieldLink: "Journals in Earthquake, Civil, Mechanics & Hydraulic Engineering",
           fieldSub: (n) => `${n} journals · ordered by SCU tier B → C → D → E`,
@@ -2062,10 +2103,9 @@
           aiCTh: ["Conference", "Full name", "Area", "SCU tier (main-track long paper)"],
           aiNote: "Under the SCU scheme, a CCF-A main-track long paper counts as Tier B; a CCF-A main-track short paper or a CCF-B main-track long paper counts as Tier C. CCF list: 2026 edition.",
           ccfEq: (c) => (c === "A" ? "Tier B" : "Tier C"),
-          defTitle: "Tier Definitions",
-          defSub: "SCU grading of high-quality scientific journals (A–E)",
-          qTitle: "Journal Query",
-          qSub: "Title / Abbreviation / ISSN",
+          defSummary: "View SCU Tier Definitions (A–E) & Data Provenance Notes",
+          qTitle: "Journal Tiers & Quartile Query",
+          qSub: "9,185 journals · SCU A–E grading × CAS / Xinrui / JCR quartiles",
           ph: "Title, abbreviation, or ISSN, e.g. Engineering Geology or 0013-7952",
           searchTag: "Search",
           kbdHint: "Press / to jump to the search box",
@@ -2098,20 +2138,27 @@
         <p class="page-lead">${L.lead}</p>
       </div>
 
-      <div class="field-link-row">
-        <span class="field-link-label">${L.fieldRow}</span>
-        <div class="field-links">
-          <button class="field-link" id="fieldListBtn" type="button">${L.fieldLink} →</button>
-          <button class="field-link" id="aiListBtn" type="button">${L.aiLink} →</button>
-        </div>
+      <div class="anchor-nav">
+        <a class="anchor-chip" href="#tierQuery"><strong>01 ·</strong> ${L.chipTier}</a>
+        <a class="anchor-chip" href="#calculators"><strong>02 ·</strong> ${L.chipCalc}</a>
+        <a class="anchor-chip" href="#resources"><strong>03 ·</strong> ${L.chipPortals}</a>
       </div>
 
-      <section class="section" id="tierQuery" style="scroll-margin-top:5rem;">
+      <section id="tierQuery" style="scroll-margin-top:5rem;">
         <div class="section-header">
-          <h2 class="section-title">${L.qTitle}</h2>
-          <span class="section-sub">${L.qSub}</span>
+          <div>
+            <h2 class="section-title">${L.qTitle}</h2>
+            <div class="section-sub" style="margin-top:0.18rem;">${L.qSub}</div>
+          </div>
         </div>
-        <label class="tier-searchbox" for="tierSearch">
+        <div class="field-link-row" style="margin-top:0;">
+          <span class="field-link-label">${L.fieldRow}</span>
+          <div class="field-links">
+            <button class="field-link" id="fieldListBtn" type="button">${L.fieldLink} →</button>
+            <button class="field-link" id="aiListBtn" type="button">${L.aiLink} →</button>
+          </div>
+        </div>
+        <label class="tier-searchbox" for="tierSearch" style="margin-top:0.95rem;">
           <svg class="tier-searchbox-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <span class="tier-searchbox-tag">${L.searchTag}</span>
           <input class="tier-search" id="tierSearch" type="search" autocomplete="off" spellcheck="false" placeholder="${escapeAttr(L.ph)}" />
@@ -2134,19 +2181,67 @@
           </table>
         </div>
         <div class="tier-more-wrap"><button class="section-more-btn" id="tierMore" type="button" style="display:none;">${L.more}</button></div>
+
+        <details class="tier-defs-collapse" id="tierDefs">
+          <summary>${L.defSummary}</summary>
+          <div class="tier-defs-body">
+            <ul class="compact-list" id="tierDefList">
+              ${L.defs.map((d) => `<li class="compact-item"><span class="compact-year">${d[0]}</span><span class="compact-body">${d[1]} <span class="tier-def-count" data-tier="${d[0]}"></span></span></li>`).join("")}
+            </ul>
+            <p class="tier-note">${L.note}</p>
+          </div>
+        </details>
       </section>
 
-      <section class="section" id="tierDefs" style="scroll-margin-top:5rem;">
+      <section class="section" id="calculators" style="scroll-margin-top:5rem;">
         <div class="section-header">
-          <h2 class="section-title">${L.defTitle}</h2>
-          <span class="section-sub">${L.defSub}</span>
+          <div>
+            <h2 class="section-title">${L.calcTitle}</h2>
+            <div class="section-sub" style="margin-top:0.18rem;">${L.calcSub}</div>
+          </div>
+          <span class="self-dev-pill">${L.calcBadge}</span>
         </div>
-        <ul class="compact-list" id="tierDefList">
-          ${L.defs.map((d) => `<li class="compact-item"><span class="compact-year">${d[0]}</span><span class="compact-body">${d[1]} <span class="tier-def-count" data-tier="${d[0]}"></span></span></li>`).join("")}
-        </ul>
-        <p class="tier-note">${L.note}</p>
+        <div id="seismicToolsMount"></div>
+      </section>
+
+      <section class="section" id="resources" style="scroll-margin-top:5rem;">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">${L.portalsTitle}</h2>
+            <div class="section-sub" style="margin-top:0.18rem;">${L.portalsSub}</div>
+          </div>
+        </div>
+        <div class="service-grid portals-grid">
+          ${portals
+            .map(
+              (grp) => `
+            <div class="service-card portal-card">
+              <div class="service-card-head">
+                <div class="service-label">${t(grp.label)}</div>
+              </div>
+              <ul class="portal-link-list">
+                ${(grp.links || [])
+                  .map(
+                    (lk) => `
+                  <li class="portal-link-item">
+                    <a class="portal-link-name" href="${escapeAttr(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeAttr(lk.name)} ↗</a>
+                    <span class="portal-link-desc">${t(lk.desc)}</span>
+                  </li>`
+                  )
+                  .join("")}
+              </ul>
+            </div>`
+            )
+            .join("")}
+        </div>
       </section>
     `;
+
+    // Mount interactive self-developed calculators
+    loadSeismicTools((ST) => {
+      const mountEl = document.getElementById("seismicToolsMount");
+      if (ST && mountEl) ST.mount(mountEl, currentLang);
+    });
 
     loadJournalData((JD) => {
       const body = document.getElementById("tierBody");
@@ -2260,7 +2355,7 @@
       let activeXr = 0;
       let activeCat = -1;
       let query = "";
-      let shown = 60;
+      let shown = 15;
       try {
         const q0 = new URLSearchParams(window.location.search).get("q");
         if (q0) query = q0.trim().toLowerCase();
@@ -2327,16 +2422,16 @@
         pills.querySelectorAll(".filter-pill").forEach((x) => x.classList.remove("active"));
         b.classList.add("active");
         activeTier = Number(b.getAttribute("data-tier-idx"));
-        shown = 60;
+        shown = 30;
         draw();
       });
-      const bindZone = (el, setter) => el.addEventListener("change", () => { setter(Number(el.value)); shown = 60; draw(); });
+      const bindZone = (el, setter) => el.addEventListener("change", () => { setter(Number(el.value)); shown = 30; draw(); });
       bindZone(casSel, (v) => (activeCas = v));
       bindZone(xrSel, (v) => (activeXr = v));
       bindZone(jcrSel, (v) => (activeQ = v));
       sel.addEventListener("change", () => {
         activeCat = Number(sel.value);
-        shown = 60;
+        shown = 30;
         draw();
       });
       document.addEventListener("keydown", (e) => {
@@ -2349,11 +2444,11 @@
       });
       inp.addEventListener("input", (e) => {
         query = e.target.value.trim().toLowerCase();
-        shown = 60;
+        shown = query ? 60 : 15;
         draw();
       });
       document.getElementById("tierMore").addEventListener("click", () => {
-        shown += 120;
+        shown += 80;
         draw();
       });
       draw();
