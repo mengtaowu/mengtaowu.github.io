@@ -989,7 +989,8 @@
     };
   }
 
-  function renderBeachballSvg(mech, strike1, dip1, rake1, isZh) {
+  function renderBeachballSvg(mech, strike1, dip1, rake1, isZh, fillColor) {
+    const quadFill = fillColor || "#d8d8d8";
     const W = 430, H = 256, cx = 215, cy = 120, R = 84;
     function projectLower(v) {
       const z = Math.max(0, Math.min(1, v[2]));
@@ -1073,8 +1074,8 @@
         <defs><clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${R}" /></clipPath></defs>
         <circle cx="${cx}" cy="${cy}" r="${R}" fill="#ffffff" />
         <g clip-path="url(#${clipId})">
-          ${pathQ1 ? `<path d="${pathQ1}" fill="#d8d8d8" />` : ""}
-          ${pathQ3 ? `<path d="${pathQ3}" fill="#d8d8d8" />` : ""}
+          ${pathQ1 ? `<path d="${pathQ1}" fill="${quadFill}" />` : ""}
+          ${pathQ3 ? `<path d="${pathQ3}" fill="${quadFill}" />` : ""}
           <polyline fill="none" stroke="#141414" stroke-width="1.3" points="${arc1}" />
           <polyline fill="none" stroke="#141414" stroke-width="1.15" points="${arc2}" />
           <line x1="${cx}" y1="${cy - R}" x2="${cx}" y2="${cy - R + 4}" stroke="#525860" stroke-width="0.85" />
@@ -1092,8 +1093,8 @@
         ${strikeTick(mech.plane2.strike, mech.plane2.dip, mech.plane2.rake)}
         <circle cx="${ptP[0].toFixed(1)}" cy="${ptP[1].toFixed(1)}" r="2.5" fill="#ffffff" stroke="#141414" stroke-width="1.15" />
         <text x="${ptP[0].toFixed(1)}" y="${(ptP[1] - 5.5).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#141414" style="paint-order: stroke; stroke: #ffffff; stroke-width: 2.6px;">P</text>
-        <circle cx="${ptT[0].toFixed(1)}" cy="${ptT[1].toFixed(1)}" r="2.5" fill="#141414" />
-        <text x="${ptT[0].toFixed(1)}" y="${(ptT[1] - 5.5).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#141414" style="paint-order: stroke; stroke: #ffffff; stroke-width: 2.6px;">T</text>
+        <circle cx="${ptT[0].toFixed(1)}" cy="${ptT[1].toFixed(1)}" r="2.7" fill="#141414" stroke="#ffffff" stroke-width="1.05" />
+        <text x="${ptT[0].toFixed(1)}" y="${(ptT[1] - 5.5).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#141414" style="paint-order: stroke; stroke: #ffffff; stroke-width: 2.8px;">T</text>
         <text x="${cx}" y="${H - 5}" text-anchor="middle" font-size="12.2" fill="#141414">${
           isZh ? `(b) 下半球等面积投影 (${Math.round(strike1)}°/${Math.round(dip1)}°/${Math.round(rake1)}°)` : `(b) Lower-hemisphere focal sphere (${Math.round(strike1)}°/${Math.round(dip1)}°/${Math.round(rake1)}°)`
         }</text>
@@ -3018,6 +3019,14 @@
           dipLbl: "倾角 Dip δ (°)",
           rakeLbl: "滑动角 Rake λ (°)",
           betaLbl: "震源区剪切波速 β (km/s)",
+          bbColLbl: "沙滩球填充色",
+          bbcBlue: "深海蓝 (#155789)",
+          bbcRed: "地震红 (#BD2328)",
+          bbcGray: "经典灰 (#D8D8D8)",
+          bbcAmber: "暖赭橙 (#D47828)",
+          bbcTeal: "青黛绿 (#2A7B76)",
+          bbcBlack: "纯墨黑 (#262626)",
+          bbcCustom: "自定义色...",
           // Tool 6 (Wave)
           matPresetLbl: "典型岩土/工程介质预设",
           mpClay: "软弱饱和黏土（Vs=150, Vp=1450）",
@@ -3186,6 +3195,14 @@
           dipLbl: "Dip δ (°)",
           rakeLbl: "Rake λ (°)",
           betaLbl: "Source Shear-Wave Velocity β (km/s)",
+          bbColLbl: "Beachball Fill",
+          bbcBlue: "Ocean Blue (#155789)",
+          bbcRed: "Seismic Red (#BD2328)",
+          bbcGray: "Classic Gray (#D8D8D8)",
+          bbcAmber: "Warm Ochre (#D47828)",
+          bbcTeal: "Slate Teal (#2A7B76)",
+          bbcBlack: "Ink Black (#262626)",
+          bbcCustom: "Custom...",
           matPresetLbl: "Geomaterial / Media Preset",
           mpClay: "Soft Saturated Clay (Vs=150, Vp=1450)",
           mpSand: "Medium-Dense Gravel/Sand (Vs=320, Vp=850)",
@@ -3545,11 +3562,25 @@
             <label class="stools-field stools-field-sm"><span>${T.betaLbl}</span>
               <input id="srBetaInput" type="number" step="0.1" min="1.0" max="5.0" value="3.5" />
             </label>
+            <label class="stools-field stools-field-sm"><span>${T.bbColLbl}</span>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <select id="srBbColorSel" style="flex:1;min-width:0;">
+                  <option value="#d8d8d8">${T.bbcGray}</option>
+                  <option value="#155789">${T.bbcBlue}</option>
+                  <option value="#bd2328">${T.bbcRed}</option>
+                  <option value="#d47828">${T.bbcAmber}</option>
+                  <option value="#2a7b76">${T.bbcTeal}</option>
+                  <option value="#262626">${T.bbcBlack}</option>
+                  <option value="custom">${T.bbcCustom}</option>
+                </select>
+                <input id="srBbCustomInput" type="color" value="#155789" title="${T.bbColLbl}" style="width:26px;height:28px;padding:1px;border:1px solid var(--border);border-radius:4px;background:#fff;cursor:pointer;flex-shrink:0;" />
+              </div>
+            </label>
           </div>
           <div class="stools-kpis" id="srKpiStrip"></div>
           <div class="stools-visual-trio">
             ${animBoxHtml("srAnimCanvas")}
-            <div class="stools-chart-box" id="srChartLeft"></div>
+            <div class="stools-chart-box" id="srChartLeft" style="position:relative;"></div>
             <div class="stools-chart-box" id="srChartRight"></div>
           </div>
           <div class="stools-foot">
@@ -4461,7 +4492,38 @@
         [isZh ? "共轭节面 II (φ<sub>2</sub>/δ<sub>2</sub>/λ<sub>2</sub>)" : "Auxiliary Plane II", `${mech.plane2.strike.toFixed(0)}° / ${mech.plane2.dip.toFixed(0)}° / ${mech.plane2.rake.toFixed(0)}°`, `P(${mech.Pax.trend.toFixed(0)}°,${mech.Pax.plunge.toFixed(0)}°) · T(${mech.Tax.trend.toFixed(0)}°,${mech.Tax.plunge.toFixed(0)}°)`]
       ].map((k) => `<div class="stools-kpi"><div class="stools-kpi-lbl">${k[0]}</div><div class="stools-kpi-val">${k[1]}</div><div class="stools-kpi-sub">${k[2]}</div></div>`).join("");
 
-      mountEl.querySelector("#srChartLeft").innerHTML = renderBeachballSvg(mech, strike, dip, rake, isZh);
+      const bbSelVal = mountEl.querySelector("#srBbColorSel").value;
+      const bbFill = bbSelVal === "custom"
+        ? (mountEl.querySelector("#srBbCustomInput").value || "#155789")
+        : bbSelVal;
+      const bbSwatches = [
+        ["#d8d8d8", isZh ? "经典灰" : "Gray"],
+        ["#155789", isZh ? "深海蓝" : "Blue"],
+        ["#bd2328", isZh ? "地震红" : "Red"],
+        ["#d47828", isZh ? "暖赭橙" : "Ochre"],
+        ["#2a7b76", isZh ? "青黛绿" : "Teal"],
+        ["#262626", isZh ? "纯墨黑" : "Black"]
+      ]
+        .map(
+          ([hex, tip]) =>
+            `<button type="button" class="bb-swatch-dot" data-bb-hex="${hex}" title="${tip}" aria-label="${tip}" style="width:12px;height:12px;border-radius:50%;padding:0;background:${hex};border:${
+              bbFill.toLowerCase() === hex ? "2px solid #141414" : "1px solid rgba(0,0,0,0.28)"
+            };cursor:pointer;box-shadow:${bbFill.toLowerCase() === hex ? "0 0 0 1px #fff inset" : "none"};"></button>`
+        )
+        .join("");
+
+      const srLeftEl = mountEl.querySelector("#srChartLeft");
+      srLeftEl.innerHTML =
+        `<div class="bb-swatch-bar" style="position:absolute;top:8px;right:10px;display:inline-flex;align-items:center;gap:5px;z-index:2;">${bbSwatches}</div>` +
+        renderBeachballSvg(mech, strike, dip, rake, isZh, bbFill);
+      srLeftEl.querySelectorAll(".bb-swatch-dot").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const hex = btn.getAttribute("data-bb-hex");
+          mountEl.querySelector("#srBbColorSel").value = hex;
+          mountEl.querySelector("#srBbCustomInput").value = hex;
+          renderSourceTool();
+        });
+      });
 
       const nF = 180;
       const fMaxPlot = Math.max(1.0, Math.min(15.0, sc.fc_Hz * 12));
@@ -4514,11 +4576,22 @@
       renderSourceTool();
     });
     ["#srMwInput", "#srDsInput", "#srStrikeInput", "#srDipInput", "#srRakeInput", "#srBetaInput"].forEach((s) => mountEl.querySelector(s).addEventListener("input", renderSourceTool));
+    mountEl.querySelector("#srBbColorSel").addEventListener("change", (e) => {
+      if (e.target.value !== "custom") {
+        mountEl.querySelector("#srBbCustomInput").value = e.target.value;
+      }
+      renderSourceTool();
+    });
+    mountEl.querySelector("#srBbCustomInput").addEventListener("input", () => {
+      mountEl.querySelector("#srBbColorSel").value = "custom";
+      renderSourceTool();
+    });
     mountEl.querySelector("#srExportCsv").addEventListener("click", () => {
       if (srLastCsv) downloadBlob("source_scaling_spectrum.csv", srLastCsv, "text/csv;charset=utf-8");
     });
     mountEl.querySelector("#srExportSvg").addEventListener("click", () => {
-      const svg = mountEl.querySelector("#srChartLeft").innerHTML.trim();
+      const svgEl = mountEl.querySelector("#srChartLeft svg");
+      const svg = svgEl ? svgEl.outerHTML.trim() : "";
       if (svg) downloadBlob("focal_mechanism_beachball.svg", svg, "image/svg+xml;charset=utf-8");
     });
 

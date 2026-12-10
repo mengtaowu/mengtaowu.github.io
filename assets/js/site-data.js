@@ -619,16 +619,16 @@ window.SITE_DATA = {
           "zh": "建筑与隔震体系、轨道交通车站及海上单桩风电场的地震破坏与土–结构动力相互作用分析。"
         },
         "anim": {
-          "type": "mp4",
+          "type": "webgl-city",
           "src": "assets/img/anim-city-ssi.mp4",
           "poster": "assets/img/anim-city-ssi-poster.png",
           "badge": {
-            "en": "3D URBAN CLUSTER SIMULATION (13,984 BUILDINGS)",
-            "zh": "三维城市建筑群地震响应模拟（13,984栋）"
+            "en": "3D URBAN CLUSTER SIMULATION (6,447 BUILDINGS)",
+            "zh": "三维城市建筑群地震响应模拟（6,447栋）"
           },
           "caption": {
-            "en": "Regional scenario earthquake simulation across a dense 3D urban cluster of 13,984 buildings incorporating site–city interaction.",
-            "zh": "考虑场地–城市相互作用（SCI）的13,984栋三维城市建筑群设定地震动力响应。"
+            "en": "Regional scenario earthquake wave propagation and building damage-state simulation across a 3D urban cluster of 6,447 buildings around Sichuan University Wangjiang Campus and the Jinjiang River corridor.",
+            "zh": "四川大学望江校区与锦江沿岸片区6,447栋三维城市建筑群设定地震波动传播与建筑破坏状态模拟。"
           }
         },
         "title": {

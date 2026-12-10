@@ -623,7 +623,7 @@
     const showLangBtn = CFG.enableChineseSwitch || hasValidUrlLang;
 
     const navItems = [
-      { key: "about", href: "index.html", label: navLabels.about },
+      { key: "about", href: "home.html", label: navLabels.about },
       { key: "research", href: "research.html", label: navLabels.research },
       { key: "publications", href: "publications.html", label: navLabels.publications },
       { key: "opportunities", href: "opportunities.html", label: navLabels.opportunities },
@@ -640,7 +640,7 @@
     const headerEl = document.getElementById("siteHeader");
     headerEl.innerHTML = `
       <div class="container header-inner">
-        <a class="brand" href="${escapeAttr(withLangParam("index.html"))}">${brandHtml}</a>
+        <a class="brand" href="${escapeAttr(withLangParam("home.html"))}">${brandHtml}</a>
         <div class="nav-cluster">
           <nav class="site-nav" id="siteNav" aria-label="Primary Navigation">
             ${navItems
@@ -957,6 +957,17 @@
             zoomHint: "放大完整高清图板 ↗",
             pauseBtn: "暂停",
             playBtn: "播放",
+            replayBtn: "重播",
+            resetBtn: "复位",
+            dragHint: "拖拽旋转 · 滚轮缩放",
+            dsTitle: "破坏等级：",
+            dsItems: [
+              ["#16347a", "基本完好"],
+              ["#84a3c8", "轻微破坏"],
+              ["#d0ba9e", "中等破坏"],
+              ["#cc8d5e", "严重破坏"],
+              ["#b45248", "完全破坏"]
+            ],
             pi: "主持科研项目",
             piSub: "国家自然科学基金面上/青年项目、国家资助博士后研究人员计划及省市、行业项目（13项）",
             collab: "任务负责及国际合作研究项目",
@@ -971,6 +982,17 @@
             zoomHint: "Enlarge full plate ↗",
             pauseBtn: "Pause",
             playBtn: "Play",
+            replayBtn: "Replay",
+            resetBtn: "Reset",
+            dragHint: "Drag to rotate · Scroll to zoom",
+            dsTitle: "Damage State:",
+            dsItems: [
+              ["#16347a", "None"],
+              ["#84a3c8", "Slight"],
+              ["#d0ba9e", "Moderate"],
+              ["#cc8d5e", "Extensive"],
+              ["#b45248", "Complete"]
+            ],
             pi: "Research Grants (as Principal Investigator)",
             piSub: "NSFC General & Young Scientists, National Postdoctoral Program, Provincial, Municipal & Industry Grants (13)",
             collab: "Task-PI & International Collaborative Research Grants",
@@ -1048,6 +1070,37 @@
       if (!th.anim) return "";
       const a = th.anim;
       const isPausedInit = prefersReducedMotion;
+      if (a.type === "webgl-city") {
+        return `
+          <div class="anim-card anim-card-3d">
+            <div class="anim-topbar">
+              <span class="anim-badge"><span class="anim-dot"></span>${t(a.badge)}</span>
+              <div class="anim-actions">
+                <button class="anim-toggle city-reset-btn" type="button">${labels.resetBtn}</button>
+                <button class="anim-toggle" type="button" data-anim-kind="webgl" data-paused="${isPausedInit ? "1" : "0"}">
+                  ${isPausedInit ? labels.playBtn : labels.pauseBtn}
+                </button>
+              </div>
+            </div>
+            <div class="anim-stage anim-stage-3d">
+              <canvas class="city-webgl-canvas" data-poster="${escapeAttr(a.poster)}" aria-label="${escapeAttr(t(a.badge))}"></canvas>
+            </div>
+            <div class="city-legend-bar">
+              <div class="city-ds-legend" aria-label="${escapeAttr(labels.dsTitle)}">
+                <span class="city-ds-title">${labels.dsTitle}</span>
+                ${labels.dsItems
+                  .map(
+                    ([hex, name]) =>
+                      `<span class="city-ds-item"><i class="city-ds-swatch" style="background:${hex};"></i>${name}</span>`
+                  )
+                  .join("")}
+              </div>
+              <span class="city-drag-hint">${labels.dragHint}</span>
+            </div>
+            <p class="anim-caption">${t(a.caption)}</p>
+          </div>
+        `;
+      }
       if (a.type === "mp4") {
         return `
           <div class="anim-card">
@@ -1268,12 +1321,50 @@
       });
     });
 
-    root.querySelectorAll(".anim-toggle").forEach((btn) => {
+    root.querySelectorAll(".anim-card-3d").forEach((card) => {
+      if (typeof window.mountCityCluster3D === "function") {
+        const toggleBtn = card.querySelector('.anim-toggle[data-anim-kind="webgl"]');
+        card._city3d = window.mountCityCluster3D(card, {
+          paused: prefersReducedMotion,
+          onComplete() {
+            if (toggleBtn) {
+              toggleBtn.setAttribute("data-finished", "1");
+              toggleBtn.setAttribute("data-paused", "1");
+              toggleBtn.textContent = labels.replayBtn;
+            }
+          }
+        });
+      }
+    });
+
+    root.querySelectorAll(".anim-toggle[data-anim-kind]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const kind = btn.getAttribute("data-anim-kind");
         const card = btn.closest(".anim-card");
+        const isPaused = btn.getAttribute("data-paused") === "1";
+        if (kind === "webgl") {
+          const ctrl = card && card._city3d;
+          if (!ctrl) return;
+          if (btn.getAttribute("data-finished") === "1" || ctrl.isFinished()) {
+            btn.removeAttribute("data-finished");
+            ctrl.replay();
+            btn.setAttribute("data-paused", "0");
+            btn.textContent = labels.pauseBtn;
+            return;
+          }
+          if (isPaused) {
+            ctrl.setPaused(false);
+            btn.setAttribute("data-paused", "0");
+            btn.textContent = labels.pauseBtn;
+          } else {
+            ctrl.setPaused(true);
+            btn.setAttribute("data-paused", "1");
+            btn.textContent = labels.playBtn;
+          }
+          return;
+        }
         const vid = card ? card.querySelector("video") : null;
         if (!vid) return;
-        const isPaused = btn.getAttribute("data-paused") === "1";
         if (isPaused) {
           vid.playbackRate = 0.55;
           vid.play().catch(() => {});
@@ -2001,7 +2092,7 @@
   function loadSeismicTools(cb) {
     if (window.SEISMIC_TOOLS) return cb(window.SEISMIC_TOOLS);
     const sc = document.createElement("script");
-    sc.src = "assets/js/seismic-tools.js?v=ab7fbba76fd4";
+    sc.src = "assets/js/seismic-tools.js?v=20261210d";
     sc.onload = () => cb(window.SEISMIC_TOOLS);
     sc.onerror = () => cb(null);
     document.head.appendChild(sc);
@@ -2063,8 +2154,13 @@
           portalsSub: "涵盖全球强震动数据库、朱露培教授gCAP反演程序包、崔济东博士工程抗震工具集、NREL风电基准模型、物理引导AI及SeisMan开源手册",
           fieldRow: "按领域快捷浏览",
           fieldLink: "地震、土木、力学与水利相关期刊分级",
-          fieldSub: (n) => `共${n}本·按川大分级B→C→D→E排列`,
+          fieldSub: (n, m) => `川大分级期刊${n}本（按B→C→D→E排列）· 另附相关中文EI源刊${m}本（川大不分级）`,
           fieldTh: ["期刊", "中科院2025", "新锐2026", "JCR 2025"],
+          cnEiTitle: "附：相关中文 EI 收录源刊（川大不分级）",
+          cnEiBadge: "中文 EI",
+          cnEiNote: "说明：四川大学高质量科技期刊分级参考方案（A–E）主要针对SCI/SSCI国际期刊及少数指定国内领军/重点中文期刊（如上方已列出的《工程科学与技术》[C类]、《中国科学：技术科学/物理学 力学 天文学》[D类]、《建筑结构学报》《水利学报》《力学进展》[E类]，以及地球科学类《地球物理学报》[SCIE/EI，D类]）。其余国内土木、岩土、力学、水利、防灾与交通领域核心中文EI（Compendex）源刊在川大A–E方案中均不单独分级，整理如下供投稿参考。",
+          cnEiTh: ["ISSN", "期刊（中英文刊名）", "细分领域", "数据库收录", "川大分级"],
+          cnEiStatus: "川大不分级",
           aiLink: "计算机与人工智能相关期刊会议分级",
           aiSub: (n, m) => `期刊${n}本（按川大分级B→E）·CCF推荐会议${m}个`,
           aiTh: ["期刊", "CCF", "中科院2025", "JCR 2025"],
@@ -2115,8 +2211,13 @@
           portalsSub: "Global strong-motion databases, Prof. Lupei Zhu's gCAP packages, JDCUI tools, NREL/IEA wind-turbine models, physics-guided AI & Seismo-Learn manuals",
           fieldRow: "Browse by field",
           fieldLink: "Journals in Earthquake, Civil, Mechanics & Hydraulic Engineering",
-          fieldSub: (n) => `${n} journals · ordered by SCU tier B → C → D → E`,
+          fieldSub: (n, m) => `${n} SCU-graded journals (B → C → D → E) · plus ${m} related Chinese EI journals (ungraded in SCU A–E)`,
           fieldTh: ["Journal", "CAS 2025", "Xinrui 2026", "JCR 2025"],
+          cnEiTitle: "Appendix: Related Chinese EI Compendex Journals (Ungraded in SCU A–E)",
+          cnEiBadge: "CN-EI",
+          cnEiNote: "Note: The Sichuan University A–E journal grading scheme primarily covers SCI/SSCI international journals alongside a few designated Chinese journals already listed above (e.g., Advanced Engineering Sciences [Tier C], Scientia Sinica Technologica / Phys. Mech. Astron. [Tier D], Journal of Building Structures, Journal of Hydraulic Engineering, and Advances in Mechanics [Tier E], plus Chinese Journal of Geophysics [SCIE/EI, Tier D]). Other core Chinese EI Compendex source journals in civil, geotechnical, earthquake, mechanics, hydraulic, and transportation engineering are not assigned SCU A–E tiers and are compiled below for reference.",
+          cnEiTh: ["ISSN", "Journal (Chinese / English Title)", "Subfield", "Indexing", "SCU Grading"],
+          cnEiStatus: "Ungraded (SCU A–E)",
           aiLink: "Journals & Conferences in Computer Science and AI",
           aiSub: (n, m) => `${n} journals (SCU tier B → E) · ${m} CCF-recommended conferences`,
           aiTh: ["Journal", "CCF", "CAS 2025", "JCR 2025"],
@@ -2278,6 +2379,50 @@
       const tiers = META.tiers;
       const tierCounts = META.tierCounts || [];
 
+      const CN_EI_JOURNALS = [
+        // 土木、结构、岩土、地下与防灾
+        ["1000-131X", "土木工程学报", "China Civil Engineering Journal", "土木与结构工程", "Civil & Structural Eng."],
+        ["1000-4548", "岩土工程学报", "Chinese Journal of Geotechnical Engineering", "岩土与地震工程", "Geotechnical & Earthquake Eng."],
+        ["1000-6915", "岩石力学与工程学报", "Chinese Journal of Rock Mechanics and Engineering", "岩石力学与地下工程", "Rock Mechanics & Underground Eng."],
+        ["1000-7598", "岩土力学", "Rock and Soil Mechanics", "岩土与地下工程", "Rock & Soil Mechanics"],
+        ["1009-6582", "现代隧道技术", "Modern Tunnelling Technology", "隧道与地下工程", "Tunnelling & Underground Space"],
+        ["0253-9993", "煤炭学报", "Journal of China Coal Society", "深地岩体力学与矿山工程", "Deep Rock Mechanics & Mining"],
+        ["1673-3363", "采矿与安全工程学报", "Journal of Mining & Safety Engineering", "深部岩体与地下工程", "Deep Underground & Safety Eng."],
+        ["1000-1964", "中国矿业大学学报", "Journal of China University of Mining & Technology", "深地岩土与矿山力学", "Geomechanics & Mining Eng."],
+        // 力学、振动、波动与冲击动力学
+        ["0459-1879", "力学学报", "Chinese Journal of Theoretical and Applied Mechanics", "理论与应用力学", "Theoretical & Applied Mechanics"],
+        ["1000-4750", "工程力学", "Engineering Mechanics", "工程与结构防灾力学", "Engineering & Structural Mechanics"],
+        ["0254-7805", "固体力学学报", "Chinese Journal of Solid Mechanics", "固体力学", "Solid Mechanics"],
+        ["1007-4708", "计算力学学报", "Chinese Journal of Computational Mechanics", "计算力学与数值模拟", "Computational Mechanics"],
+        ["1000-0887", "应用数学和力学", "Applied Mathematics and Mechanics (Chinese Edition)", "应用数学与波动/连续介质力学", "Applied Math. & Wave Mechanics"],
+        ["1004-4523", "振动工程学报", "Journal of Vibration Engineering", "结构动力学与振动控制", "Structural Dynamics & Vibration"],
+        ["1000-3835", "振动与冲击", "Journal of Vibration and Shock", "地震动、振动与冲击响应", "Seismic Vibration & Shock"],
+        ["1001-1455", "爆炸与冲击", "Explosion and Shock Waves", "应力波与冲击动力学", "Stress Waves & Impact Dynamics"],
+        // 水利、海工风电与交通基础设施
+        ["1001-6791", "水科学进展", "Advances in Water Science", "水利与水文科学", "Water Science & Hydraulics"],
+        ["1003-1243", "水力发电学报", "Journal of Hydroelectric Engineering", "水工结构与水电抗震", "Hydroelectric & Dam Engineering"],
+        ["1000-4874", "水动力学研究与进展A辑", "Chinese Journal of Hydrodynamics", "水动力学与波浪载荷", "Hydrodynamics & Wave Loads"],
+        ["0254-0096", "太阳能学报", "Acta Energiae Solaris Sinica", "风力发电与海上风电结构", "Wind Energy & Offshore Wind"],
+        ["1001-7372", "中国公路学报", "China Journal of Highway and Transport", "道路、桥梁与隧道工程", "Highway, Bridge & Tunnel Eng."],
+        ["1671-1637", "交通运输工程学报", "Journal of Traffic and Transportation Engineering", "交通与轨道基础设施", "Transportation Infrastructure"],
+        ["1001-8360", "铁道学报", "Journal of the China Railway Society", "轨道交通与桥隧工程", "Railway, Bridge & Tunnel Eng."],
+        ["1672-7029", "铁道科学与工程学报", "Journal of Railway Science and Engineering", "铁道与土木工程", "Railway & Civil Engineering"],
+        ["1003-4722", "桥梁建设", "Bridge Construction", "桥梁结构与抗震抗风", "Bridge Engineering & Seismic Design"],
+        // 土木、力学与水利常投重点工科高校学报（EI源刊）
+        ["1000-0054", "清华大学学报（自然科学版）", "Journal of Tsinghua University (Science and Technology)", "综合工程与土木水利", "Multidisciplinary & Civil/Hydraulic"],
+        ["0253-374X", "同济大学学报（自然科学版）", "Journal of Tongji University (Natural Science)", "土木、防灾与交通工程", "Civil, Disaster & Transport Eng."],
+        ["1008-973X", "浙江大学学报（工学版）", "Journal of Zhejiang University (Engineering Science)", "综合工学与岩土结构", "Engineering & Geotech./Structures"],
+        ["0367-6234", "哈尔滨工业大学学报", "Journal of Harbin Institute of Technology", "结构、防灾与工程力学", "Structures, Hazard & Mechanics"],
+        ["1001-0505", "东南大学学报（自然科学版）", "Journal of Southeast University (Natural Science Edition)", "土木、交通与结构工程", "Civil, Transport & Structural Eng."],
+        ["0493-2137", "天津大学学报（自然科学与工程技术版）", "Journal of Tianjin University (Science and Technology)", "水利、海工与土木工程", "Hydraulic, Offshore & Civil Eng."],
+        ["1674-2974", "湖南大学学报（自然科学版）", "Journal of Hunan University (Natural Sciences)", "土木、风工程与结构抗震", "Civil, Wind & Seismic Engineering"],
+        ["0258-2724", "西南交通大学学报", "Journal of Southwest Jiaotong University", "轨道交通、桥隧与岩土抗震", "Rail Transit, Bridge/Tunnel & Geotech."],
+        ["1672-7207", "中南大学学报（自然科学版）", "Journal of Central South University (Science and Technology)", "土木、铁道与深地岩土", "Civil, Railway & Deep Rock/Soil"],
+        ["1671-4512", "华中科技大学学报（自然科学版）", "Journal of Huazhong University of Science and Technology (Nat. Sci.)", "综合工学与土木力学", "Engineering & Civil Mechanics"],
+        ["1005-3026", "东北大学学报（自然科学版）", "Journal of Northeastern University (Natural Science)", "深部岩石力学与工程", "Rock Mechanics & Engineering"],
+        ["0254-0037", "北京工业大学学报", "Journal of Beijing University of Technology", "土木与城市防灾抗震", "Civil Eng. & Urban Seismic Resilience"]
+      ];
+
       const fieldBtn = document.getElementById("fieldListBtn");
       if (fieldBtn) {
         fieldBtn.addEventListener("click", () => {
@@ -2309,7 +2454,35 @@
                   </div>`;
               })
               .join("");
-            openAcademicModal({ title: L.fieldLink, subtitle: L.fieldSub(fr.length), wide: true, triggerEl: fieldBtn, bodyHtml: groups || `<p class="tier-note">${L.none}</p>` });
+
+            const cnEiBlock = `
+              <h3 class="field-section-title" style="margin-top:1.5rem;">${L.cnEiTitle}</h3>
+              <p class="tier-note" style="margin:0 0 0.75rem 0;">${L.cnEiNote}</p>
+              <div class="field-group">
+                <h4 class="field-group-head"><span class="tier-badge tier-E">${L.cnEiBadge}</span><span class="field-group-count">${CN_EI_JOURNALS.length}</span></h4>
+                <table class="tier-table field-table">
+                  <thead><tr>${L.cnEiTh.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
+                  <tbody>
+                    ${CN_EI_JOURNALS.map(
+                      (item) => `<tr>
+                        <td class="mono-cell">${escapeAttr(item[0])}</td>
+                        <td><div class="tier-title">${escapeAttr(isZh ? item[1] : item[2])}</div><div class="tier-abbr">${escapeAttr(isZh ? item[2] : item[1])}</div></td>
+                        <td class="tier-cat">${escapeAttr(isZh ? item[3] : item[4])}</td>
+                        <td class="mono-cell">EI Compendex</td>
+                        <td class="tier-zone">${L.cnEiStatus}</td>
+                      </tr>`
+                    ).join("")}
+                  </tbody>
+                </table>
+              </div>`;
+
+            openAcademicModal({
+              title: L.fieldLink,
+              subtitle: L.fieldSub(fr.length, CN_EI_JOURNALS.length),
+              wide: true,
+              triggerEl: fieldBtn,
+              bodyHtml: (groups || `<p class="tier-note">${L.none}</p>`) + cnEiBlock
+            });
           });
         });
       }
