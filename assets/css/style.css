@@ -1034,6 +1034,83 @@ html:lang(zh) .hero-bio {
   display: block;
 }
 
+.anim-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.anim-stage-3d {
+  position: relative;
+  min-height: 295px;
+}
+
+.city-webgl-canvas {
+  width: 100%;
+  height: 295px;
+  display: block;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.city-webgl-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.city-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.25rem;
+  padding: 0.1rem 0.1rem 0;
+}
+
+.city-ds-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28rem 0.62rem;
+  font-size: 0.71rem;
+  color: #2b2a27;
+}
+
+.city-ds-title {
+  font-weight: 600;
+  color: #1f1e1b;
+}
+
+.city-ds-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26rem;
+  white-space: nowrap;
+}
+
+.city-ds-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 1.5px;
+  border: 0.75px solid rgba(25, 25, 25, 0.55);
+  flex-shrink: 0;
+}
+
+.city-drag-hint {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  color: #8c887e;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.3s ease;
+}
+
+.city-drag-hint.is-dimmed {
+  opacity: 0.28;
+}
+
 .anim-caption {
   margin: 0.45rem 0 0 0;
   padding-top: 0.38rem;
