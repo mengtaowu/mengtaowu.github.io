@@ -1042,12 +1042,12 @@ html:lang(zh) .hero-bio {
 
 .anim-stage-3d {
   position: relative;
-  min-height: 295px;
+  min-height: 325px;
 }
 
 .city-webgl-canvas {
   width: 100%;
-  height: 295px;
+  height: 325px;
   display: block;
   cursor: grab;
   user-select: none;
@@ -1058,35 +1058,42 @@ html:lang(zh) .hero-bio {
   cursor: grabbing;
 }
 
-.city-legend-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.35rem 0.75rem;
-  margin-top: 0.25rem;
-  padding: 0.1rem 0.1rem 0;
+.city-campus-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
 }
 
-.city-ds-legend {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.28rem 0.62rem;
-  font-size: 0.71rem;
+.city-ds-vertical {
+  position: absolute;
+  left: 0.55rem;
+  top: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.70rem;
   color: #2b2a27;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .city-ds-title {
   font-weight: 600;
   color: #1f1e1b;
+  margin-bottom: 0.08rem;
+  text-shadow: 0 0 4px #ffffff, 0 0 4px #ffffff;
 }
 
 .city-ds-item {
   display: inline-flex;
   align-items: center;
-  gap: 0.26rem;
+  gap: 0.34rem;
   white-space: nowrap;
+  line-height: 1.15;
+  text-shadow: 0 0 4px #ffffff, 0 0 4px #ffffff;
 }
 
 .city-ds-swatch {
@@ -1094,21 +1101,25 @@ html:lang(zh) .hero-bio {
   width: 9px;
   height: 9px;
   border-radius: 1.5px;
-  border: 0.75px solid rgba(25, 25, 25, 0.55);
+  border: 0.75px solid rgba(25, 25, 25, 0.58);
   flex-shrink: 0;
 }
 
 .city-drag-hint {
+  position: absolute;
+  right: 0.45rem;
+  bottom: 0.25rem;
   font-family: var(--font-mono);
   font-size: 0.63rem;
   color: #8c887e;
   pointer-events: none;
   white-space: nowrap;
   transition: opacity 0.3s ease;
+  z-index: 2;
 }
 
 .city-drag-hint.is-dimmed {
-  opacity: 0.28;
+  opacity: 0.25;
 }
 
 .anim-caption {
