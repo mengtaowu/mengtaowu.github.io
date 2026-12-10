@@ -28,7 +28,7 @@ window.SITE_CONFIG = {
     "enableSiteCounter": true,
     "clustrmapsId": "",
     "goatcounterCode": "",
-    "baiduTongjiId": ""
+    "baiduTongjiId": "468039774c09271bec521f76042e8c65"
   }
 };
 

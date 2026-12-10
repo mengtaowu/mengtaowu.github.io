@@ -3142,7 +3142,7 @@
       gc.setAttribute("data-goatcounter", `https://${A.goatcounterCode}.goatcounter.com/count`);
       document.body.appendChild(gc);
     }
-    if (A.baiduTongjiId) {
+    if (A.baiduTongjiId && !document.querySelector('script[src*="hm.baidu.com/hm.js"]')) {
       window._hmt = window._hmt || [];
       const hm = document.createElement("script");
       hm.async = true;
