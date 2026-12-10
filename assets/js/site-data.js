@@ -3172,15 +3172,15 @@ window.SITE_DATA = {
       },
       {
         "featured": false,
-        "slug": "jishishan-broadband-eqs-2025",
-        "year": "2025",
+        "slug": "coastal-soft-wind-oblique-sdee-2026",
+        "year": "2026",
         "title": {
-          "en": "Physics-Based Broadband Synthetic Ground Motions for the 2023 Mw 5.9 Jishishan Earthquake",
-          "zh": "2023积石山Mw 5.9地震宽频物理模拟合成强震动数据集"
+          "en": "Oblique-Incidence Seismic Response &amp; Soil–Structure Interaction Dataset for Wind Turbines on Coastal Soft-Soil Sites",
+          "zh": "斜入射地震波下滨海软土场地风电结构动力相互作用分析程序与数据集"
         },
         "citation": {
-          "en": "Ba, Z., Zhao, J., Wu, M.*, Yang, J., Dai, K., &amp; Kou, K. (2025). <em>Earthq. Spectra</em>, 41(5), 3882–3913.",
-          "zh": "Ba, Z., Zhao, J., Wu, M.*, Yang, J., Dai, K., &amp; Kou, K. (2025). <em>Earthq. Spectra</em>, 41(5), 3882–3913."
+          "en": "Lu, Y., Ba, Z., Wu, M.*, Li, T., Dai, K., Wang, J., Wang, B., &amp; AlHamaydeh, M. (2026). <em>Soil Dyn. Earthq. Eng.</em>, 209, 110468.",
+          "zh": "Lu, Y., Ba, Z., Wu, M.*, Li, T., Dai, K., Wang, J., Wang, B., &amp; AlHamaydeh, M. (2026). <em>Soil Dyn. Earthq. Eng.</em>, 209, 110468."
         }
       },
       {
@@ -3194,19 +3194,6 @@ window.SITE_DATA = {
         "citation": {
           "en": "Wu, M., Liu, F., &amp; Yang, J. (2023). <em>Acta Geotech.</em>, 18(9), 4835–4846.",
           "zh": "Wu, M., Liu, F., &amp; Yang, J. (2023). <em>Acta Geotech.</em>, 18(9), 4835–4846."
-        }
-      },
-      {
-        "featured": false,
-        "slug": "stratified-rock-slope-eg-2022",
-        "year": "2022",
-        "title": {
-          "en": "Semi-Analytical P/SV Wave Scattering Solver for Stratified Rock Slopes",
-          "zh": "入射P/SV波下层状岩质边坡动力响应半解析求解程序"
-        },
-        "citation": {
-          "en": "Wu, M., Liu, F., &amp; Yang, J. (2022). <em>Eng. Geol.</em>, 301, 106594.",
-          "zh": "Wu, M., Liu, F., &amp; Yang, J. (2022). <em>Eng. Geol.</em>, 301, 106594."
         }
       },
       {
