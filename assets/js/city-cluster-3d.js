@@ -261,9 +261,9 @@
   const HERO_CAM = {
     az: 33.0 * Math.PI / 180.0,
     pitch: 38.0 * Math.PI / 180.0,
-    dist: 8250.0,
-    tx: -310.0,
-    ty: 68.0
+    dist: 8400.0,
+    tx: -410.0,
+    ty: 55.0
   };
 
   window.mountCityCluster3D = function mountCityCluster3D(cardEl, opts) {
@@ -566,6 +566,172 @@
       const mvp = mulMat4(proj, view);
 
       const sFront = S_START + simTime * SWEEP_SPEED;
+
+      const overlaySvg = cardEl.querySelector("svg.city-campus-svg");
+      if (overlaySvg) {
+        const cssW = canvas.clientWidth || 700;
+        const cssH = canvas.clientHeight || 310;
+        if (overlaySvg.getAttribute("viewBox") !== `0 0 ${cssW} ${cssH}`) {
+          overlaySvg.setAttribute("viewBox", `0 0 ${cssW} ${cssH}`);
+        }
+        const RING = [
+          [-435.5, 408.8], [-399.1, 474.8], [-143.7, 609.9], [-125.2, 577.6],
+          [86.5, 689.7], [116.3, 749.1], [153.8, 682.0], [215.5, 715.3],
+          [361.4, 478.9], [394.8, 521.4], [579.8, 483.0], [594.2, 527.5],
+          [763.8, 455.9], [870.1, 730.6], [841.3, 845.3], [907.1, 873.9],
+          [944.6, 799.2], [992.9, 678.4], [1016.0, 618.6], [1083.4, 372.5],
+          [1057.7, 294.2], [958.5, 47.5], [839.8, -252.4], [824.4, -262.1],
+          [655.3, -262.6], [576.7, -283.1], [498.1, -327.6], [406.6, -444.8],
+          [369.6, -420.7], [317.2, -492.4], [211.4, -421.7], [65.5, -326.1],
+          [-48.6, -567.1], [-90.8, -632.1], [-276.8, -635.1], [-380.6, -639.8]
+        ];
+        const CITY_HULL = [
+          [-3250,-450],[-3420,-1160],[-2920,-1820],[-2180,-1880],[-1880,-1420],
+          [-1280,-1780],[-520,-1820],[-180,-1350],[580,-1220],[820,-1820],
+          [1560,-1840],[1960,-1060],[2360,-300],[2020,380],[2220,1080],
+          [3060,1420],[2860,2120],[1860,1920],[1440,2560],[140,2600],
+          [-760,2120],[-1480,1640],[-1720,1020],[-2480,1220],[-3020,540],[-2680,40]
+        ];
+
+        function projPt(wx, wy, wz) {
+          const cxp = mvp[0] * wx + mvp[4] * wy + mvp[8] * wz + mvp[12];
+          const cyp = mvp[1] * wx + mvp[5] * wy + mvp[9] * wz + mvp[13];
+          const cwp = mvp[3] * wx + mvp[7] * wy + mvp[11] * wz + mvp[15];
+          if (cwp <= 1.0) return null;
+          return [(0.5 + 0.5 * (cxp / cwp)) * cssW, (0.5 - 0.5 * (cyp / cwp)) * cssH];
+        }
+
+        const ringScreen = [];
+        let dStr = "";
+        for (let i = 0; i < RING.length; i++) {
+          const sp = projPt(RING[i][0], RING[i][1], 22.0);
+          if (!sp) continue;
+          ringScreen.push(sp);
+          dStr += (dStr ? " L " : "M ") + sp[0].toFixed(1) + "," + sp[1].toFixed(1);
+        }
+        if (dStr) dStr += " Z";
+        const haloPath = overlaySvg.querySelector(".campus-ring-halo");
+        const mainPath = overlaySvg.querySelector(".campus-ring-stroke");
+        if (haloPath) haloPath.setAttribute("d", dStr);
+        if (mainPath) mainPath.setAttribute("d", dStr);
+
+        const hullScreen = [];
+        for (let i = 0; i < CITY_HULL.length; i++) {
+          const hp = projPt(CITY_HULL[i][0], CITY_HULL[i][1], 18.0);
+          if (hp) hullScreen.push(hp);
+        }
+        const campusCtr = projPt(320.0, 110.0, 22.0) || [cssW * 0.55, cssH * 0.50];
+
+        function rayPolyMaxDist(poly, ox, oy, ux, uy) {
+          let maxT = 0.0;
+          const n = poly.length;
+          for (let i = 0; i < n; i++) {
+            const ax = poly[i][0] - ox, ay = poly[i][1] - oy;
+            const bx = poly[(i + 1) % n][0] - ox, by = poly[(i + 1) % n][1] - oy;
+            const sx = bx - ax, sy = by - ay;
+            const denom = ux * sy - uy * sx;
+            if (Math.abs(denom) < 1e-6) continue;
+            const t = (ax * sy - ay * sx) / denom;
+            const u = (ax * uy - ay * ux) / denom;
+            if (t > 0 && u >= 0.0 && u <= 1.0 && t > maxT) maxT = t;
+          }
+          return maxT;
+        }
+
+        function ptSegDist(px, py, x1, y1, x2, y2) {
+          const dx = x2 - x1, dy = y2 - y1;
+          const l2 = dx * dx + dy * dy;
+          if (l2 < 1e-6) return Math.hypot(px - x1, py - y1);
+          const t = Math.max(0.0, Math.min(1.0, ((px - x1) * dx + (py - y1) * dy) / l2));
+          return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+        }
+
+        function labelClearanceFromHull(poly, lx, ly, wBox) {
+          let minD = 1e9;
+          const n = poly.length;
+          const samples = [
+            [lx, ly], [lx + wBox * 0.35, ly], [lx + wBox * 0.7, ly], [lx + wBox, ly],
+            [lx, ly - 8], [lx + wBox * 0.5, ly - 8], [lx + wBox, ly - 8]
+          ];
+          for (let s = 0; s < samples.length; s++) {
+            const sx = samples[s][0], sy = samples[s][1];
+            for (let i = 0; i < n; i++) {
+              const d = ptSegDist(sx, sy, poly[i][0], poly[i][1], poly[(i + 1) % n][0], poly[(i + 1) % n][1]);
+              if (d < minD) minD = d;
+            }
+          }
+          return minD;
+        }
+
+        let bestChoice = null;
+        let bestCost = 1e9;
+        for (let deg = 25; deg <= 385; deg += 8) {
+          const rad = (deg * Math.PI) / 180.0;
+          const ux = Math.cos(rad), uy = Math.sin(rad);
+          const tRing = rayPolyMaxDist(ringScreen, campusCtr[0], campusCtr[1], ux, uy);
+          const tHull = rayPolyMaxDist(hullScreen, campusCtr[0], campusCtr[1], ux, uy);
+          if (tRing <= 1.0) continue;
+          const tipDist = Math.max(tRing + 60.0, tHull + 35.0);
+          const txp = campusCtr[0] + ux * tipDist;
+          const typ = campusCtr[1] + uy * tipDist;
+          const onRight = ux >= -0.05;
+          if (txp < (onRight ? 110 : 148) || txp > cssW - (onRight ? 148 : 22) || typ < 24 || typ > cssH - 22) {
+            continue;
+          }
+          const boxX = onRight ? txp + 6 : txp - 138;
+          const clr = labelClearanceFromHull(hullScreen, boxX, typ, 134);
+          const clrPenalty = clr < 25.0 ? (25.0 - clr) * 12.0 : 0.0;
+          const angDiff = Math.abs((((deg - 66) % 360) + 540) % 360 - 180);
+          const cost = (tipDist - tRing) * 1.15 + angDiff * 0.34 + clrPenalty;
+          if (cost < bestCost) {
+            bestCost = cost;
+            bestChoice = {
+              x0: campusCtr[0] + ux * tRing,
+              y0: campusCtr[1] + uy * tRing,
+              x2: txp,
+              y2: typ
+            };
+          }
+        }
+
+        const dotEl = overlaySvg.querySelector(".campus-anchor-dot");
+        const arcHaloEl = overlaySvg.querySelector(".campus-leader-halo");
+        const arcEl = overlaySvg.querySelector(".campus-leader-arc");
+        const arrowEl = overlaySvg.querySelector(".campus-leader-arrow");
+        const labelEl = overlaySvg.querySelector(".campus-leader-text");
+
+        if (bestChoice && dotEl && arcEl && arrowEl && labelEl) {
+          const { x0, y0, x2, y2 } = bestChoice;
+          const xm = 0.5 * (x0 + x2), ym = 0.5 * (y0 + y2);
+          const segLen = Math.hypot(x2 - x0, y2 - y0) || 1.0;
+          const nx = -(y2 - y0) / segLen, ny = (x2 - x0) / segLen;
+          const bend = Math.min(15.0, segLen * 0.17) * (x2 >= x0 ? -1.0 : 1.0);
+          const cx1 = xm + nx * bend;
+          const cy1 = ym + ny * bend;
+
+          let tx = x2 - cx1, ty = y2 - cy1;
+          const tl = Math.hypot(tx, ty) || 1.0;
+          tx /= tl; ty /= tl;
+          const px = -ty, py = tx;
+          const ah = 6.0, aw = 2.45;
+          const bx = x2 - tx * ah, by = y2 - ty * ah;
+          const arrowPts = `${x2.toFixed(1)},${y2.toFixed(1)} ${(bx + px * aw).toFixed(1)},${(by + py * aw).toFixed(1)} ${(bx - px * aw).toFixed(1)},${(by - py * aw).toFixed(1)}`;
+
+          const xe = x2 - tx * 4.0, ye = y2 - ty * 4.0;
+          const arcD = `M ${x0.toFixed(1)},${y0.toFixed(1)} Q ${cx1.toFixed(1)},${cy1.toFixed(1)} ${xe.toFixed(1)},${ye.toFixed(1)}`;
+
+          dotEl.setAttribute("cx", x0.toFixed(1));
+          dotEl.setAttribute("cy", y0.toFixed(1));
+          if (arcHaloEl) arcHaloEl.setAttribute("d", arcD);
+          arcEl.setAttribute("d", arcD);
+          arrowEl.setAttribute("points", arrowPts);
+
+          const onRight = x2 >= x0 - 2;
+          labelEl.setAttribute("x", (x2 + (onRight ? 6.8 : -6.8)).toFixed(1));
+          labelEl.setAttribute("y", (y2 + 4.0).toFixed(1));
+          labelEl.setAttribute("text-anchor", onRight ? "start" : "end");
+        }
+      }
 
       gl.useProgram(prog);
       gl.uniformMatrix4fv(locMvp, false, mvp);

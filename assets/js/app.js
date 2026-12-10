@@ -960,7 +960,8 @@
             replayBtn: "重播",
             resetBtn: "复位",
             dragHint: "拖拽旋转 · 滚轮缩放",
-            dsTitle: "破坏等级：",
+            campusLabel: "四川大学望江校区",
+            dsTitle: "破坏等级",
             dsItems: [
               ["#16347a", "基本完好"],
               ["#84a3c8", "轻微破坏"],
@@ -985,7 +986,8 @@
             replayBtn: "Replay",
             resetBtn: "Reset",
             dragHint: "Drag to rotate · Scroll to zoom",
-            dsTitle: "Damage State:",
+            campusLabel: "SCU Wangjiang Campus",
+            dsTitle: "Damage State",
             dsItems: [
               ["#16347a", "None"],
               ["#84a3c8", "Slight"],
@@ -1084,17 +1086,24 @@
             </div>
             <div class="anim-stage anim-stage-3d">
               <canvas class="city-webgl-canvas" data-poster="${escapeAttr(a.poster)}" aria-label="${escapeAttr(t(a.badge))}"></canvas>
-            </div>
-            <div class="city-legend-bar">
-              <div class="city-ds-legend" aria-label="${escapeAttr(labels.dsTitle)}">
-                <span class="city-ds-title">${labels.dsTitle}</span>
+              <div class="city-ds-vertical" aria-label="${escapeAttr(labels.dsTitle)}">
+                <div class="city-ds-title">${labels.dsTitle}</div>
                 ${labels.dsItems
                   .map(
                     ([hex, name]) =>
-                      `<span class="city-ds-item"><i class="city-ds-swatch" style="background:${hex};"></i>${name}</span>`
+                      `<div class="city-ds-item"><i class="city-ds-swatch" style="background:${hex};"></i><span>${name}</span></div>`
                   )
                   .join("")}
               </div>
+              <svg class="city-campus-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path class="campus-ring-halo" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="4.2" stroke-dasharray="8.5 4.2" stroke-linejoin="round" stroke-linecap="round" />
+                <path class="campus-ring-stroke" fill="none" stroke="#b81d24" stroke-width="1.85" stroke-dasharray="8.5 4.2" stroke-linejoin="round" stroke-linecap="round" />
+                <path class="campus-leader-halo" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="3.2" />
+                <path class="campus-leader-arc" fill="none" stroke="#b81d24" stroke-width="1.35" stroke-dasharray="4.5 2.6" />
+                <polygon class="campus-leader-arrow" fill="#b81d24" />
+                <circle class="campus-anchor-dot" r="2.5" fill="#b81d24" stroke="#ffffff" stroke-width="1.1" />
+                <text class="campus-leader-text" font-family="Inter, 'Noto Sans SC', sans-serif" font-size="11.4" font-weight="600" fill="#b81d24" style="paint-order:stroke;stroke:#ffffff;stroke-width:3.2px;">${labels.campusLabel}</text>
+              </svg>
               <span class="city-drag-hint">${labels.dragHint}</span>
             </div>
             <p class="anim-caption">${t(a.caption)}</p>
@@ -2092,7 +2101,7 @@
   function loadSeismicTools(cb) {
     if (window.SEISMIC_TOOLS) return cb(window.SEISMIC_TOOLS);
     const sc = document.createElement("script");
-    sc.src = "assets/js/seismic-tools.js?v=20261210d";
+    sc.src = "assets/js/seismic-tools.js?v=20261210e";
     sc.onload = () => cb(window.SEISMIC_TOOLS);
     sc.onerror = () => cb(null);
     document.head.appendChild(sc);
