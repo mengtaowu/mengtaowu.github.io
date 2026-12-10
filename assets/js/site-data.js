@@ -172,7 +172,7 @@ window.SITE_DATA = {
           "zh": "香港大学土木工程系"
         },
         "note": {
-          "en": "Supervisor: Prof. Jun Yang",
+          "en": "Supervisor: Prof. Jun Yang (F.ASCE, FICE, FHKIE)",
           "zh": "合作导师：杨峻教授"
         }
       },
@@ -232,8 +232,8 @@ window.SITE_DATA = {
       },
       {
         "year": "2024–25",
-        "en": "<strong>CNKI Highly Cited Scholar (Top 5% Nationwide)</strong> &amp; High-Impact Scholar",
-        "zh": "<strong>中国知网全国高被引学者TOP 5%</strong>、高影响力学者"
+        "en": "<strong>CNKI Highly Cited Scholar (Top 5% Nationwide)</strong> (2024, 2025) &amp; High-Impact Scholar (2024)",
+        "zh": "<strong>中国知网全国高被引学者TOP 5%</strong>（2024、2025）、高影响力学者（2024）"
       },
       {
         "year": "2024",
@@ -257,13 +257,13 @@ window.SITE_DATA = {
       },
       {
         "year": "2022",
-        "en": "<strong>Liu Huixian Earthquake Engineering Scholarship</strong> &amp; <strong>Outstanding Doctoral Dissertation</strong> of Tianjin University",
-        "zh": "<strong>刘恢先地震工程奖学金</strong>、<strong>天津大学优秀博士学位论文</strong>"
+        "en": "<strong>Liu Huixian Earthquake Engineering Scholarship</strong> (2022) &amp; <strong>Outstanding Doctoral Dissertation</strong> of Tianjin University (2022)",
+        "zh": "<strong>刘恢先地震工程奖学金</strong>（2022）、<strong>天津大学优秀博士学位论文</strong>（2022）"
       },
       {
         "year": "2018–19",
-        "en": "<strong>Outstanding Master's Dissertation</strong> of Hunan Province (2019) &amp; the Seismological Society of China (2018)",
-        "zh": "<strong>湖南省优秀硕士学位论文</strong>（2019）、<strong>中国地震学会优秀硕士学位论文</strong>（2018）"
+        "en": "<strong>Provincial Outstanding Master's Dissertation</strong> (2019) &amp; <strong>Outstanding Master's Dissertation</strong> of the Seismological Society of China (2018)",
+        "zh": "<strong>省级优秀硕士学位论文</strong>（2019）、<strong>中国地震学会优秀硕士学位论文</strong>（2018）"
       },
       {
         "year": "2017–21",
@@ -902,8 +902,8 @@ window.SITE_DATA = {
           "zh": "生成式人工智能赋能土木工程抗震类课程教学改革研究"
         },
         "agency": {
-          "en": "Sichuan Higher Education Association · Higher Education Research Grant (General Project)",
-          "zh": "四川省高等教育学会高等教育科学研究课题（一般课题）"
+          "en": "Sichuan Higher Education Association · Higher Education Research Grant",
+          "zh": "四川省高等教育学会高等教育科学研究课题"
         },
         "code": "",
         "role": {
