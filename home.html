@@ -50,6 +50,12 @@
   <script>
     var _hmt = _hmt || [];
     (function() {
+      try {
+        var q = new URLSearchParams(window.location.search).get("owner");
+        if (q === "1" || q === "true") localStorage.setItem("mtwu_owner_exclude_v1", "1");
+        else if (q === "0" || q === "false") localStorage.removeItem("mtwu_owner_exclude_v1");
+        if (localStorage.getItem("mtwu_owner_exclude_v1") === "1" || navigator.webdriver) return;
+      } catch (e) {}
       var hm = document.createElement("script");
       hm.src = "https://hm.baidu.com/hm.js?468039774c09271bec521f76042e8c65";
       var s = document.getElementsByTagName("script")[0];
