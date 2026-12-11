@@ -2756,6 +2756,32 @@
     return String.fromCodePoint(code.charCodeAt(0) + 127397, code.charCodeAt(1) + 127397);
   }
 
+  const OWNER_STORE_KEY = "mtwu_owner_exclude_v1";
+
+  function resolveOwnerExcludeFlag() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get("owner");
+      if (raw === "1" || raw === "true") {
+        localStorage.setItem(OWNER_STORE_KEY, "1");
+      } else if (raw === "0" || raw === "false") {
+        localStorage.removeItem(OWNER_STORE_KEY);
+      }
+      if (raw !== null && (window.location.protocol === "http:" || window.location.protocol === "https:")) {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete("owner");
+        window.history.replaceState({}, "", cleanUrl.toString());
+      }
+      if (localStorage.getItem(OWNER_STORE_KEY) === "1") return true;
+    } catch (e) {}
+    try {
+      if (navigator.webdriver) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  const isOwnerExcluded = resolveOwnerExcludeFlag();
+
   const visitorState = {
     pv: null,
     uv: null,
@@ -2765,7 +2791,8 @@
     cloudMarkers: [],
     cloudRequested: false,
     sessionGeo: null,
-    jsonpLoaded: false
+    jsonpLoaded: false,
+    ownerExcluded: isOwnerExcluded
   };
 
   function renderVisitorMap() {
@@ -2882,7 +2909,7 @@
 
     const sorted = Array.from(merged.values()).sort((a, b) => b.hits - a.hits);
     const sumHits = sorted.reduce((acc, r) => acc + r.hits, 0);
-    const bestPv = Math.max(visitorState.pv || 0, visitorState.mmvPv || 0, sumHits, 1);
+    const bestPv = visitorState.pv ? Math.max(visitorState.pv, sumHits) : Math.max(visitorState.mmvPv || 0, sumHits, 1);
     const bestUv = Math.max(visitorState.uv || 0, sorted.length, 1);
     const countryCount = Math.max(sorted.length, 1);
 
@@ -2912,6 +2939,9 @@
     }
 
     if (footEl) {
+      const ownerBadge = visitorState.ownerExcluded
+        ? ` · <span>${zh ? "本机免计已开启" : "Owner-exclude active"}</span>`
+        : "";
       if (visitorState.sessionGeo && visitorState.sessionGeo.country) {
         const g = visitorState.sessionGeo;
         const cName = resolveCountryName(g.code, g.country, zh);
@@ -2919,9 +2949,9 @@
         const locStr = cityStr && cityStr !== g.country && cityStr !== cName
           ? (zh && /[\u4e00-\u9fff]/.test(cityStr) ? `${cName}·${cityStr}` : `${cityStr}, ${cName}`)
           : cName;
-        footEl.innerHTML = `<span>${zh ? "当前访问位置：" : "Current session: "}<strong>${isoToFlag(g.code)} ${escapeAttr(locStr)}</strong></span>`;
+        footEl.innerHTML = `<span>${zh ? "当前访问位置：" : "Current session: "}<strong>${isoToFlag(g.code)} ${escapeAttr(locStr)}</strong></span>${ownerBadge}`;
       } else {
-        footEl.innerHTML = `<span>${zh ? "统计范围：全站5个页面实时累计" : "Scope: Live count across all 5 site pages"}</span>`;
+        footEl.innerHTML = `<span>${zh ? "统计范围：全站5个页面实时累计" : "Scope: Live count across all 5 site pages"}</span>${ownerBadge}`;
       }
     }
   }
@@ -2950,10 +2980,10 @@
         mapObj.removeMarkers(toRemove);
       }
 
-      // Read total pageviews injected into .mapmyvisitors-visitors
+      // Read total pageviews injected into .mapmyvisitors-visitors only as fallback if cloud PV unavailable
       const rawTxt = jq(".mapmyvisitors-visitors").text() || "";
       const mPv = rawTxt.match(/([\d,]+)/);
-      if (mPv) {
+      if (mPv && !visitorState.pv) {
         const n = Number(mPv[1].replace(/,/g, ""));
         if (n > 0) {
           visitorState.mmvPv = Math.max(visitorState.mmvPv || 0, n);
@@ -2999,8 +3029,9 @@
     const host = window.location.hostname;
     const isLocal = !host || host === "localhost" || host === "127.0.0.1";
     const page = document.body.dataset.page || "about";
-    const hitParam = isLocal ? "0" : "1";
-    fetch(`https://api.mengtaowu.com/visitor?hit=${hitParam}&page=${encodeURIComponent(page)}`, {
+    const hitParam = isLocal || visitorState.ownerExcluded ? "0" : "1";
+    const ownerParam = visitorState.ownerExcluded ? "&owner=1" : "";
+    fetch(`https://api.mengtaowu.com/visitor?hit=${hitParam}${ownerParam}&page=${encodeURIComponent(page)}`, {
       method: "GET",
       mode: "cors",
       cache: "no-store"
@@ -3185,6 +3216,8 @@
     if (A.enableSiteCounter !== false) {
       syncCloudVisitorStats();
     }
+    // Skip third-party tracking beacons & Baidu Tongji on owner-excluded devices
+    if (visitorState.ownerExcluded) return;
     // Record subpage visits on MapMyVisitors too (not just Home)
     if (page !== "about" && A.mapmyvisitorsId) {
       const beacon = new Image();
