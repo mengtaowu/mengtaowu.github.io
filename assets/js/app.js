@@ -2101,7 +2101,7 @@
   function loadSeismicTools(cb) {
     if (window.SEISMIC_TOOLS) return cb(window.SEISMIC_TOOLS);
     const sc = document.createElement("script");
-    sc.src = "assets/js/seismic-tools.js?v=20261210f";
+    sc.src = "assets/js/seismic-tools.js?v=20261211b";
     sc.onload = () => cb(window.SEISMIC_TOOLS);
     sc.onerror = () => cb(null);
     document.head.appendChild(sc);
@@ -2160,7 +2160,7 @@
           calcBadge: "SELF-DEVELOPED",
           calcSub: "9项工具均在浏览器本地运行并支持导出原始数据，涵盖反应谱与调幅、多格式强震动互转与滤波旋转、Ricker子波生成、规范设计谱、一维场地传递函数、风机SSI与1P/3P共振、震源沙滩球、FK/谱元/有限元多坐标系转换，以及弹性波模量、阻尼Q/αβ与网格边界",
           portalsTitle: "强震动数据库、经典开源程序与风电/AI防灾导航",
-          portalsSub: "涵盖全球强震动数据库、朱露培教授gCAP反演程序包、崔济东博士工程抗震工具集、NREL风电基准模型、物理引导AI及SeisMan开源手册",
+          portalsSub: "涵盖全球强震动数据库、朱露培教授gCAP反演程序包、H.-H. Tsang教授国际岩土隔震网络（GSI）、NREL风电基准模型、物理引导AI及SeisMan开源手册",
           fieldRow: "按领域快捷浏览",
           fieldLink: "地震、土木、力学与水利相关期刊分级",
           fieldSub: (n, m) => `川大分级期刊${n}本（按B→C→D→E排列）· 另附相关中文EI源刊${m}本（川大不分级）`,
@@ -2217,7 +2217,7 @@
           calcBadge: "SELF-DEVELOPED",
           calcSub: "9 browser-native engineering solvers with raw CSV/solver export · Response spectra · Multi-format record converter & 3C rotation · Ricker wavelet · GB 50011 / ASCE 7 · 1D site transfer · Wind-turbine SSI · Source beachball · FK/SEM/FEM coordinates · Wave moduli, Q/Rayleigh damping & boundary",
           portalsTitle: "Strong-Motion Databases, Classic Solvers & Wind / AI-for-Hazard Toolkits",
-          portalsSub: "Global strong-motion databases, Prof. Lupei Zhu's gCAP packages, JDCUI tools, NREL/IEA wind-turbine models, physics-guided AI & Seismo-Learn manuals",
+          portalsSub: "Global strong-motion databases, Prof. Lupei Zhu's gCAP packages, Prof. H.-H. Tsang's GSI Global Network, NREL/IEA wind-turbine models, physics-guided AI & Seismo-Learn manuals",
           fieldRow: "Browse by field",
           fieldLink: "Journals in Earthquake, Civil, Mechanics & Hydraulic Engineering",
           fieldSub: (n, m) => `${n} SCU-graded journals (B → C → D → E) · plus ${m} related Chinese EI journals (ungraded in SCU A–E)`,
@@ -2761,6 +2761,9 @@
     uv: null,
     mmvPv: null,
     regions: new Map(),
+    cloudCountries: new Map(),
+    cloudMarkers: [],
+    cloudRequested: false,
     sessionGeo: null,
     jsonpLoaded: false
   };
@@ -2820,7 +2823,7 @@
                 </div>
               </div>
               <div class="visitor-regions-block">
-                <div class="visitor-regions-title">${zh ? "活跃来访国家与地区" : "Active Visitor Countries & Regions"}</div>
+                <div class="visitor-regions-title">${zh ? "累计来访国家与地区" : "Cumulative Visitor Countries & Regions"}</div>
                 <ul class="visitor-region-list" id="visitorRegionList">
                   <li class="visitor-region-empty">${zh ? "正在同步实时地域分布…" : "Loading live regional data…"}</li>
                 </ul>
@@ -2855,8 +2858,17 @@
     if (!pvEl || !listEl) return;
 
     const merged = new Map();
+    visitorState.cloudCountries.forEach((hits, cc) => {
+      merged.set(cc, { code: cc, nameEn: "", hits: Number(hits) || 1 });
+    });
     visitorState.regions.forEach((val, key) => {
-      merged.set(key, { code: val.code, nameEn: val.nameEn, hits: val.hits });
+      const prev = merged.get(key);
+      if (prev) {
+        prev.hits = Math.max(prev.hits, val.hits);
+        if (!prev.nameEn && val.nameEn) prev.nameEn = val.nameEn;
+      } else {
+        merged.set(key, { code: val.code, nameEn: val.nameEn, hits: val.hits });
+      }
     });
     if (visitorState.sessionGeo && visitorState.sessionGeo.code) {
       const g = visitorState.sessionGeo;
@@ -2949,6 +2961,22 @@
         }
       }
 
+      // Plot cumulative recorded city markers from first-party cloud store
+      if (Array.isArray(visitorState.cloudMarkers)) {
+        visitorState.cloudMarkers.forEach((m, idx) => {
+          const mkKey = "cloud_hist_" + (m.key || idx);
+          if (typeof m.lat === "number" && typeof m.lon === "number" && !mapObj.markers[mkKey]) {
+            const cLabel = resolveCountryName(m.code, "", false);
+            const lbl = m.city ? `${m.city}, ${cLabel}` : cLabel;
+            mapObj.addMarker(mkKey, {
+              latLng: [m.lat, m.lon],
+              name: lbl,
+              style: { fill: "#d4843e", stroke: "#ffffff", "stroke-width": 1.2, r: 4.2 }
+            });
+          }
+        });
+      }
+
       // Ensure current resolved visitor city/country appears cleanly on the map
       const g = visitorState.sessionGeo;
       if (g && typeof g.lat === "number" && !Number.isNaN(g.lat) && typeof g.lon === "number" && !Number.isNaN(g.lon) && !mapObj.markers.live_current_session) {
@@ -2965,8 +2993,59 @@
     }
   }
 
+  function syncCloudVisitorStats() {
+    if (visitorState.cloudRequested || !window.fetch || window.location.protocol === "file:") return;
+    visitorState.cloudRequested = true;
+    const host = window.location.hostname;
+    const isLocal = !host || host === "localhost" || host === "127.0.0.1";
+    const page = document.body.dataset.page || "about";
+    const hitParam = isLocal ? "0" : "1";
+    fetch(`https://api.mengtaowu.com/visitor?hit=${hitParam}&page=${encodeURIComponent(page)}`, {
+      method: "GET",
+      mode: "cors",
+      cache: "no-store"
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d) return;
+        if (Number(d.pv) > 0) visitorState.pv = Math.max(visitorState.pv || 0, Number(d.pv));
+        if (Number(d.uv) > 0) visitorState.uv = Math.max(visitorState.uv || 0, Number(d.uv));
+        if (d.countries && typeof d.countries === "object") {
+          Object.keys(d.countries).forEach((cc) => {
+            const code = String(cc || "").trim().toUpperCase();
+            const n = Number(d.countries[cc]) || 0;
+            if (/^[A-Z]{2}$/.test(code) && n > 0) {
+              visitorState.cloudCountries.set(code, Math.max(visitorState.cloudCountries.get(code) || 0, n));
+            }
+          });
+        }
+        if (Array.isArray(d.markers)) {
+          visitorState.cloudMarkers = d.markers;
+        }
+        if (d.geo && d.geo.code && !visitorState.sessionGeo) {
+          const g = d.geo;
+          visitorState.sessionGeo = {
+            code: String(g.code).toUpperCase(),
+            country: resolveCountryName(g.code, "", false) || g.code,
+            city: g.city || g.region || "",
+            lat: Number.isFinite(Number(g.lat)) ? Number(g.lat) : null,
+            lon: Number.isFinite(Number(g.lon)) ? Number(g.lon) : null
+          };
+          try {
+            sessionStorage.setItem("visitor_geo_v1", JSON.stringify(visitorState.sessionGeo));
+          } catch (e) {}
+        }
+        updateVisitorStatsDom();
+        syncLiveMapMarkers();
+      })
+      .catch(() => {});
+  }
+
   function fetchLiveVisitorFeeds(projId) {
-    // 1. Live session geolocation (cached per browser session)
+    // 1. First-party permanent cumulative stats & Cloudflare edge geolocation (never resets daily)
+    syncCloudVisitorStats();
+
+    // 2. Fallback session geolocation if not yet resolved
     if (!visitorState.sessionGeo) {
       try {
         const cached = sessionStorage.getItem("visitor_geo_v1");
@@ -2997,16 +3076,7 @@
             throw new Error("fallback");
           }
         })
-        .catch(() => {
-          fetch("https://ipwho.is/")
-            .then((r) => r.json())
-            .then((d) => {
-              if (d && d.success) {
-                applyGeo(d.country_code, d.country, d.city || d.region, Number(d.latitude), Number(d.longitude));
-              }
-            })
-            .catch(() => {});
-        });
+        .catch(() => {});
     }
 
     if (visitorState.jsonpLoaded) {
@@ -3015,28 +3085,7 @@
     }
     visitorState.jsonpLoaded = true;
 
-    // 2. Site-wide persistent PV/UV via Busuanzi JSONP (production host only; skip shared localhost bucket)
-    const A = CFG.analytics || {};
-    const host = window.location.hostname;
-    const isLocal = !host || host === "localhost" || host === "127.0.0.1";
-    if (A.enableSiteCounter !== false && !isLocal && window.location.protocol !== "file:") {
-      const cbName = "BszCb_" + Math.floor(Math.random() * 1e6);
-      window[cbName] = function (data) {
-        if (data) {
-          if (Number(data.site_pv) > 0) visitorState.pv = Number(data.site_pv);
-          if (Number(data.site_uv) > 0) visitorState.uv = Number(data.site_uv);
-          updateVisitorStatsDom();
-        }
-        try { delete window[cbName]; } catch (e) {}
-      };
-      const bsz = document.createElement("script");
-      bsz.async = true;
-      bsz.referrerPolicy = "no-referrer-when-downgrade";
-      bsz.src = `https://busuanzi.ibruce.info/busuanzi?jsonpCallback=${cbName}`;
-      document.head.appendChild(bsz);
-    }
-
-    // 3. MapMyVisitors live country/location breakdown via JSONP
+    // 3. MapMyVisitors live country/location breakdown via JSONP (merged monotonically with cloud totals)
     if (projId && window.location.protocol !== "file:") {
       const mmvCb = "MmvFeedCb_" + Math.floor(Math.random() * 1e6);
       window[mmvCb] = function (payload) {
@@ -3084,8 +3133,15 @@
 
     slot.innerHTML = "";
     const renderFallbackImg = () => {
-      if (slot.querySelector("#mapmyvisitors-widget") || slot.querySelector("img")) return;
-      slot.innerHTML = `<a href="${escapeAttr(webUrl)}" target="_blank" rel="noopener noreferrer" title="${zh ? "查看访客统计" : "View visitor statistics"}"><img src="https://mapmyvisitors.com/map.png?d=${escapeAttr(id)}&cl=${cl}&co=${co}&ct=${ct}&t=n" alt="${zh ? "网站访客分布图" : "Visitor map"}" loading="lazy" /></a>`;
+      if (slot.querySelector("#mapmyvisitors-widget") || slot.querySelector(".mmv-fallback-link")) return;
+      const fb = document.createElement("a");
+      fb.className = "mmv-fallback-link";
+      fb.href = webUrl;
+      fb.target = "_blank";
+      fb.rel = "noopener noreferrer";
+      fb.title = zh ? "查看访客统计" : "View visitor statistics";
+      fb.innerHTML = `<img src="https://mapmyvisitors.com/map.png?d=${escapeAttr(id)}&cl=${cl}&co=${co}&ct=${ct}&t=n" alt="" loading="eager" onerror="this.parentNode.style.display='none'" />`;
+      slot.appendChild(fb);
     };
     if (window.location.protocol === "file:") {
       renderFallbackImg();
@@ -3099,6 +3155,10 @@
     }
     if (window.MutationObserver) {
       const obs = new MutationObserver(() => {
+        if (slot.querySelector("#mapmyvisitors-widget")) {
+          const fb = slot.querySelector(".mmv-fallback-link");
+          if (fb && fb.parentNode) fb.parentNode.removeChild(fb);
+        }
         syncLiveMapMarkers();
       });
       obs.observe(slot, { childList: true, subtree: true, characterData: true });
@@ -3111,6 +3171,7 @@
     sc.src = `https://mapmyvisitors.com/map.js?d=${id}&cl=${cl}&co=${co}&ct=${ct}&w=a&t=n`;
     sc.onerror = renderFallbackImg;
     slot.appendChild(sc);
+    setTimeout(renderFallbackImg, 3500);
   }
 
   let analyticsLoaded = false;
@@ -3121,19 +3182,14 @@
     const host = window.location.hostname;
     if (!host || host === "localhost" || host === "127.0.0.1") return;
     const page = document.body.dataset.page || "about";
-    // Record subpage visits on MapMyVisitors & Busuanzi too (not just Home)
-    if (page !== "about") {
-      if (A.mapmyvisitorsId) {
-        const beacon = new Image();
-        beacon.referrerPolicy = "no-referrer-when-downgrade";
-        beacon.src = `https://mapmyvisitors.com/map.png?d=${encodeURIComponent(A.mapmyvisitorsId)}&cl=cfd8e3&co=ffffff`;
-      }
-      if (A.enableSiteCounter !== false) {
-        const bsz = document.createElement("script");
-        bsz.async = true;
-        bsz.src = "https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js";
-        document.body.appendChild(bsz);
-      }
+    if (A.enableSiteCounter !== false) {
+      syncCloudVisitorStats();
+    }
+    // Record subpage visits on MapMyVisitors too (not just Home)
+    if (page !== "about" && A.mapmyvisitorsId) {
+      const beacon = new Image();
+      beacon.referrerPolicy = "no-referrer-when-downgrade";
+      beacon.src = `https://mapmyvisitors.com/map.png?d=${encodeURIComponent(A.mapmyvisitorsId)}&cl=cfd8e3&co=ffffff`;
     }
     if (A.goatcounterCode) {
       const gc = document.createElement("script");
