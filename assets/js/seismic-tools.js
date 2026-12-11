@@ -4139,10 +4139,11 @@
       const nP = 241;
       const tArr = new Float64Array(nP), gbSa = new Float64Array(nP), gbSd = new Float64Array(nP);
       const asceSa = new Float64Array(nP), asceSd = new Float64Array(nP);
-      const sds = alphaMax * eta2, sd1 = sds * Tg, tl = 5 * Tg;
+      const ASCE_TL_BY_GROUP = { "1": 6.0, "2": 8.0, "3": 12.0 };
+      const sds = alphaMax * eta2, sd1 = sds * Tg, tl = ASCE_TL_BY_GROUP[grpKey] || 8.0;
       const csvRows = [
         `# GB 50011-2010 (2016) & ASCE 7-22 Design Response Spectrum`,
-        `# Intensity=${intKey}, HazardLevel=${lvlKey}, SiteClass=${siteKey}, DesignGroup=${grpKey}, Damping_pct=${(zeta * 100).toFixed(2)}, alpha_max=${alphaMax.toFixed(3)}, Tg_s=${Tg.toFixed(3)}, eta2=${eta2.toFixed(4)}, gamma=${gamma.toFixed(4)}, T1_s=${t1.toFixed(3)}`,
+        `# Intensity=${intKey}, HazardLevel=${lvlKey}, SiteClass=${siteKey}, DesignGroup=${grpKey}, Damping_pct=${(zeta * 100).toFixed(2)}, alpha_max=${alphaMax.toFixed(3)}, Tg_s=${Tg.toFixed(3)}, ASCE7_TL_s=${tl.toFixed(1)}, eta2=${eta2.toFixed(4)}, gamma=${gamma.toFixed(4)}, T1_s=${t1.toFixed(3)}`,
         "Period_s,GB50011_Alpha,GB50011_Sd_cm" + (showAsce ? ",ASCE7_Sa_g,ASCE7_Sd_cm" : "")
       ];
       let maxSa = 0, maxSd = 0;
