@@ -3309,8 +3309,8 @@ window.SITE_DATA = {
             "name": "JDCUI Earthquake Engineering Suite (jdcui.com)",
             "url": "https://www.jdcui.com/",
             "desc": {
-              "en": "Dr. Jidong Cui's practical engineering tools: GMP (ground-motion IMs), SPECTR / GB-SPECT, GMS_DESIGN / GMRS_Scale & NFAGM pulse synthesis",
-              "zh": "崔济东博士工程抗震实用工具集：GMP地震动参数、SPECTR/GB-SPECT反应谱、GMS_DESIGN/GMRS_Scale选波调幅与NFAGM近断层脉冲合成"
+              "en": "Practical earthquake engineering tools: GMP (ground-motion IMs), SPECTR / GB-SPECT, GMS_DESIGN / GMRS_Scale & NFAGM pulse synthesis",
+              "zh": "工程抗震实用工具集：GMP地震动参数、SPECTR/GB-SPECT反应谱、GMS_DESIGN/GMRS_Scale选波调幅与NFAGM近断层脉冲合成"
             }
           },
           {
@@ -3335,6 +3335,14 @@ window.SITE_DATA = {
             "desc": {
               "en": "Open-source strong-motion record processing (gmprocess), ShakeMap, and finite-fault modeling software",
               "zh": "美国地质调查局强震动记录自动化处理（gmprocess）、地震动场与有限断层开源程序集"
+            }
+          },
+          {
+            "name": "GSI Global Network — Prof. H.-H. Tsang (gsi-global.org)",
+            "url": "https://www.gsi-global.org/",
+            "desc": {
+              "en": "Chaired by Prof. H.-H. Tsang: international Geotechnical Seismic Isolation (GSI) hub on rubber–soil mixtures (RSM), foundation rocking & resilient isolation",
+              "zh": "H.-H. Tsang教授发起：国际岩土隔震（GSI）专题网络，涵盖橡胶–砂混合料（RSM）、地基摇摆滑移与韧性减隔震资源"
             }
           }
         ]
@@ -3478,7 +3486,7 @@ window.SITE_DATA = {
         "zh": "研究生招收与本科生科研训练（力学·防灾·人工智能交叉）"
       },
       "text": {
-        "en": "Based in the Department of Civil Engineering at Sichuan University and collaborating closely with research groups at <strong>The University of Hong Kong (HKU)</strong>, <strong>Tianjin University</strong>, <strong>Tongji University</strong>, the <strong>University of Southern California (USC)</strong>, <strong>Texas A&amp;M University</strong>, and <strong>Western University</strong>, the group recruits or co-advises 1–2 graduate students and supervises 1–2 undergraduate innovation or competition teams each year. Interested students are invited to email a CV (with transcripts for graduate applicants) to <a class='editorial-link' href='mailto:mtwu@scu.edu.cn'>mtwu@scu.edu.cn</a>.",
+        "en": "Based in the Department of Civil Engineering at Sichuan University and collaborating closely with research groups at <strong>The University of Hong Kong</strong>, <strong>Tianjin University</strong>, <strong>Tongji University</strong>, the <strong>University of Southern California</strong>, <strong>Texas A&amp;M University</strong>, and <strong>Western University</strong>, the group recruits or co-advises 1–2 graduate students and supervises 1–2 undergraduate innovation or competition teams each year. Interested students are invited to email a CV (with transcripts for graduate applicants) to <a class='editorial-link' href='mailto:mtwu@scu.edu.cn'>mtwu@scu.edu.cn</a>.",
         "zh": "课题组依托四川大学土木工程系，与<strong>香港大学</strong>、<strong>天津大学</strong>、<strong>同济大学</strong>及<strong>美国南加州大学（USC）</strong>、<strong>德州农工大学（TAMU）</strong>、<strong>加拿大韦仕敦大学（UWO）</strong>等国内外高校研究团队保持密切合作，每年招收或联合指导研究生1–2名，指导大学生创新创业训练项目及学科竞赛1–2项。欢迎发送个人简历（研究生申请请附成绩单）至<a class='editorial-link' href='mailto:mtwu@scu.edu.cn'>mtwu@scu.edu.cn</a>。"
       }
     },
