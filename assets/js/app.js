@@ -3031,7 +3031,13 @@
     const page = document.body.dataset.page || "about";
     const hitParam = isLocal || visitorState.ownerExcluded ? "0" : "1";
     const ownerParam = visitorState.ownerExcluded ? "&owner=1" : "";
-    fetch(`https://api.mengtaowu.com/visitor?hit=${hitParam}${ownerParam}&page=${encodeURIComponent(page)}`, {
+    let tz = "";
+    try {
+      tz = (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || "";
+    } catch (e) {}
+    const ul = (typeof navigator !== "undefined" && navigator.language) || "";
+    const hintParams = `&tz=${encodeURIComponent(tz)}&ul=${encodeURIComponent(ul)}&ui=${encodeURIComponent(currentLang || "en")}`;
+    fetch(`https://api.mengtaowu.com/visitor?hit=${hitParam}${ownerParam}&page=${encodeURIComponent(page)}${hintParams}`, {
       method: "GET",
       mode: "cors",
       cache: "no-store"
