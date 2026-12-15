@@ -298,6 +298,24 @@
         ]
       };
     }
+    // 5. Check if clearly academic (journals, papers, SCI, grants, thesis, solvers); if NOT, return a warm universal wish fortune!
+    const isAcademic = /(sci|ei|ccf|jcr|cas|nature|science|eesd|geotech|ocean|eng|struct|mechan|seism|earthq|tunn|rock|soil|bull|trans|lett|int\.|journal|paper|manuscript|review|accept|revis|nsfc|rgc|grf|grant|fund|thesis|defense|dissertation|phd|msc|offer|fem|sem|specfem|opensees|pinn|bug|mesh|converg|论文|期刊|投稿|审稿|录用|见刊|小修|大修|一区|二区|顶刊|基金|青基|面上|立项|重点|优青|杰青|博后|项目|课题|盲审|答辩|毕业|学位|上岸|教职|保研|直博|申博|复试|博士|硕士|收敛|算例|代码|网格|边界|模拟|仿真|实验|试验|曲线|专利|软著)/i.test(s);
+    if (!isAcademic) {
+      return {
+        kind: "general",
+        cardKey: "accept",
+        sealZh: "如愿",
+        sealEn: "WISH",
+        fortunesZh: [
+          "【心想事成 · 万事胜意】念念不忘，必有回响！愿你所求皆如愿，科研与生活同频顺遂、好运满格！",
+          "【诸事顺遂 · 好运常伴】心愿已收入锦鲤福袋！愿前路坦荡、喜乐常驻，学业与生活双丰收！"
+        ],
+        fortunesEn: [
+          "Wish Locked In! May everything you hope for come true — smooth sailing in both research and life!",
+          "Good Vibes Sent! Wishing you joy, great fortune, and success in every endeavor!"
+        ]
+      };
+    }
     return null;
   }
 
