@@ -142,7 +142,7 @@
               <path d="M24 23.2l-2.3.9 2.2.8" fill="#C26B0F"/>
             </svg>`,
       fortunesZh: [
-        "【吉象立项 · 马上中标】国家自然科学基金 / 省部级基金 / 博后基金 —— 函评全 A，会评全票立项！",
+        "【基金立项 · 马上中标】国家自然科学基金 / 省部级基金 / 博后基金 —— 函评全 A，会评全票立项！",
         "【本子必中】科学问题凝练精准，创新点直击评委心坎，今年科研经费直接拉满！",
         "【逢评必过】青年基金、面上项目、重点项目一路绿灯，立项通知书如期而至！"
       ],
@@ -233,6 +233,74 @@
       .catch(() => {});
   }
 
+  function classifyCustomWishEasterEgg(targetText) {
+    const raw = String(targetText || "").trim();
+    if (!raw) return null;
+    const s = raw.toLowerCase();
+    // 1. Gentle safety guard against profanity, politics, or inappropriate words -> never echo raw text!
+    if (/(傻逼|煞笔|操你|草泥马|妈的|他妈|fuck|shit|bitch|asshole|porn|赌博|色情|毒品|自杀|跳楼|退学|挂科)/i.test(s)) {
+      return {
+        safeGuard: true,
+        sealZh: "静心",
+        sealEn: "PEACE",
+        zh: "【清风拂面 · 科研顺遂】科研路上难免遇到波折，深呼吸喝杯热茶，愿你烦恼清零、灵感常驻、平安顺遂！",
+        en: "Take a deep breath — wishing you calm focus, smooth progress, and peace of mind!"
+      };
+    }
+    // 2. Romance / finding a partner ("找对象 / 脱单 / 恋爱 / 男朋友 / 女朋友")
+    if (/(对象|脱单|恋爱|男朋友|女朋友|女友|男友|老婆|老公|另一半|姻缘|桃花|结婚|表白|暗恋|crush|girlfriend|boyfriend|love|marry|dating)/i.test(s)) {
+      return {
+        kind: "romance",
+        cardKey: "accept",
+        sealZh: "良缘",
+        sealEn: "LOVE",
+        fortunesZh: [
+          "【天赐良缘 · 同频共振】根据土–结构相互作用原理，你与心仪对象的固有频率已完美匹配——爱情与顶刊今年双双 Accepted！",
+          "【桃花满枝 · 双向奔赴】零相位差同频共振！不仅审稿人对你温柔以待，那个对的人也正在向你加速传播而来！"
+        ],
+        fortunesEn: [
+          "Resonance Unlocked! Natural frequencies matched with zero phase lag — both love and manuscripts Accepted this year!",
+          " Constructive interference ahead: wishing you sweet romance and smooth peer reviews!"
+        ]
+      };
+    }
+    // 3. Wealth / salary / lottery ("暴富 / 发财 / 涨薪 / 奖金 / 彩票")
+    if (/(暴富|发财|有钱|赚钱|涨薪|加薪|年终奖|奖学金|国奖|彩票|股票|基金大涨|rich|money|wealth|salary|scholarship)/i.test(s)) {
+      return {
+        kind: "wealth",
+        cardKey: "grant",
+        sealZh: "丰盈",
+        sealEn: "BONUS",
+        fortunesZh: [
+          "【国奖加身 · 钱包鼓鼓】科研绩效与奖学金双双如近断层脉冲般强势放大，账户余额单调递增不发散！",
+          "【财源广进 · 经费充沛】奖学金、劳务费与心仪高薪 Offer 全面丰收！"
+        ],
+        fortunesEn: [
+          "Peak Amplification! Scholarships, stipends, and dream offers scaling monotonically upward!",
+          "Abundant funding and generous rewards headed your way!"
+        ]
+      };
+    }
+    // 4. Health / hair / sleep / happiness ("不秃头 / 头发 / 睡眠 / 健康 / 减肥 / 开心")
+    if (/(头发|秃|发际线|睡眠|失眠|不熬夜|早睡|健康|身体|不生病|减肥|瘦|开心|快乐|旅游|放假|hair|sleep|health|happy|vacation)/i.test(s)) {
+      return {
+        kind: "health",
+        cardKey: "converge",
+        sealZh: "安康",
+        sealEn: "WELL",
+        fortunesZh: [
+          "【发量浓密 · 睡眠满分】高阻尼吸收一切焦虑杂波！愿你发际线稳如基岩场地，每晚八小时深度好眠，身心韧性拉满！",
+          "【吃嘛嘛香 · 元气满满】代码白天一次跑通不熬夜，天天好心情、健康常相伴！"
+        ],
+        fortunesEn: [
+          "100% Damping on Stress! Bedrock-solid health, 8 hours of restful sleep, and zero late-night debugging!",
+          "High seismic resilience for body and mind — stay healthy, energetic, and happy!"
+        ]
+      };
+    }
+    return null;
+  }
+
   function inferWishKindFromTarget(targetText) {
     const s = String(targetText || "").toLowerCase();
     if (!s) return "accept";
@@ -257,7 +325,7 @@
           ? "查完期刊分级沾沾喜气：输入目标按回车（Enter）或点击下方图标点亮好运签"
           : "Type a target journal/grant & press Enter, or tap an icon card below to claim good vibes");
     const marqueePhrases = isZh
-      ? ["Accepted!", "吉象立项!", "盲审 5A!", "一投即中!"]
+      ? ["Accepted!", "基金立项!", "盲审 5A!", "一投即中!"]
       : ["Accepted!", "Grant Funded!", "All-A Pass!", "Converged!"];
 
     return `
@@ -332,9 +400,26 @@
       const banner = board.querySelector(`#wishFortune${uid}`);
 
       function triggerBlessing(kind, sourceCardEl) {
-        const meta = WISH_CARDS_META.find((m) => m.key === kind) || WISH_CARDS_META[0];
-        const cardBtn = sourceCardEl || board.querySelector(`[data-wish-action="${meta.key}"]`);
         const targetVal = inp ? inp.value.trim() : "";
+        const easter = classifyCustomWishEasterEgg(targetVal);
+
+        // If inappropriate words were typed, show a gentle calm message locally without incrementing or storing!
+        if (easter && easter.safeGuard) {
+          if (banner) {
+            const seal = currentLang === "zh" ? easter.sealZh : easter.sealEn;
+            const msg = currentLang === "zh" ? easter.zh : easter.en;
+            banner.innerHTML = `<span class="wish-fortune-seal">${seal}</span><span>${msg}</span>`;
+            banner.hidden = false;
+            banner.classList.remove("is-pop");
+            void banner.offsetWidth;
+            banner.classList.add("is-pop");
+          }
+          return;
+        }
+
+        const resolvedKind = !sourceCardEl && easter && easter.cardKey ? easter.cardKey : kind;
+        const meta = WISH_CARDS_META.find((m) => m.key === resolvedKind) || WISH_CARDS_META[0];
+        const cardBtn = sourceCardEl || board.querySelector(`[data-wish-action="${meta.key}"]`);
 
         const ownerExcludedNow = Boolean(isOwnerExcluded);
         if (!ownerExcludedNow) {
@@ -355,19 +440,27 @@
           void cardBtn.offsetWidth;
           cardBtn.classList.add("just-blessed");
 
+          const floatStampZh = !sourceCardEl && easter ? easter.sealZh : meta.stampZh;
+          const floatStampEn = !sourceCardEl && easter ? easter.sealEn : meta.stampEn;
           const floatEl = document.createElement("span");
           floatEl.className = "wish-float-plus";
           floatEl.textContent = ownerExcludedNow
-            ? (currentLang === "zh" ? `${meta.stampZh}预览（本人不计入）` : `${meta.stampEn} (Owner preview)`)
-            : (currentLang === "zh" ? `+1 ${meta.stampZh}大吉!` : `+1 ${meta.stampEn}!`);
+            ? (currentLang === "zh" ? `${floatStampZh}预览（本人不计入）` : `${floatStampEn} (Owner preview)`)
+            : (currentLang === "zh" ? `+1 ${floatStampZh}大吉!` : `+1 ${floatStampEn}!`);
           cardBtn.appendChild(floatEl);
           setTimeout(() => { if (floatEl.parentNode) floatEl.parentNode.removeChild(floatEl); }, 1150);
         }
 
         if (banner) {
-          const pool = currentLang === "zh" ? meta.fortunesZh : meta.fortunesEn;
+          const useEasterPool = Boolean(easter && easter.fortunesZh);
+          const pool = useEasterPool
+            ? (currentLang === "zh" ? easter.fortunesZh : easter.fortunesEn)
+            : (currentLang === "zh" ? meta.fortunesZh : meta.fortunesEn);
           const seed = (wishStateCache.total || 30) + (targetVal ? targetVal.length : 0);
           const pick = pool[seed % pool.length];
+          const sealTxt = useEasterPool
+            ? (currentLang === "zh" ? easter.sealZh : "♥")
+            : (currentLang === "zh" ? meta.stampZh : "★");
           const targetPrefix = targetVal
             ? (currentLang === "zh" ? `🎯 已为「<strong>${escapeAttr(targetVal)}</strong>」锁定好运 · ` : `🎯 Locked in for <strong>${escapeAttr(targetVal)}</strong> · `)
             : "";
@@ -376,14 +469,16 @@
             : (currentLang === "zh"
                 ? `（全站第 <strong>${(wishStateCache.total || 30).toLocaleString()}</strong> 次科研集气）`
                 : ` (Blessing #<strong>${(wishStateCache.total || 30).toLocaleString()}</strong>)`);
-          banner.innerHTML = `<span class="wish-fortune-seal">${currentLang === "zh" ? meta.stampZh : "★"}</span><span>${targetPrefix}${pick}${rankSuffix}</span>`;
+          banner.innerHTML = `<span class="wish-fortune-seal">${sealTxt}</span><span>${targetPrefix}${pick}${rankSuffix}</span>`;
           banner.hidden = false;
           banner.classList.remove("is-pop");
           void banner.offsetWidth;
           banner.classList.add("is-pop");
         }
 
-        const qs = new URLSearchParams({ hit: "1", kind: meta.key, target: targetVal });
+        // Note: never broadcast raw free-form text publicly; send sanitized kind only (or known academic label)
+        const safeCloudTarget = easter ? easter.kind : targetVal.slice(0, 40);
+        const qs = new URLSearchParams({ hit: "1", kind: meta.key, target: safeCloudTarget });
         if (ownerExcludedNow) qs.set("owner", "1");
         fetch(`https://api.mengtaowu.com/wish?${qs.toString()}`, { method: "GET", mode: "cors" })
           .then((r) => (r.ok ? r.json() : null))
@@ -1086,7 +1181,7 @@
       : "";
     const footerLabelsZh = {
       accept: "论文 Accepted",
-      grant: "吉象立项",
+      grant: "基金立项",
       defense: "盲审全优",
       converge: "算例收敛"
     };
