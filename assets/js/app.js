@@ -89,8 +89,8 @@
      Cloud-Backed Academic Wish & Good-Vibes Board (Accepted / Grant / Defense / Converged)
      ======================================================================== */
   let wishStateCache = {
-    total: 368,
-    counts: { accept: 146, grant: 112, defense: 62, converge: 48 },
+    total: 30,
+    counts: { accept: 12, grant: 9, defense: 5, converge: 4 },
     recent: []
   };
   let wishFetchedOnce = false;
@@ -206,10 +206,10 @@
   function updateAllWishCountersDom() {
     if (!wishStateCache) return;
     document.querySelectorAll("[data-wish-total]").forEach((el) => {
-      el.textContent = Number(wishStateCache.total || 368).toLocaleString();
+      el.textContent = Number(wishStateCache.total ?? 30).toLocaleString();
     });
     WISH_CARDS_META.forEach((m) => {
-      const val = (wishStateCache.counts && wishStateCache.counts[m.key]) || 0;
+      const val = (wishStateCache.counts && wishStateCache.counts[m.key]) ?? 0;
       document.querySelectorAll(`[data-wish-count="${m.key}"]`).forEach((el) => {
         el.textContent = Number(val).toLocaleString();
       });
@@ -235,24 +235,27 @@
 
   function renderWishBoardHtml(variant) {
     const isZh = currentLang === "zh";
-    const uid = variant === "modal" ? "Modal" : "Inline";
-    const total = Number((wishStateCache && wishStateCache.total) || 368).toLocaleString();
+    const uid = variant === "modal" ? "Modal" : variant === "openings" ? "Openings" : "Inline";
+    const total = Number((wishStateCache && wishStateCache.total) ?? 30).toLocaleString();
     const presets = isZh
       ? ["国家自然科学基金（青基/面上）", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "Acta Geotechnica", "Comput. Geotechnics", "Eng. Structures", "Geosynthetics Int.", "学位论文盲审全优"]
       : ["NSFC / RGC Grant", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "Acta Geotechnica", "Comput. Geotechnics", "Eng. Structures", "Geosynthetics Int.", "Ph.D. / M.Sc. Thesis"];
+    const subText = variant === "openings"
+      ? (isZh
+          ? "欢迎各位同学！选定心仪期刊、基金或学位盲审目标，直接点击下方图标沾喜气（实时集气）"
+          : "Welcome students & visitors! Pick a journal, grant, or thesis goal and tap an icon card below for good vibes")
+      : (isZh
+          ? "查完期刊分级沾沾喜气：选定目标期刊或基金，直接点击下方图标点亮好运签（实时集气）"
+          : "Pick a target journal or grant and tap an icon card below to claim good peer-review & funding vibes");
 
     return `
-      <div class="wish-station ${variant === "modal" ? "is-modal" : ""}" data-wish-board="${uid}">
+      <div class="wish-station ${variant === "modal" ? "is-modal" : ""} ${variant === "openings" ? "is-openings" : ""}" data-wish-board="${uid}">
         <div class="wish-station-head">
           <div class="wish-title-group">
             <span class="wish-seal-badge">${isZh ? "科研锦鲤" : "GOOD VIBES"}</span>
             <div>
-              <h3 class="wish-station-title">${isZh ? "接论文 Accepted · 基金指定立项祈福站" : "Academic Good-Vibes & Acceptance Station"}</h3>
-              <p class="wish-station-sub">${
-                isZh
-                  ? "查完期刊分级沾沾喜气：选定目标期刊或基金，点亮好运签（全网科研人实时集气）"
-                  : "Pick a target journal or grant and tap a card to claim good peer-review & funding vibes"
-              }</p>
+              <h3 class="wish-station-title">${isZh ? "接论文 Accepted · 基金指定立项 · 盲审全优祈福站" : "Academic Good-Vibes & Acceptance Station"}</h3>
+              <p class="wish-station-sub">${subText}</p>
             </div>
           </div>
           <div class="wish-total-pill">
@@ -318,11 +321,13 @@
           const meta = WISH_CARDS_META.find((m) => m.key === kind) || WISH_CARDS_META[0];
           const targetVal = inp ? inp.value.trim() : "";
 
-          // Optimistic instant UI feedback + floating "+1 Accepted / 立项" badge
-          wishStateCache.total = (wishStateCache.total || 368) + 1;
-          if (!wishStateCache.counts) wishStateCache.counts = {};
-          wishStateCache.counts[kind] = (wishStateCache.counts[kind] || 0) + 1;
-          updateAllWishCountersDom();
+          const ownerExcludedNow = Boolean(isOwnerExcluded);
+          if (!ownerExcludedNow) {
+            wishStateCache.total = (wishStateCache.total ?? 30) + 1;
+            if (!wishStateCache.counts) wishStateCache.counts = {};
+            wishStateCache.counts[kind] = (wishStateCache.counts[kind] || 0) + 1;
+            updateAllWishCountersDom();
+          }
 
           cardBtn.classList.remove("just-blessed");
           void cardBtn.offsetWidth;
@@ -330,24 +335,29 @@
 
           const floatEl = document.createElement("span");
           floatEl.className = "wish-float-plus";
-          floatEl.textContent = currentLang === "zh" ? `+1 ${meta.stampZh}大吉!` : `+1 ${meta.stampEn}!`;
+          floatEl.textContent = ownerExcludedNow
+            ? (currentLang === "zh" ? `${meta.stampZh}预览（本人不计入）` : `${meta.stampEn} (Owner preview)`)
+            : (currentLang === "zh" ? `+1 ${meta.stampZh}大吉!` : `+1 ${meta.stampEn}!`);
           cardBtn.appendChild(floatEl);
-          setTimeout(() => { if (floatEl.parentNode) floatEl.parentNode.removeChild(floatEl); }, 1050);
+          setTimeout(() => { if (floatEl.parentNode) floatEl.parentNode.removeChild(floatEl); }, 1150);
 
           if (banner) {
             const pool = currentLang === "zh" ? meta.fortunesZh : meta.fortunesEn;
-            const pick = pool[wishStateCache.total % pool.length];
+            const pick = pool[(wishStateCache.total || 30) % pool.length];
             const targetPrefix = targetVal
               ? (currentLang === "zh" ? `🎯 已为「<strong>${escapeAttr(targetVal)}</strong>」锁定好运 · ` : `🎯 Locked in for <strong>${escapeAttr(targetVal)}</strong> · `)
               : "";
-            const rankSuffix = currentLang === "zh"
-              ? `（全站第 <strong>${wishStateCache.total.toLocaleString()}</strong> 次科研集气）`
-              : ` (Blessing #<strong>${wishStateCache.total.toLocaleString()}</strong>)`;
+            const rankSuffix = ownerExcludedNow
+              ? (currentLang === "zh" ? `（站长本人预览，不计入点赞总数）` : ` (Owner preview — excluded from count)`)
+              : (currentLang === "zh"
+                  ? `（全站第 <strong>${(wishStateCache.total || 30).toLocaleString()}</strong> 次科研集气）`
+                  : ` (Blessing #<strong>${(wishStateCache.total || 30).toLocaleString()}</strong>)`);
             banner.innerHTML = `<span class="wish-fortune-seal">${currentLang === "zh" ? meta.stampZh : "★"}</span><span>${targetPrefix}${pick}${rankSuffix}</span>`;
             banner.hidden = false;
           }
 
           const qs = new URLSearchParams({ hit: "1", kind, target: targetVal });
+          if (ownerExcludedNow) qs.set("owner", "1");
           fetch(`https://api.mengtaowu.com/wish?${qs.toString()}`, { method: "GET", mode: "cors" })
             .then((r) => (r.ok ? r.json() : null))
             .then((d) => {
@@ -1008,42 +1018,66 @@
 
   function renderFooter() {
     const footerEl = document.getElementById("siteFooter");
+    const isZh = currentLang === "zh";
     const webSpan = CFG.links.website
       ? ` · <a class="editorial-link" href="${escapeAttr(CFG.links.website)}" target="_blank" rel="noopener">${escapeAttr(CFG.links.websiteDisplay || "mengtaowu.com")}</a>`
       : "";
-    const cachedTotal = wishStateCache && wishStateCache.total ? wishStateCache.total : 368;
-    const wishBtnHtml =
-      currentLang === "zh"
-        ? `<button class="footer-wish-trigger" id="footerWishTrigger" type="button" title="点击开启科研锦鲤祈福签：接论文 Accept · 基金指定立项 · 盲审上岸">
-             <span class="footer-wish-seal">吉</span>
-             <span>接 Accept · 指定立项好运</span>
-             <span class="footer-wish-num" data-wish-total>${cachedTotal}</span>
-           </button>`
-        : `<button class="footer-wish-trigger" id="footerWishTrigger" type="button" title="Send & claim good vibes for manuscript acceptance and grant funding">
-             <span class="footer-wish-seal">★</span>
-             <span>Manifest Accept &amp; Funding</span>
-             <span class="footer-wish-num" data-wish-total>${cachedTotal}</span>
-           </button>`;
-    if (currentLang === "zh") {
+    const footerLabelsZh = {
+      accept: "论文 Accepted",
+      grant: "吉象立项",
+      defense: "盲审全优",
+      converge: "算例收敛"
+    };
+    const footerLabelsEn = {
+      accept: "Paper Accepted",
+      grant: "Grant Funded",
+      defense: "All-A Defense",
+      converge: "Zero-Bug Mesh"
+    };
+    const inlineFooterBar = `
+      <div class="footer-wish-bar" data-wish-board="Footer">
+        <div class="footer-wish-head">
+          <span class="footer-wish-seal">${isZh ? "吉" : "★"}</span>
+          <span class="footer-wish-lead">${isZh ? "科研好运沾喜气（直接点击图标点亮）：" : "Academic Good-Vibes (tap an icon directly):"}</span>
+        </div>
+        <div class="footer-wish-items">
+          ${WISH_CARDS_META.map((c) => {
+            const cnt = Number((wishStateCache.counts && wishStateCache.counts[c.key]) ?? 0).toLocaleString();
+            const shortLbl = isZh ? footerLabelsZh[c.key] : footerLabelsEn[c.key];
+            return `
+              <button class="footer-wish-chip" type="button" data-wish-action="${c.key}" title="${escapeAttr(isZh ? c.subZh : c.subEn)}">
+                <span class="footer-wish-icon">${c.svg}</span>
+                <span class="footer-wish-name">${shortLbl}</span>
+                <span class="footer-wish-num" data-wish-count="${c.key}">${cnt}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+        <div class="wish-fortune-banner footer-wish-fortune" id="wishFortuneFooter" aria-live="polite" hidden></div>
+      </div>
+    `;
+    if (isZh) {
       footerEl.innerHTML = `
-        <div class="container footer-inner">
-          <span>© ${new Date().getFullYear()} ${DATA.profile.nameCn}（${DATA.profile.nameEn}） · 四川大学土木工程系${webSpan}</span>
-          <span class="footer-right-cluster">${wishBtnHtml}<span>最近更新：${t(CFG.lastUpdated)}</span></span>
+        <div class="container">
+          ${inlineFooterBar}
+          <div class="footer-inner">
+            <span>© ${new Date().getFullYear()} ${DATA.profile.nameCn}（${DATA.profile.nameEn}） · 四川大学土木工程系${webSpan}</span>
+            <span class="footer-right-cluster"><span>最近更新：${t(CFG.lastUpdated)}</span></span>
+          </div>
         </div>
       `;
     } else {
       footerEl.innerHTML = `
-        <div class="container footer-inner">
-          <span>© ${new Date().getFullYear()} ${DATA.profile.nameEn} · Department of Civil Engineering, Sichuan University${webSpan}</span>
-          <span class="footer-right-cluster">${wishBtnHtml}<span>Last updated ${t(CFG.lastUpdated)}</span></span>
+        <div class="container">
+          ${inlineFooterBar}
+          <div class="footer-inner">
+            <span>© ${new Date().getFullYear()} ${DATA.profile.nameEn} · Department of Civil Engineering, Sichuan University${webSpan}</span>
+            <span class="footer-right-cluster"><span>Last updated ${t(CFG.lastUpdated)}</span></span>
+          </div>
         </div>
       `;
     }
-    const fBtn = document.getElementById("footerWishTrigger");
-    if (fBtn) {
-      fBtn.addEventListener("click", () => openAcademicWishModal(fBtn));
-    }
-    syncWishCountsFromCloud();
+    wireWishBoardContainer(footerEl);
   }
 
   /* ========================================================================
@@ -2429,6 +2463,8 @@
         <p class="page-lead">${t(opp.intro.lead)}</p>
       </div>
 
+      ${renderWishBoardHtml("openings")}
+
       <div class="callout-banner">
         <h2 class="callout-title">${t(opp.callout.title)}</h2>
         <p class="callout-text">${t(opp.callout.text)}</p>
@@ -2509,6 +2545,7 @@
       </div>
     `;
     bindBibtexButtons(root.querySelector("#mentoring"), papers);
+    wireWishBoardContainer(root);
   }
 
   /* ========================================================================

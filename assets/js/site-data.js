@@ -3260,26 +3260,26 @@ window.SITE_DATA = {
         },
         "links": [
           {
-            "name": "gCAP / gCAP3D & H–κ — Prof. Lupei Zhu (SLU)",
+            "name": "gCAP / gCAP3D — Prof. Lupei Zhu",
             "url": "http://www.eas.slu.edu/People/LZhu/home.html",
             "desc": {
-              "en": "Generalized Cut-and-Paste (gCAP/gCAP3D) waveform moment-tensor inversion & receiver-function H–κ stacking",
-              "zh": "朱露培教授开发：广义截断粘贴法（gCAP/gCAP3D）矩张量反演与远震接收函数H–κ叠加程序包"
+              "en": "Generalized Cut-and-Paste moment-tensor inversion & receiver-function H–κ stacking",
+              "zh": "朱露培教授开发：广义截断粘贴法矩张量反演与接收函数H–κ叠加程序包"
             }
           },
           {
-            "name": "Computer Programs in Seismology (CPS) — SLU",
+            "name": "CPS Wave Suite (Prof. Herrmann)",
             "url": "https://www.eas.slu.edu/eqc/eqc_cps/CPS/index.html",
             "desc": {
-              "en": "Prof. R. B. Herrmann's comprehensive suite for surface-wave dispersion, receiver functions & crustal wave propagation",
-              "zh": "圣路易斯大学R. B. Herrmann教授瑞雷/勒夫面波频散、接收函数与地壳波传播开源程序集"
+              "en": "Classical programs for surface-wave dispersion, receiver functions & crustal wave modeling",
+              "zh": "圣路易斯大学R. B. Herrmann教授面波频散、接收函数与地壳波传播程序集"
             }
           },
           {
             "name": "SPECFEM3D Cartesian / Globe",
             "url": "https://specfem.org/",
             "desc": {
-              "en": "High-order spectral-element 3D seismic wavefield solver for complex topography and sedimentary basins",
+              "en": "High-order spectral-element 3D seismic wavefield solver for complex topography & basins",
               "zh": "复杂三维地形与沉积盆地高阶谱元法（SEM）地震波场大规模并行开源求解器"
             }
           },
@@ -3287,7 +3287,7 @@ window.SITE_DATA = {
             "name": "ObsPy & PyGMT",
             "url": "https://docs.obspy.org/",
             "desc": {
-              "en": "Python framework for broadband seismological signal processing, instrument response removal & focal-mechanism cartography",
+              "en": "Python framework for broadband seismic signal processing & focal-mechanism cartography",
               "zh": "Python宽频地震信号处理、仪器响应反褶积与出版级地球物理制图标准库"
             }
           }
@@ -3303,7 +3303,7 @@ window.SITE_DATA = {
             "name": "JDCUI Earthquake Engineering Suite",
             "url": "https://www.jdcui.com/",
             "desc": {
-              "en": "Practical seismic tools for ground-motion IMs, design spectra, record scaling & near-fault pulse synthesis",
+              "en": "Practical seismic tools for ground-motion IMs, design spectra, record scaling & pulse synthesis",
               "zh": "工程抗震实用工具集（地震动参数、反应谱、选波调幅与近断层脉冲合成）"
             }
           },
@@ -3311,7 +3311,7 @@ window.SITE_DATA = {
             "name": "OpenSees / OpenSeesPy",
             "url": "https://opensees.berkeley.edu/",
             "desc": {
-              "en": "UC Berkeley finite-element framework for nonlinear soil–structure interaction (SSI), pile liquefaction & fragility",
+              "en": "UC Berkeley finite-element framework for nonlinear soil–structure interaction (SSI) & fragility",
               "zh": "加州大学伯克利分校非线性土–结构相互作用（SSI）、桩基液化与易损性开源框架"
             }
           },
@@ -3327,7 +3327,7 @@ window.SITE_DATA = {
             "name": "GSI Global Network — Prof. H.-H. Tsang",
             "url": "https://www.gsi-global.org/",
             "desc": {
-              "en": "International Geotechnical Seismic Isolation (GSI) hub on rubber–soil mixtures (RSM) & foundation rocking",
+              "en": "International Geotechnical Seismic Isolation (GSI) hub on rubber–soil mixtures & rocking",
               "zh": "H.-H. Tsang教授发起：国际岩土隔震（GSI）与橡胶–砂混合料减隔震专题网络"
             }
           }
@@ -3343,31 +3343,31 @@ window.SITE_DATA = {
             "name": "OpenFAST (NREL Wind Simulator)",
             "url": "https://github.com/OpenFAST/openfast",
             "desc": {
-              "en": "NREL flagship open-source aero-hydro-servo-elastic coupled wind turbine simulator (with Seismic & SubDyn modules)",
-              "zh": "美国国家可再生能源实验室开源气动–水动–伺服–弹性全耦合风电仿真器（含Seismic地震与SubDyn基础模块）"
+              "en": "NREL open-source aero-hydro-servo-elastic wind turbine simulator with Seismic & SubDyn",
+              "zh": "NREL开源气动–水动–伺服–弹性全耦合风电仿真器（含Seismic与SubDyn模块）"
             }
           },
           {
-            "name": "IEA Wind & NREL 5MW / 10MW / 15MW Reference Turbines",
+            "name": "IEA & NREL 5–15 MW Reference Turbines",
             "url": "https://github.com/IEAWindTask37/IEA-15-240-RWT",
             "desc": {
-              "en": "Official structural, tower, monopile & RNA benchmark definitions for NREL 5-MW, DTU/IEA 10-MW, and IEA 15-MW turbines",
-              "zh": "国际能源署与NREL发布的5MW、10MW、15MW标准基准风机塔筒、单桩基础与机舱叶轮开源模型库"
+              "en": "Benchmark structural, tower, monopile & RNA models for 5-MW, 10-MW, and 15-MW turbines",
+              "zh": "国际能源署与NREL发布的5MW、10MW、15MW标准基准风机塔筒与单桩开源模型库"
             }
           },
           {
             "name": "QBlade CE (TU Berlin)",
             "url": "https://qblade.org/",
             "desc": {
-              "en": "Aero-structural modal/time-domain FEM wind turbine dynamics and offshore wave-excitation software",
+              "en": "Aero-structural modal/time-domain FEM wind turbine dynamics and offshore wave software",
               "zh": "柏林工业大学风力机气动–结构有限元模态与海上波浪–结构动力耦合开源平台"
             }
           },
           {
-            "name": "DNV-ST-0126 & IEC 61400 Design Standards",
+            "name": "DNV-ST-0126 & IEC 61400 Standards",
             "url": "https://www.dnv.com/energy/standards-guidelines/",
             "desc": {
-              "en": "International guidelines for wind turbine support structures, monopile SSI, and 1P/3P resonance design",
+              "en": "International guidelines for wind turbine support structures, monopile SSI & 1P/3P design",
               "zh": "风电机组支撑结构设计、单桩桩–土相互作用及1P/3P共振避让国际权威规范指南"
             }
           }
@@ -3380,34 +3380,34 @@ window.SITE_DATA = {
         },
         "links": [
           {
-            "name": "NHERI SimCenter (EE-UQ / R2D / quoFEM)",
+            "name": "NHERI SimCenter (EE-UQ / R2D)",
             "url": "https://simcenter.designsafe-ci.org/",
             "desc": {
-              "en": "NSF NHERI open-source regional earthquake hazard, surrogate modeling, fragility & urban infrastructure resilience tools",
-              "zh": "美国自然灾害工程研究基础设施中心开源区域地震危险性、代理模型与城市群抗震韧性评估工具集"
+              "en": "NSF NHERI open-source regional seismic hazard, surrogate modeling & urban resilience tools",
+              "zh": "美国自然灾害工程中心开源区域地震危险性、代理模型与城市群抗震韧性评估工具集"
             }
           },
           {
             "name": "DeepXDE & NVIDIA PhysicsNeMo",
             "url": "https://deepxde.readthedocs.io/",
             "desc": {
-              "en": "Open-source libraries for Physics-Informed Neural Networks (PINNs) and neural operators (DeepONet / FNO) in wave mechanics",
-              "zh": "面向偏微分方程与波场正反演的物理信息神经网络（PINNs）及神经算子（DeepONet/FNO）主流开源框架"
+              "en": "Open-source libraries for Physics-Informed Neural Networks (PINNs) & neural operators",
+              "zh": "面向偏微分方程与波场正反演的物理信息神经网络（PINNs）及神经算子开源框架"
             }
           },
           {
-            "name": "SeisBench & PhaseNet / EQTransformer",
+            "name": "SeisBench (PhaseNet / EQTransformer)",
             "url": "https://github.com/seisbench/seisbench",
             "desc": {
-              "en": "Deep-learning benchmark datasets and pretrained models for seismic phase picking, denoising & earthquake early warning",
-              "zh": "地震波形深度学习基准库与预训练模型集（震相拾取、去噪与地震预警）"
+              "en": "Deep-learning benchmark datasets and pretrained models for phase picking & early warning",
+              "zh": "地震波形深度学习基准库与预训练模型集（震相拾取、波形去噪与地震预警）"
             }
           },
           {
-            "name": "DesignSafe-CI Geotechnical & Shake-Table Depot",
+            "name": "DesignSafe-CI Shake-Table Depot",
             "url": "https://www.designsafe-ci.org/",
             "desc": {
-              "en": "Open experimental archive for centrifuge liquefaction tests, large shake-table SSI tests & field reconnaissance",
+              "en": "Open archive for centrifuge liquefaction tests, shake-table SSI tests & reconnaissance",
               "zh": "岩土离心机液化试验、大型振动台土–结构相互作用试验与震害科考开放数据平台"
             }
           }
@@ -3420,34 +3420,34 @@ window.SITE_DATA = {
         },
         "links": [
           {
-            "name": "Seismo-Learn & SeisMan Notes (Prof. Dongdong Tian)",
+            "name": "Seismo-Learn & SeisMan Notes",
             "url": "https://seismo-learn.org/",
             "desc": {
-              "en": "Chinese open-source community tutorials: Seismology 101, SAC Chinese Manual (seisman.github.io), HinetPy & GMT manuals",
-              "zh": "田冬冬教授（SeisMan）主创地震“学”开源社区：科研入门教程、SAC中文参考手册、HinetPy与GMT绘图手册"
+              "en": "Prof. Dongdong Tian's open tutorials: Seismology 101, SAC Chinese Manual & GMT guides",
+              "zh": "田冬冬教授（SeisMan）主创地震“学”开源社区：科研入门、SAC与GMT中文手册"
             }
           },
           {
-            "name": "China GB 18306 Ground-Motion Zonation",
+            "name": "China GB 18306 Hazard Zonation",
             "url": "https://www.gb18306.net/",
             "desc": {
-              "en": "Fifth-generation China Seismic Ground-Motion Parameter Zonation Map (coordinate query for PGA & characteristic period Tg)",
-              "zh": "第五代《中国地震动参数区划图》（GB 18306）峰值加速度与反应谱特征周期经纬度在线查询"
+              "en": "Fifth-generation China Seismic Ground-Motion Parameter Zonation Map (PGA & Tg query)",
+              "zh": "第五代《中国地震动参数区划图》（GB 18306）峰值加速度与特征周期在线查询"
             }
           },
           {
-            "name": "OpenTopography & GEBCO Global Bathymetry",
+            "name": "OpenTopography & GEBCO Bathymetry",
             "url": "https://opentopography.org/",
             "desc": {
-              "en": "High-resolution DEM (SRTM / Copernicus 30m) and seabed bathymetry for 3D canyon-basin and offshore wind-farm mesh generation",
-              "zh": "高精度数字高程（DEM）与全球海底地形水深数据库（三维高山峡谷与海域风电场地形建模必备）"
+              "en": "High-resolution DEM and seabed bathymetry for 3D canyon-basin & offshore wind meshing",
+              "zh": "高精度数字高程（DEM）与全球海底地形水深数据库（三维峡谷与海域建模必备）"
             }
           },
           {
-            "name": "Global CMT Catalog & GEM OpenQuake",
+            "name": "Global CMT & GEM OpenQuake",
             "url": "https://www.globalcmt.org/",
             "desc": {
-              "en": "Global centroid-moment-tensor solutions since 1976 & open-source probabilistic seismic hazard/risk engine",
+              "en": "Global centroid-moment-tensor catalog since 1976 & probabilistic seismic hazard engine",
               "zh": "1976年至今全球地震矩张量（GCMT）权威目录与开源概率地震危险性评估引擎"
             }
           }
