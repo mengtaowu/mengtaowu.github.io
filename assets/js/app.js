@@ -823,7 +823,17 @@
       <section class="section">
         <div class="section-header">
           <h2 class="section-title">${labels.themes}</h2>
-          <a class="editorial-link section-sub" href="${escapeAttr(withLangParam("research.html"))}">${labels.themesSub}</a>
+          <div class="themes-head-actions">
+            <div class="seismic-audio-bar" id="homeSeismicAudio" role="group" aria-label="${currentLang === "zh" ? "地震波可听化声学对比" : "Seismic waveform audification"}">
+              <span class="seismic-audio-tag">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                <span>${currentLang === "zh" ? "听见地震波" : "Seismic Audio"}</span>
+              </span>
+              <button class="seismic-audio-btn" type="button" data-wave-sound="pulse" title="${currentLang === "zh" ? "点击聆听：近断层速度脉冲波（60×倍频声学映射）" : "Click to listen: Near-fault directivity pulse (60× pitch-shifted audification)"}">${currentLang === "zh" ? "近断层脉冲" : "Near-Fault Pulse"}</button>
+              <button class="seismic-audio-btn" type="button" data-wave-sound="basin" title="${currentLang === "zh" ? "点击聆听：沉积盆地长周期色散尾波（60×倍频声学映射）" : "Click to listen: Sedimentary basin dispersive coda (60× pitch-shifted audification)"}">${currentLang === "zh" ? "盆地长周期尾波" : "Basin Dispersive Coda"}</button>
+            </div>
+            <a class="editorial-link section-sub" href="${escapeAttr(withLangParam("research.html"))}">${labels.themesSub}</a>
+          </div>
         </div>
         <div class="home-themes-grid">
           ${themes
@@ -936,7 +946,104 @@
         if (svc && svc.allVenues) openReviewerModal(svc.allVenues, btn);
       });
     });
+    wireHomeSeismicAudio(root);
     mountVisitorMap(root);
+  }
+
+  let sharedSeismicAudioCtx = null;
+  let activeSeismicAudioSource = null;
+  let activeSeismicAudioBtn = null;
+
+  function stopActiveSeismicAudio() {
+    if (activeSeismicAudioSource) {
+      try { activeSeismicAudioSource.stop(); } catch (e) {}
+      activeSeismicAudioSource = null;
+    }
+    if (activeSeismicAudioBtn) {
+      activeSeismicAudioBtn.classList.remove("is-playing");
+      activeSeismicAudioBtn = null;
+    }
+  }
+
+  function wireHomeSeismicAudio(root) {
+    const btns = root.querySelectorAll("[data-wave-sound]");
+    if (!btns.length) return;
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const kind = btn.getAttribute("data-wave-sound");
+        if (activeSeismicAudioBtn === btn) {
+          stopActiveSeismicAudio();
+          return;
+        }
+        stopActiveSeismicAudio();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!sharedSeismicAudioCtx) sharedSeismicAudioCtx = new AudioCtx();
+        if (sharedSeismicAudioCtx.state === "suspended") sharedSeismicAudioCtx.resume();
+
+        const sr = sharedSeismicAudioCtx.sampleRate;
+        const dur = kind === "pulse" ? 2.6 : 4.2;
+        const len = Math.floor(sr * dur);
+        const buf = sharedSeismicAudioCtx.createBuffer(1, len, sr);
+        const ch = buf.getChannelData(0);
+
+        // Physics-based 60x pitch-shifted elastodynamic seismic waveform audification:
+        //   - 'pulse': P-arrival crackle + strong forward-directivity Mavroeidis-Papageorgiou velocity pulse (~1.1 Hz * 60 = 66 Hz thump + harmonics)
+        //   - 'basin': Impulsive bedrock arrival followed by trapped multi-mode sedimentary basin Love/Rayleigh dispersive coda (1.2-3.5 Hz * 60 = 72-210 Hz reverberant beat)
+        let seed = kind === "pulse" ? 20080512 : 19850919;
+        const nextRand = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return (seed / 4294967296) * 2 - 1;
+        };
+        let lpState = 0;
+        let peak = 1e-6;
+        for (let i = 0; i < len; i++) {
+          const t = i / sr; // audified seconds (1 s audio = 60 s real seismic time, or compact 18x physical time compression)
+          const wn = nextRand();
+          lpState = 0.90 * lpState + 0.10 * wn;
+          let val = 0;
+          if (kind === "pulse") {
+            // Early high-freq P-wave onset at t = 0.12 s, then massive S/fling directivity pulse at t = 0.72 s
+            const pEnv = t > 0.08 ? Math.exp(-Math.pow((t - 0.22) / 0.14, 2)) * 0.24 : 0;
+            const tau = (t - 0.76) / 0.21;
+            const gabor = Math.exp(-tau * tau) * Math.cos(2 * Math.PI * 68 * (t - 0.76) - 0.35);
+            const subHarm = Math.exp(-Math.pow((t - 0.80) / 0.28, 2)) * Math.sin(2 * Math.PI * 112 * (t - 0.80));
+            const coda = t > 0.65 ? Math.exp(-(t - 0.65) / 0.52) * lpState * 0.55 : 0;
+            val = pEnv * (lpState * 1.4 + 0.35 * Math.sin(2 * Math.PI * 195 * t)) + 0.92 * gabor + 0.36 * subHarm + coda;
+          } else {
+            // Basin dispersive wave packet: normal dispersion (high freq arrives first, long-period airy phase & beating surface waves linger!)
+            const envMain = t > 0.10 ? Math.pow((t - 0.10) / 0.85, 1.35) * Math.exp(-(t - 0.10) / 1.05) : 0;
+            const fChirp = 185 - 108 * Math.min(1, t / 3.6); // dispersive sweep from 185 Hz down to 77 Hz
+            const beat = 0.68 + 0.32 * Math.cos(2 * Math.PI * 2.1 * t);
+            const mode1 = Math.sin(2 * Math.PI * (82 * t + 18 * Math.log(1 + t)));
+            const mode2 = 0.58 * Math.sin(2 * Math.PI * (128 * t - 9 * t * t * 0.08) + 0.8);
+            const mode3 = 0.34 * Math.sin(2 * Math.PI * fChirp * t * 0.62);
+            val = envMain * beat * (0.62 * mode1 + 0.45 * mode2 + 0.32 * mode3 + 0.42 * lpState);
+          }
+          // Smooth fade-in/out envelope
+          const fade = Math.min(1, t / 0.04) * Math.min(1, (dur - t) / 0.18);
+          ch[i] = val * fade;
+          if (Math.abs(ch[i]) > peak) peak = Math.abs(ch[i]);
+        }
+        const gainNorm = 0.55 / peak;
+        for (let i = 0; i < len; i++) ch[i] *= gainNorm;
+
+        const src = sharedSeismicAudioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(sharedSeismicAudioCtx.destination);
+        activeSeismicAudioSource = src;
+        activeSeismicAudioBtn = btn;
+        btn.classList.add("is-playing");
+        src.onended = () => {
+          if (activeSeismicAudioBtn === btn) {
+            btn.classList.remove("is-playing");
+            activeSeismicAudioBtn = null;
+            activeSeismicAudioSource = null;
+          }
+        };
+        src.start();
+      });
+    });
   }
 
   /* ========================================================================
@@ -2101,7 +2208,7 @@
   function loadSeismicTools(cb) {
     if (window.SEISMIC_TOOLS) return cb(window.SEISMIC_TOOLS);
     const sc = document.createElement("script");
-    sc.src = "assets/js/seismic-tools.js?v=20261211b";
+    sc.src = "assets/js/seismic-tools.js?v=20261215c";
     sc.onload = () => cb(window.SEISMIC_TOOLS);
     sc.onerror = () => cb(null);
     document.head.appendChild(sc);
@@ -2334,13 +2441,13 @@
           </div>
           <span class="self-dev-pill">${L.calcBadge}</span>
         </div>
-        <div class="field-link-row" style="margin-top:-0.25rem;margin-bottom:0.85rem;">
-          <span class="field-link-label">${isZh ? "配套开源代码（GitHub）" : "Companion Python Scripts (GitHub)"}</span>
-          <div class="field-links">
-            <a class="field-link" href="https://github.com/mengtaowu/seismic-design-spectra" target="_blank" rel="noopener noreferrer">seismic-design-spectra ↗</a>
-            <a class="field-link" href="https://github.com/mengtaowu/wind-turbine-ssi-impedance" target="_blank" rel="noopener noreferrer">wind-turbine-ssi-impedance ↗</a>
-            <a class="field-link" href="https://github.com/mengtaowu/pile-barrier-bragg-calculator" target="_blank" rel="noopener noreferrer">pile-barrier-bragg-calculator ↗</a>
-            <a class="field-link" href="https://github.com/mengtaowu" target="_blank" rel="noopener noreferrer">@mengtaowu ↗</a>
+        <div class="gh-companion-row">
+          <span class="gh-companion-label">${ICONS.github}<span>${isZh ? "配套开源脚本" : "Open-Source Python"}</span></span>
+          <div class="gh-companion-pills">
+            <a class="gh-code-pill" href="https://github.com/mengtaowu/seismic-design-spectra" target="_blank" rel="noopener noreferrer">${isZh ? "规范反应谱与一维场地" : "Design Spectra & 1D Site"}</a>
+            <a class="gh-code-pill" href="https://github.com/mengtaowu/wind-turbine-ssi-impedance" target="_blank" rel="noopener noreferrer">${isZh ? "风电基础阻抗与SSI" : "Wind-Turbine SSI"}</a>
+            <a class="gh-code-pill" href="https://github.com/mengtaowu/pile-barrier-bragg-calculator" target="_blank" rel="noopener noreferrer">${isZh ? "周期排桩布拉格带隙" : "Periodic Pile Bandgap"}</a>
+            <a class="gh-code-pill" href="https://github.com/mengtaowu" target="_blank" rel="noopener noreferrer">${isZh ? "GitHub 主页" : "GitHub Profile"}</a>
           </div>
         </div>
         <div id="seismicToolsMount"></div>

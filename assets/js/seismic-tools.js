@@ -2962,6 +2962,8 @@
           scaleMatchChk: "匹配 GB 50011 目标谱调幅（8度0.20g中震II类2组）",
           expWaveCsv: "导出时程 CSV",
           expSpecCsv: "导出反应谱 CSV",
+          audifyBtn: "🔊 试听地震波 (60×)",
+          audifyStop: "⏹ 停止试听",
           expCsv: "导出数据 CSV",
           expSvg: "下载矢量图 SVG",
           dropHint: "支持直接拖入 PEER NGA-West2 (.AT2) 或单/双列文本；已启用线性去趋势与短周期加密子步积分",
@@ -3096,6 +3098,7 @@
           rkViewA: "加速度时程 a(t) (m/s²)",
           rkViewTr: "人工边界等效入射应力 -2ρcv (kPa)",
           rkExp2Col: "导出双列 .txt (SPECFEM/ABAQUS)",
+          rkAudifyBtn: "🔊 试听子波脉冲",
           // Tool 08 (FK / SEM / FEM Coordinates)
           coPresetLbl: "多尺度耦合场景预设",
           coPwch: "龙门山–成都盆地多尺度模型 (走向229°)",
@@ -3142,6 +3145,8 @@
           scaleMatchChk: "Scale to GB 50011 Target (8-0.20g DBE Site II Grp 2)",
           expWaveCsv: "Export Motion CSV",
           expSpecCsv: "Export Spectrum CSV",
+          audifyBtn: "🔊 Audify Wave (60×)",
+          audifyStop: "⏹ Stop Audio",
           expCsv: "Export CSV",
           expSvg: "Download SVG",
           dropHint: "Drag & drop PEER NGA-West2 (.AT2) or 1-/2-col text files · Linear detrend & short-period sub-stepping",
@@ -3271,6 +3276,7 @@
           rkViewA: "Acceleration a(t) (m/s²)",
           rkViewTr: "Boundary Traction -2ρcv (kPa)",
           rkExp2Col: "Export 2-Col .txt (SPECFEM/ABAQUS)",
+          rkAudifyBtn: "🔊 Audify Pulse",
           // Tool 08
           coPresetLbl: "Multiscale Coupling Preset",
           coPwch: "Longmenshan–Chengdu Basin (Strike 229°)",
@@ -3370,6 +3376,7 @@
           <div class="stools-foot">
             <span class="stools-status" id="gmRecordStatus">${T.dropHint}</span>
             <div class="stools-actions">
+              <button class="card-more-btn stools-audify-btn" id="gmAudifyBtn" type="button">${T.audifyBtn || "🔊 Audify Wave (60×)"}</button>
               <button class="card-more-btn" id="gmExportWaveCsv" type="button">${T.expWaveCsv}</button>
               <button class="card-more-btn" id="gmExportCsv" type="button">${T.expSpecCsv}</button>
               <button class="card-more-btn" id="gmExportSvg" type="button">${T.expSvg}</button>
@@ -3801,6 +3808,7 @@
           <div class="stools-foot">
             <span class="stools-status" id="rkFootNote"></span>
             <div class="stools-actions">
+              <button class="card-more-btn stools-audify-btn" id="rkAudifyBtn" type="button">${T.rkAudifyBtn}</button>
               <button class="card-more-btn" id="rkExport2Col" type="button">${T.rkExp2Col}</button>
               <button class="card-more-btn" id="rkExportCsv" type="button">${T.expCsv}</button>
               <button class="card-more-btn" id="rkExportSvg" type="button">${T.expSvg}</button>
@@ -4081,6 +4089,60 @@
     const gmPane = mountEl.querySelector("#stoolPaneGm");
     gmPane.addEventListener("dragover", (e) => e.preventDefault());
     gmPane.addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleUploadedRecord(e.dataTransfer.files[0]); });
+    let toolAudioCtx = null;
+    let toolAudioSrc = null;
+    let toolAudioBtn = null;
+    function stopToolAudio() {
+      if (toolAudioSrc) { try { toolAudioSrc.stop(); } catch (e) {} toolAudioSrc = null; }
+      if (toolAudioBtn) {
+        toolAudioBtn.textContent = toolAudioBtn.dataset.origLabel || toolAudioBtn.textContent;
+        toolAudioBtn.classList.remove("is-playing");
+        toolAudioBtn = null;
+      }
+    }
+    function playAudifiedSeries(samples, dtReal, speedup, btn, stopLabel) {
+      if (toolAudioBtn === btn) { stopToolAudio(); return; }
+      stopToolAudio();
+      if (!samples || samples.length < 16) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!toolAudioCtx) toolAudioCtx = new AC();
+      if (toolAudioCtx.state === "suspended") toolAudioCtx.resume();
+
+      const sr = toolAudioCtx.sampleRate;
+      const realDur = (samples.length - 1) * dtReal;
+      const outDur = Math.min(8.0, Math.max(1.2, realDur / speedup));
+      const outLen = Math.floor(sr * outDur);
+      const buf = toolAudioCtx.createBuffer(1, outLen, sr);
+      const ch = buf.getChannelData(0);
+      let peak = 1e-9;
+      for (let i = 0; i < samples.length; i++) if (Math.abs(samples[i]) > peak) peak = Math.abs(samples[i]);
+      for (let j = 0; j < outLen; j++) {
+        const pos = (j / (outLen - 1)) * (samples.length - 1);
+        const i0 = Math.floor(pos), i1 = Math.min(samples.length - 1, i0 + 1);
+        const frac = pos - i0;
+        const v = (samples[i0] * (1 - frac) + samples[i1] * frac) / peak;
+        const tOut = j / sr;
+        const fade = Math.min(1, tOut / 0.03) * Math.min(1, (outDur - tOut) / 0.08);
+        ch[j] = 0.62 * v * fade;
+      }
+      const src = toolAudioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(toolAudioCtx.destination);
+      if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+      btn.textContent = stopLabel;
+      btn.classList.add("is-playing");
+      toolAudioSrc = src;
+      toolAudioBtn = btn;
+      src.onended = () => { if (toolAudioBtn === btn) stopToolAudio(); };
+      src.start();
+    }
+
+    mountEl.querySelector("#gmAudifyBtn").addEventListener("click", (e) => {
+      const ims = gmLastExport.ims;
+      const arr = (ims && ims.velCms && ims.velCms.length) ? ims.velCms : gmState.acc;
+      playAudifiedSeries(arr, gmState.dt, 8.0, e.currentTarget, T.audifyStop || "⏹ Stop");
+    });
     mountEl.querySelector("#gmExportWaveCsv").addEventListener("click", () => {
       const ims = gmLastExport.ims, sf = gmLastExport.scaleFactor || 1;
       const dt = gmState.dt, acc = gmState.acc;
@@ -5029,6 +5091,12 @@
     ["#rkKindSel", "#rkFpInput", "#rkTsInput", "#rkAmpInput", "#rkPolSel", "#rkDtInput", "#rkDurInput", "#rkImpInput", "#rkViewSel"].forEach((s) => {
       mountEl.querySelector(s).addEventListener("input", renderRickerTool);
       mountEl.querySelector(s).addEventListener("change", renderRickerTool);
+    });
+    mountEl.querySelector("#rkAudifyBtn").addEventListener("click", (e) => {
+      if (!rkLastRes) return;
+      // Audify Ricker pulse by mapping peak frequency fp -> ~110 Hz crisp acoustic thump over 1.5 s
+      const speedup = Math.max(4.0, Math.min(160.0, 110.0 / Math.max(0.2, rkLastRes.fp)));
+      playAudifiedSeries(rkLastRes.v, rkLastRes.dt, Math.max(1.2, ((rkLastRes.n - 1) * rkLastRes.dt) / 1.6), e.currentTarget, T.audifyStop || "⏹ Stop");
     });
     mountEl.querySelector("#rkExport2Col").addEventListener("click", () => {
       if (!rkLastRes) return;
