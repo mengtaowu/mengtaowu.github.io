@@ -427,8 +427,7 @@
               <label>${isZh ? "私密留言内容（科研交流、大创/保研/读博咨询、工具建议或悄悄话）" : "Message (Research inquiry, prospective student note, feedback, etc.)"}</label>
               <textarea name="message" rows="3" maxlength="800" required placeholder="${isZh ? "写下想对吴老师说的话（最多 800 字）…" : "Write your private message to Dr. Wu (up to 800 characters)…"}"></textarea>
             </div>
-            <div class="wish-private-foot">
-              <span class="wish-private-lock">${isZh ? "🔒 加密直达吴孟桃老师川大个人信箱，绝不在网页公开展示。" : "🔒 Delivered privately to Dr. Wu's SCU inbox and never displayed on the website."}</span>
+            <div class="wish-private-foot" style="justify-content:flex-end;">
               <button class="wish-private-send" type="submit">${isZh ? "私密发送 →" : "Send Privately →"}</button>
             </div>
             <div class="wish-private-status" data-private-status aria-live="polite" hidden></div>
