@@ -3947,10 +3947,10 @@ html.dark .wish-station {
 
 .wish-station-head {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 1rem;
   padding-bottom: 0.85rem;
   border-bottom: 1px dashed var(--border);
 }
@@ -3959,6 +3959,8 @@ html.dark .wish-station {
   display: flex;
   align-items: flex-start;
   gap: 0.68rem;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .wish-seal-badge {
@@ -3994,8 +3996,18 @@ html.dark .wish-station {
 .wish-head-right {
   display: inline-flex;
   align-items: center;
-  gap: 0.72rem;
-  flex-wrap: wrap;
+  gap: 0.65rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .wish-station-head {
+    flex-wrap: wrap;
+  }
+  .wish-head-right {
+    margin-left: auto;
+  }
 }
 
 .wish-hero-stamp {
