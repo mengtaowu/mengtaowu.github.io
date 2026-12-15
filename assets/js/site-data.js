@@ -91,9 +91,9 @@ window.SITE_DATA = {
     },
     "metrics": [
       {
-        "value": "44 / 60+",
-        "en": "1st/Corr.-Author / SCI Papers",
-        "zh": "一作或通讯 / SCI论文"
+        "value": "45 / 60+ / 90+",
+        "en": "1st/Corr. · SCI · Total Papers",
+        "zh": "一作或通讯 / SCI / 论文总数"
       },
       {
         "value": "21",
@@ -3215,46 +3215,6 @@ window.SITE_DATA = {
     "communityPortals": [
       {
         "label": {
-          "en": "Group Open-Source Repositories (GitHub @mengtaowu)",
-          "zh": "课题组开源代码与导航仓库（GitHub @mengtaowu）"
-        },
-        "links": [
-          {
-            "name": "seismic-design-spectra (Python)",
-            "url": "https://github.com/mengtaowu/seismic-design-spectra",
-            "desc": {
-              "en": "Zero-dependency Nigam–Jennings SDOF spectra, GB 50011 / ASCE 7-22 / Eurocode 8 design spectra, 1D viscoelastic SH site transfer matrix & Ricker boundary tractions",
-              "zh": "零依赖Nigam–Jennings精确反应谱、中美欧抗震规范设计谱、一维黏弹性层状场地SH波传递矩阵与Ricker人工边界牵引力开源工具包"
-            }
-          },
-          {
-            "name": "wind-turbine-ssi-impedance (Python)",
-            "url": "https://github.com/mengtaowu/wind-turbine-ssi-impedance",
-            "desc": {
-              "en": "Public handbook & code calculator for Gazetas (1991) dynamic foundation impedance, Arany (2017) monopile coupled stiffness, NREL 5-MW SSI shift & DNV-ST-0126 1P/3P check",
-              "zh": "基于公开手册与规范的风电基础动力阻抗（Gazetas 1991）、单桩泥面耦合刚度（Arany 2017）、NREL 5-MW自振频率折减与DNV 1P/3P共振校核速算工具"
-            }
-          },
-          {
-            "name": "pile-barrier-bragg-calculator (Python)",
-            "url": "https://github.com/mengtaowu/pile-barrier-bragg-calculator",
-            "desc": {
-              "en": "Educational & preliminary sizing calculator for periodic wave barriers (pile rows / trenches) via classical Bragg scattering & 1D Kronig–Penney / Bloch–Floquet dispersion",
-              "zh": "周期排桩/隔振沟屏障布拉格隔振带隙、一维Bloch–Floquet复频散与多排插入损失初选速算及教学演示工具"
-            }
-          },
-          {
-            "name": "awesome-earthquake-engineering-ssi (EN / 中文)",
-            "url": "https://github.com/mengtaowu/awesome-earthquake-engineering-ssi",
-            "desc": {
-              "en": "Curated bilingual roadmap of strong-motion waveform centers, 3D wavefield solvers, site-response & SSI frameworks, wind-turbine models & physics-guided AI",
-              "zh": "工程地震、跨尺度波场模拟与土–结构相互作用（SSI）开源数据库与科研程序精选导航（中英双语）"
-            }
-          }
-        ]
-      },
-      {
-        "label": {
           "en": "Strong-Motion Databases & Waveform Centers",
           "zh": "强震动数据库与宽频地震波形中心"
         },
@@ -3284,19 +3244,11 @@ window.SITE_DATA = {
             }
           },
           {
-            "name": "ESM Strong-Motion Database",
+            "name": "ESM & EarthScope (IRIS) Wilber 3",
             "url": "https://esm-db.eu/",
             "desc": {
-              "en": "Pan-European & Mediterranean strong-motion waveforms and engineering intensity parameters",
-              "zh": "欧洲–地中海强震动数据库与工程地震动强度指标平台"
-            }
-          },
-          {
-            "name": "EarthScope (IRIS) Wilber 3",
-            "url": "https://ds.iris.edu/wilber3/",
-            "desc": {
-              "en": "Global broadband teleseismic and regional event waveform query and SAC/MiniSEED download",
-              "zh": "全球宽频带地震事件台站波形在线检索与SAC/MiniSEED下载"
+              "en": "Euro-Mediterranean strong-motion database & IRIS global broadband SAC/MiniSEED waveform center",
+              "zh": "欧洲–地中海强震动数据库与全球宽频带地震事件SAC/MiniSEED波形检索平台"
             }
           }
         ]
@@ -3311,8 +3263,8 @@ window.SITE_DATA = {
             "name": "gCAP / gCAP3D & H–κ — Prof. Lupei Zhu (SLU)",
             "url": "http://www.eas.slu.edu/People/LZhu/home.html",
             "desc": {
-              "en": "Generalized Cut-and-Paste (gCAP/gCAP3D) waveform moment-tensor inversion, teleseismic receiver-function H–κ stacking & pssac plotting",
-              "zh": "朱露培教授开发：广义截断粘贴法（gCAP/gCAP3D）震源机制矩张量反演、远震接收函数H–κ地壳厚度叠加及pssac绘图程序包"
+              "en": "Generalized Cut-and-Paste (gCAP/gCAP3D) waveform moment-tensor inversion & receiver-function H–κ stacking",
+              "zh": "朱露培教授开发：广义截断粘贴法（gCAP/gCAP3D）矩张量反演与远震接收函数H–κ叠加程序包"
             }
           },
           {
@@ -3348,43 +3300,35 @@ window.SITE_DATA = {
         },
         "links": [
           {
-            "name": "JDCUI Earthquake Engineering Suite (jdcui.com)",
+            "name": "JDCUI Earthquake Engineering Suite",
             "url": "https://www.jdcui.com/",
             "desc": {
-              "en": "Practical earthquake engineering tools: GMP (ground-motion IMs), SPECTR / GB-SPECT, GMS_DESIGN / GMRS_Scale & NFAGM pulse synthesis",
-              "zh": "工程抗震实用工具集：GMP地震动参数、SPECTR/GB-SPECT反应谱、GMS_DESIGN/GMRS_Scale选波调幅与NFAGM近断层脉冲合成"
+              "en": "Practical seismic tools for ground-motion IMs, design spectra, record scaling & near-fault pulse synthesis",
+              "zh": "工程抗震实用工具集（地震动参数、反应谱、选波调幅与近断层脉冲合成）"
             }
           },
           {
             "name": "OpenSees / OpenSeesPy",
             "url": "https://opensees.berkeley.edu/",
             "desc": {
-              "en": "UC Berkeley finite-element framework for nonlinear soil–structure interaction (SSI), pile liquefaction & structural fragility",
-              "zh": "加州大学伯克利分校非线性土–结构相互作用（SSI）、桩基液化与结构地震易损性有限元开源框架"
+              "en": "UC Berkeley finite-element framework for nonlinear soil–structure interaction (SSI), pile liquefaction & fragility",
+              "zh": "加州大学伯克利分校非线性土–结构相互作用（SSI）、桩基液化与易损性开源框架"
             }
           },
           {
             "name": "DEEPSOIL (UIUC)",
             "url": "https://deepsoil.cee.illinois.edu/",
             "desc": {
-              "en": "1D frequency-domain equivalent-linear and time-domain nonlinear effective-stress site response analysis platform",
-              "zh": "伊利诺伊大学香槟分校一维等效线性化与时域非线性有效应力场地地震反应分析平台"
+              "en": "1D equivalent-linear and time-domain nonlinear effective-stress site response analysis platform",
+              "zh": "伊利诺伊大学香槟分校一维等效线性与时域非线性有效应力场地反应分析平台"
             }
           },
           {
-            "name": "USGS Ground-Motion & Fault Processing Codes",
-            "url": "https://earthquake.usgs.gov/research/software/",
-            "desc": {
-              "en": "Open-source strong-motion record processing (gmprocess), ShakeMap, and finite-fault modeling software",
-              "zh": "美国地质调查局强震动记录自动化处理（gmprocess）、地震动场与有限断层开源程序集"
-            }
-          },
-          {
-            "name": "GSI Global Network — Prof. H.-H. Tsang (gsi-global.org)",
+            "name": "GSI Global Network — Prof. H.-H. Tsang",
             "url": "https://www.gsi-global.org/",
             "desc": {
-              "en": "Chaired by Prof. H.-H. Tsang: international Geotechnical Seismic Isolation (GSI) hub on rubber–soil mixtures (RSM), foundation rocking & resilient isolation",
-              "zh": "H.-H. Tsang教授发起：国际岩土隔震（GSI）专题网络，涵盖橡胶–砂混合料（RSM）、地基摇摆滑移与韧性减隔震资源"
+              "en": "International Geotechnical Seismic Isolation (GSI) hub on rubber–soil mixtures (RSM) & foundation rocking",
+              "zh": "H.-H. Tsang教授发起：国际岩土隔震（GSI）与橡胶–砂混合料减隔震专题网络"
             }
           }
         ]

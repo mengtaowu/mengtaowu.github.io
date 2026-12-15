@@ -86,6 +86,297 @@
   };
 
   /* ========================================================================
+     Cloud-Backed Academic Wish & Good-Vibes Board (Accepted / Grant / Defense / Converged)
+     ======================================================================== */
+  let wishStateCache = {
+    total: 368,
+    counts: { accept: 146, grant: 112, defense: 62, converge: 48 },
+    recent: []
+  };
+  let wishFetchedOnce = false;
+
+  const WISH_CARDS_META = [
+    {
+      key: "accept",
+      stampZh: "录用",
+      stampEn: "ACCEPT",
+      titleZh: "顶刊论文 · Accepted!",
+      titleEn: "Manuscript Accepted!",
+      subZh: "审稿人心情愉悦 · Minor Revision 直接录用",
+      subEn: "Constructive reviewers · Direct acceptance",
+      svg: `<svg viewBox="0 0 56 56" width="38" height="38" fill="none" aria-hidden="true">
+              <rect x="9" y="6" width="32" height="42" rx="3.5" fill="#FDFBF7" stroke="#9E2A2B" stroke-width="1.6"/>
+              <path d="M16 16h18M16 22h18M16 28h11" stroke="#5C6470" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="37" cy="37" r="11" fill="#9E2A2B"/>
+              <path d="m32.2 37.2 3.2 3.2 6.6-6.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>`,
+      fortunesZh: [
+        "【上上签 · 顶刊录用】Congratulations! Your paper has been accepted for publication — 零大修直通车！",
+        "【柿柿如意 · 全员正面】Reviewer #1 & #2 一致好评：Well-written and physically rigorous, Recommend Accept!",
+        "【光速过审】Editor Decision: Accept As Is！排版校样一气呵成，早日 Online 见刊！"
+      ],
+      fortunesEn: [
+        "Congratulations! Your manuscript has been accepted for publication — Reviewer #2 loved the physics!",
+        "Editorial Decision: Accept As Is! Clean proofs and high citations ahead.",
+        "Smooth peer review: Minor revision cleared in 48 hours -> Final Acceptance!"
+      ]
+    },
+    {
+      key: "grant",
+      stampZh: "立项",
+      stampEn: "FUNDED",
+      titleZh: "基金中啦 · 指定立项",
+      titleEn: "Grant Proposal Funded!",
+      subZh: "“吉祥（鸡象）如意” · 马上立项 · 函评全优上会",
+      subEn: "All-A panel ratings · NSFC / RGC grant approved",
+      // Cute refined vector tribute to the classic "Rooster standing on Elephant" ("吉象/吉祥立项")!
+      svg: `<svg viewBox="0 0 56 56" width="38" height="38" fill="none" aria-hidden="true">
+              <ellipse cx="29" cy="39" rx="14" ry="9.5" fill="#E9E4DB" stroke="#23496D" stroke-width="1.5"/>
+              <circle cx="17" cy="35" r="6.8" fill="#E9E4DB" stroke="#23496D" stroke-width="1.5"/>
+              <path d="M11.5 36.5c-2.5 1.5-2.8 5.5-.5 6.8" stroke="#23496D" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="15.5" cy="33.8" r="1.1" fill="#23496D"/>
+              <rect x="20" y="46" width="3.6" height="5" rx="1.2" fill="#E9E4DB" stroke="#23496D" stroke-width="1.3"/>
+              <rect x="33" y="46" width="3.6" height="5" rx="1.2" fill="#E9E4DB" stroke="#23496D" stroke-width="1.3"/>
+              <path d="M27 29.5c-3.2-1.5-4-5.8-1-8.2 2.2-1.8 5.8-1 6.8 1.5 2.4-.8 4.8.5 5.2 2.8-1.5 2.6-4.2 3.9-11 3.9Z" fill="#DF9A3B" stroke="#9E2A2B" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M26.5 19.8c0-1.6 1.5-2.6 2.6-1.4 1.1-1.2 2.6-.2 2.3 1.5" fill="#9E2A2B"/>
+              <path d="M24 23.2l-2.3.9 2.2.8" fill="#C26B0F"/>
+            </svg>`,
+      fortunesZh: [
+        "【吉象立项 · 马上中标】国家自然科学基金 / 省部级基金 / 博后基金 —— 函评全 A，会评全票立项！",
+        "【本子必中】科学问题凝练精准，创新点直击评委心坎，今年科研经费直接拉满！",
+        "【逢评必过】青年基金、面上项目、重点项目一路绿灯，立项通知书如期而至！"
+      ],
+      fortunesEn: [
+        "Grant Approved! Top panel scores across all reviewers — full funding secured!",
+        "Proposal crystal-clear and compelling: Priority funding recommended unanimously!",
+        "Auspicious milestone: Research grant officially awarded!"
+      ]
+    },
+    {
+      key: "defense",
+      stampZh: "上岸",
+      stampEn: "PASS",
+      titleZh: "盲审全优 · 顺利上岸",
+      titleEn: "All-A Thesis & Smooth Defense",
+      subZh: "心软的盲审专家 · 答辩秒过 · 理想教职 Offer",
+      subEn: "glowing external reviews · dream offer unlocked",
+      svg: `<svg viewBox="0 0 56 56" width="38" height="38" fill="none" aria-hidden="true">
+              <path d="M28 13 8 22.5 28 32l20-9.5L28 13Z" fill="#EAEFF5" stroke="#23496D" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M15.5 26.5v10.2c0 3.2 5.6 5.8 12.5 5.8s12.5-2.6 12.5-5.8V26.5" stroke="#23496D" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M44.5 24v12.5" stroke="#C26B0F" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="44.5" cy="38" r="2" fill="#C26B0F"/>
+            </svg>`,
+      fortunesZh: [
+        "【盲审全优】遇到神仙心软盲审专家，全优“同意答辩”，毕业授位与心仪 Offer 双丰收！",
+        "【一战上岸】大论文逻辑丝滑，答辩委员会一致高度评价，前程似锦！",
+        "【事事稳妥】开题、中期、盲审、答辩、入职一路畅通无阻！"
+      ],
+      fortunesEn: [
+        "Unanimous distinction! Glowing thesis reviews and dream academic/industry offer unlocked!",
+        "Smooth defense from start to finish — congratulations, Doctor!",
+        "Every milestone cleared with flying colors!"
+      ]
+    },
+    {
+      key: "converge",
+      stampZh: "收敛",
+      stampEn: "ZERO BUG",
+      titleZh: "算例收敛 · 曲线丝滑",
+      titleEn: "Mesh Converged · Zero Bugs",
+      subZh: "波场无反射 · 本构不发散 · 试验一次成功",
+      subEn: "Clean absorbing boundaries · residual < 1e-8",
+      svg: `<svg viewBox="0 0 56 56" width="38" height="38" fill="none" aria-hidden="true">
+              <rect x="8" y="10" width="40" height="36" rx="4" fill="#F8FAF9" stroke="#3D6B58" stroke-width="1.5"/>
+              <path d="M14 20c4 0 5 16 9.5 16s4.5-11 8.5-11 3.5 6 7 6 4-3 6-3" stroke="#3D6B58" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="13" y1="28" x2="44" y2="28" stroke="#8C939D" stroke-width="0.9" stroke-dasharray="2.5 2.5"/>
+            </svg>`,
+      fortunesZh: [
+        "【丝滑收敛】人工边界零杂波反射，非线性有效应力一步收敛，模拟与实测曲线严丝合缝！",
+        "【算力全开】超算排队秒进，代码零报错，出图即顶刊封面水准！",
+        "【数据显著】试验重复性满分，规律清晰漂亮，审稿人挑不出半点瑕疵！"
+      ],
+      fortunesEn: [
+        "1st-try convergence! Residual dropped below 1e-10 with textbook agreement against benchmarks!",
+        "Zero boundary reflections, zero NaNs, and publication-ready curves on the first run!",
+        "Cluster queue empty, simulation 10× faster than expected!"
+      ]
+    }
+  ];
+
+  function updateAllWishCountersDom() {
+    if (!wishStateCache) return;
+    document.querySelectorAll("[data-wish-total]").forEach((el) => {
+      el.textContent = Number(wishStateCache.total || 368).toLocaleString();
+    });
+    WISH_CARDS_META.forEach((m) => {
+      const val = (wishStateCache.counts && wishStateCache.counts[m.key]) || 0;
+      document.querySelectorAll(`[data-wish-count="${m.key}"]`).forEach((el) => {
+        el.textContent = Number(val).toLocaleString();
+      });
+    });
+  }
+
+  function syncWishCountsFromCloud() {
+    if (wishFetchedOnce) {
+      updateAllWishCountersDom();
+      return;
+    }
+    wishFetchedOnce = true;
+    fetch("https://api.mengtaowu.com/wish", { method: "GET", mode: "cors" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && typeof d.total === "number") {
+          wishStateCache = d;
+          updateAllWishCountersDom();
+        }
+      })
+      .catch(() => {});
+  }
+
+  function renderWishBoardHtml(variant) {
+    const isZh = currentLang === "zh";
+    const uid = variant === "modal" ? "Modal" : "Inline";
+    const total = Number((wishStateCache && wishStateCache.total) || 368).toLocaleString();
+    const presets = isZh
+      ? ["国家自然科学基金（青基/面上）", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "Acta Geotechnica", "Comput. Geotechnics", "Eng. Structures", "Geosynthetics Int.", "学位论文盲审全优"]
+      : ["NSFC / RGC Grant", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "Acta Geotechnica", "Comput. Geotechnics", "Eng. Structures", "Geosynthetics Int.", "Ph.D. / M.Sc. Thesis"];
+
+    return `
+      <div class="wish-station ${variant === "modal" ? "is-modal" : ""}" data-wish-board="${uid}">
+        <div class="wish-station-head">
+          <div class="wish-title-group">
+            <span class="wish-seal-badge">${isZh ? "科研锦鲤" : "GOOD VIBES"}</span>
+            <div>
+              <h3 class="wish-station-title">${isZh ? "接论文 Accepted · 基金指定立项祈福站" : "Academic Good-Vibes & Acceptance Station"}</h3>
+              <p class="wish-station-sub">${
+                isZh
+                  ? "查完期刊分级沾沾喜气：选定目标期刊或基金，点亮好运签（全网科研人实时集气）"
+                  : "Pick a target journal or grant and tap a card to claim good peer-review & funding vibes"
+              }</p>
+            </div>
+          </div>
+          <div class="wish-total-pill">
+            <span>${isZh ? "已集好运" : "Good Vibes"}</span>
+            <strong data-wish-total>${total}</strong>
+          </div>
+        </div>
+
+        <div class="wish-target-bar">
+          <label class="wish-target-lbl" for="wishTargetInp${uid}">${isZh ? "心愿目标" : "Target"}</label>
+          <input class="wish-target-inp" id="wishTargetInp${uid}" type="text" maxlength="60"
+                 placeholder="${isZh ? "输入或点选右侧心仪目标（如：国自然立项 / EESD / 一投即中）" : "Type or pick a target journal / grant (e.g., EESD, NSFC, Ocean Eng.)"}" />
+          <div class="wish-preset-chips">
+            ${presets.map((p) => `<button class="wish-preset-chip" type="button" data-wish-preset="${escapeAttr(p)}">${escapeAttr(p)}</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="wish-cards-grid">
+          ${WISH_CARDS_META.map((c) => {
+            const cnt = Number((wishStateCache.counts && wishStateCache.counts[c.key]) || 0).toLocaleString();
+            return `
+              <button class="wish-card" type="button" data-wish-action="${c.key}">
+                <div class="wish-card-top">
+                  <div class="wish-card-icon">${c.svg}</div>
+                  <span class="wish-card-stamp">${isZh ? c.stampZh : c.stampEn}</span>
+                </div>
+                <div class="wish-card-title">${isZh ? c.titleZh : c.titleEn}</div>
+                <div class="wish-card-desc">${isZh ? c.subZh : c.subEn}</div>
+                <div class="wish-card-foot">
+                  <span class="wish-tap-hint">${isZh ? "👏 点击沾喜气" : "👏 Claim vibe"}</span>
+                  <span class="wish-card-cnt"><b data-wish-count="${c.key}">${cnt}</b></span>
+                </div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="wish-fortune-banner" id="wishFortune${uid}" aria-live="polite" hidden></div>
+      </div>
+    `;
+  }
+
+  function wireWishBoardContainer(containerEl) {
+    if (!containerEl) return;
+    syncWishCountsFromCloud();
+    const boards = containerEl.querySelectorAll("[data-wish-board]");
+    boards.forEach((board) => {
+      const uid = board.getAttribute("data-wish-board");
+      const inp = board.querySelector(`#wishTargetInp${uid}`);
+      const banner = board.querySelector(`#wishFortune${uid}`);
+
+      board.querySelectorAll("[data-wish-preset]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const val = chip.getAttribute("data-wish-preset") || "";
+          if (inp) inp.value = val;
+          board.querySelectorAll("[data-wish-preset]").forEach((c) => c.classList.toggle("active", c === chip));
+        });
+      });
+
+      board.querySelectorAll("[data-wish-action]").forEach((cardBtn) => {
+        cardBtn.addEventListener("click", () => {
+          const kind = cardBtn.getAttribute("data-wish-action");
+          const meta = WISH_CARDS_META.find((m) => m.key === kind) || WISH_CARDS_META[0];
+          const targetVal = inp ? inp.value.trim() : "";
+
+          // Optimistic instant UI feedback + floating "+1 Accepted / 立项" badge
+          wishStateCache.total = (wishStateCache.total || 368) + 1;
+          if (!wishStateCache.counts) wishStateCache.counts = {};
+          wishStateCache.counts[kind] = (wishStateCache.counts[kind] || 0) + 1;
+          updateAllWishCountersDom();
+
+          cardBtn.classList.remove("just-blessed");
+          void cardBtn.offsetWidth;
+          cardBtn.classList.add("just-blessed");
+
+          const floatEl = document.createElement("span");
+          floatEl.className = "wish-float-plus";
+          floatEl.textContent = currentLang === "zh" ? `+1 ${meta.stampZh}大吉!` : `+1 ${meta.stampEn}!`;
+          cardBtn.appendChild(floatEl);
+          setTimeout(() => { if (floatEl.parentNode) floatEl.parentNode.removeChild(floatEl); }, 1050);
+
+          if (banner) {
+            const pool = currentLang === "zh" ? meta.fortunesZh : meta.fortunesEn;
+            const pick = pool[wishStateCache.total % pool.length];
+            const targetPrefix = targetVal
+              ? (currentLang === "zh" ? `🎯 已为「<strong>${escapeAttr(targetVal)}</strong>」锁定好运 · ` : `🎯 Locked in for <strong>${escapeAttr(targetVal)}</strong> · `)
+              : "";
+            const rankSuffix = currentLang === "zh"
+              ? `（全站第 <strong>${wishStateCache.total.toLocaleString()}</strong> 次科研集气）`
+              : ` (Blessing #<strong>${wishStateCache.total.toLocaleString()}</strong>)`;
+            banner.innerHTML = `<span class="wish-fortune-seal">${currentLang === "zh" ? meta.stampZh : "★"}</span><span>${targetPrefix}${pick}${rankSuffix}</span>`;
+            banner.hidden = false;
+          }
+
+          const qs = new URLSearchParams({ hit: "1", kind, target: targetVal });
+          fetch(`https://api.mengtaowu.com/wish?${qs.toString()}`, { method: "GET", mode: "cors" })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+              if (d && typeof d.total === "number") {
+                wishStateCache = d;
+                updateAllWishCountersDom();
+              }
+            })
+            .catch(() => {});
+        });
+      });
+    });
+  }
+
+  function openAcademicWishModal(triggerEl) {
+    const isZh = currentLang === "zh";
+    openAcademicModal({
+      title: isZh ? "科研锦鲤 · 接论文 Accepted 与基金立项好运" : "Academic Good-Vibes · Manifest Acceptance & Funding",
+      subtitle: isZh ? "愿世上再无刁难的审稿人，投出的论文早日 Accept，申报的基金一击必中！" : "May Reviewer #2 be kind, your manuscripts be accepted, and your grants be funded!",
+      wide: true,
+      triggerEl: triggerEl,
+      bodyHtml: renderWishBoardHtml("modal"),
+      onMount: (mdEl, bodyEl) => {
+        wireWishBoardContainer(bodyEl);
+      }
+    });
+  }
+
+  /* ========================================================================
      Accessible Figure Lightbox Modal
      ======================================================================== */
   function closeLightbox() {
@@ -720,21 +1011,39 @@
     const webSpan = CFG.links.website
       ? ` · <a class="editorial-link" href="${escapeAttr(CFG.links.website)}" target="_blank" rel="noopener">${escapeAttr(CFG.links.websiteDisplay || "mengtaowu.com")}</a>`
       : "";
+    const cachedTotal = wishStateCache && wishStateCache.total ? wishStateCache.total : 368;
+    const wishBtnHtml =
+      currentLang === "zh"
+        ? `<button class="footer-wish-trigger" id="footerWishTrigger" type="button" title="点击开启科研锦鲤祈福签：接论文 Accept · 基金指定立项 · 盲审上岸">
+             <span class="footer-wish-seal">吉</span>
+             <span>接 Accept · 指定立项好运</span>
+             <span class="footer-wish-num" data-wish-total>${cachedTotal}</span>
+           </button>`
+        : `<button class="footer-wish-trigger" id="footerWishTrigger" type="button" title="Send & claim good vibes for manuscript acceptance and grant funding">
+             <span class="footer-wish-seal">★</span>
+             <span>Manifest Accept &amp; Funding</span>
+             <span class="footer-wish-num" data-wish-total>${cachedTotal}</span>
+           </button>`;
     if (currentLang === "zh") {
       footerEl.innerHTML = `
         <div class="container footer-inner">
           <span>© ${new Date().getFullYear()} ${DATA.profile.nameCn}（${DATA.profile.nameEn}） · 四川大学土木工程系${webSpan}</span>
-          <span>最近更新：${t(CFG.lastUpdated)}</span>
+          <span class="footer-right-cluster">${wishBtnHtml}<span>最近更新：${t(CFG.lastUpdated)}</span></span>
         </div>
       `;
     } else {
       footerEl.innerHTML = `
         <div class="container footer-inner">
           <span>© ${new Date().getFullYear()} ${DATA.profile.nameEn} · Department of Civil Engineering, Sichuan University${webSpan}</span>
-          <span>Last updated ${t(CFG.lastUpdated)}</span>
+          <span class="footer-right-cluster">${wishBtnHtml}<span>Last updated ${t(CFG.lastUpdated)}</span></span>
         </div>
       `;
     }
+    const fBtn = document.getElementById("footerWishTrigger");
+    if (fBtn) {
+      fBtn.addEventListener("click", () => openAcademicWishModal(fBtn));
+    }
+    syncWishCountsFromCloud();
   }
 
   /* ========================================================================
@@ -2431,6 +2740,8 @@
             <p class="tier-note">${L.note}</p>
           </div>
         </details>
+
+        ${renderWishBoardHtml("inline")}
       </section>
 
       <section class="section" id="calculators" style="scroll-margin-top:5rem;">
@@ -2487,6 +2798,7 @@
     `;
 
     // Mount interactive self-developed calculators
+    wireWishBoardContainer(root);
     loadSeismicTools((ST) => {
       const mountEl = document.getElementById("seismicToolsMount");
       if (ST && mountEl) ST.mount(mountEl, currentLang);
