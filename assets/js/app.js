@@ -299,7 +299,7 @@
       };
     }
     // 5. Check if clearly academic (journals, papers, SCI, grants, thesis, solvers); if NOT, return a warm universal wish fortune!
-    const isAcademic = /(sci|ei|ccf|jcr|cas|nature|science|eesd|geotech|ocean|eng|struct|mechan|seism|earthq|tunn|rock|soil|bull|trans|lett|int\.|journal|paper|manuscript|review|accept|revis|nsfc|rgc|grf|grant|fund|thesis|defense|dissertation|phd|msc|offer|fem|sem|specfem|opensees|pinn|bug|mesh|converg|论文|期刊|投稿|审稿|录用|见刊|小修|大修|一区|二区|顶刊|基金|青基|面上|立项|重点|优青|杰青|博后|项目|课题|盲审|答辩|毕业|学位|上岸|教职|保研|直博|申博|复试|博士|硕士|收敛|算例|代码|网格|边界|模拟|仿真|实验|试验|曲线|专利|软著)/i.test(s);
+    const isAcademic = /(sci|ei|ccf|cvpr|aaai|ijcai|neurips|icml|iclr|tpami|jcr|cas|nature|science|eesd|geotech|ocean|eng|struct|mechan|seism|earthq|tunn|rock|soil|bull|trans|lett|int\.|journal|paper|manuscript|review|accept|revis|nsfc|rgc|grf|grant|fund|thesis|defense|dissertation|phd|msc|offer|fem|sem|specfem|opensees|pinn|bug|mesh|converg|论文|期刊|投稿|审稿|录用|见刊|小修|大修|一区|二区|顶刊|顶会|基金|青基|面上|立项|重点|优青|杰青|博后|项目|课题|盲审|答辩|毕业|学位|上岸|教职|保研|直博|申博|复试|博士|硕士|收敛|算例|代码|网格|边界|模拟|仿真|实验|试验|曲线|专利|软著)/i.test(s);
     if (!isAcademic) {
       return {
         kind: "general",
@@ -333,8 +333,8 @@
     const uid = variant === "modal" ? "Modal" : variant === "openings" ? "Openings" : "Inline";
     const total = Number((wishStateCache && wishStateCache.total) ?? 30).toLocaleString();
     const presets = isZh
-      ? ["国家自然科学基金（青基/面上）", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "Acta Geotechnica", "Comput. Geotechnics", "Eng. Structures", "Geosynthetics Int.", "学位论文盲审全优"]
-      : ["NSFC / RGC Grant", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "Acta Geotechnica", "Comput. Geotechnics", "Eng. Structures", "Geosynthetics Int.", "Ph.D. / M.Sc. Thesis"];
+      ? ["国家自然科学基金（青基/面上）", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "CCF-A (CVPR / AAAI / IJCAI)", "Comput. Geotechnics", "Eng. Structures", "Geosynthetics Int.", "学位论文盲审全优"]
+      : ["NSFC / RGC Grant", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "CCF-A (CVPR / AAAI / IJCAI)", "Comput. Geotechnics", "Eng. Structures", "Geosynthetics Int.", "Ph.D. / M.Sc. Thesis"];
     const subText = variant === "openings"
       ? (isZh
           ? "欢迎各位同学！输入目标按回车（Enter）或直接点击下方图标沾喜气（实时集气）"
@@ -402,6 +402,38 @@
         </div>
 
         <div class="wish-fortune-banner" id="wishFortune${uid}" aria-live="polite" hidden></div>
+
+        <details class="wish-private-note" data-private-drawer>
+          <summary class="wish-private-toggle">
+            <span class="wish-private-toggle-left">
+              ${ICONS.mail}
+              <span>${isZh ? "给吴老师留句话（私密投递 · 仅吴老师本人可见，网页不公开）" : "Leave a Private Note to Dr. Wu (Direct & Confidential · Never Shown Publicly)"}</span>
+            </span>
+            <span class="wish-private-toggle-cta">${isZh ? "展开留言 ▾" : "Write note ▾"}</span>
+          </summary>
+          <form class="wish-private-form" data-private-form autocomplete="off">
+            <input type="text" name="website_hp" class="wish-hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="wish-private-row">
+              <div class="wish-private-col">
+                <label>${isZh ? "您的称呼 / 学校专业（选填，可匿名）" : "Your Name / Affiliation (Optional)"}</label>
+                <input type="text" name="name" maxlength="80" placeholder="${isZh ? "如：李同学 · 川大计算机大三 / 匿名" : "e.g., Alex · SCU Junior / Anonymous"}" />
+              </div>
+              <div class="wish-private-col">
+                <label>${isZh ? "联系方式（选填，便于吴老师回复）" : "Email or WeChat (Optional, for reply)"}</label>
+                <input type="text" name="contact" maxlength="100" placeholder="${isZh ? "邮箱或微信号" : "Email address or WeChat ID"}" />
+              </div>
+            </div>
+            <div class="wish-private-col">
+              <label>${isZh ? "私密留言内容（科研交流、大创/保研/读博咨询、工具建议或悄悄话）" : "Message (Research inquiry, prospective student note, feedback, etc.)"}</label>
+              <textarea name="message" rows="3" maxlength="800" required placeholder="${isZh ? "写下想对吴老师说的话（最多 800 字）…" : "Write your private message to Dr. Wu (up to 800 characters)…"}"></textarea>
+            </div>
+            <div class="wish-private-foot">
+              <span class="wish-private-lock">${isZh ? "🔒 加密直达吴孟桃老师川大个人信箱，绝不在网页公开展示。" : "🔒 Delivered privately to Dr. Wu's SCU inbox and never displayed on the website."}</span>
+              <button class="wish-private-send" type="submit">${isZh ? "私密发送 →" : "Send Privately →"}</button>
+            </div>
+            <div class="wish-private-status" data-private-status aria-live="polite" hidden></div>
+          </form>
+        </details>
       </div>
     `;
   }
@@ -544,6 +576,59 @@
           triggerBlessing(kind, cardBtn);
         });
       });
+
+      const pForm = board.querySelector("[data-private-form]");
+      const pStatus = board.querySelector("[data-private-status]");
+      if (pForm && pStatus) {
+        pForm.addEventListener("submit", (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(pForm);
+          const msgTxt = String(fd.get("message") || "").trim();
+          if (!msgTxt) return;
+          const sendBtn = pForm.querySelector("button[type='submit']");
+          if (sendBtn) sendBtn.disabled = true;
+          pStatus.hidden = false;
+          pStatus.className = "wish-private-status";
+          pStatus.textContent = currentLang === "zh" ? "正在加密投递至吴老师信箱…" : "Sending privately to Dr. Wu…";
+
+          fetch("https://api.mengtaowu.com/message", {
+            method: "POST",
+            mode: "cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: String(fd.get("name") || "").trim(),
+              contact: String(fd.get("contact") || "").trim(),
+              message: msgTxt,
+              website_hp: String(fd.get("website_hp") || ""),
+              lang: currentLang
+            })
+          })
+            .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
+            .then(({ ok, d }) => {
+              if (ok && d && d.ok) {
+                pForm.reset();
+                pStatus.className = "wish-private-status is-ok";
+                pStatus.textContent = currentLang === "zh"
+                  ? "✓ 已私密送达吴老师川大信箱（网页不公开）！如留了联系方式，吴老师看到后会尽快回复您。"
+                  : "✓ Delivered privately to Dr. Wu's inbox (never shown publicly)!";
+              } else {
+                pStatus.className = "wish-private-status is-err";
+                pStatus.textContent = currentLang === "zh"
+                  ? "投递频繁或网络繁忙，请稍后再试，或直接发邮件至 mtwu@scu.edu.cn。"
+                  : "Rate limit or network error — please try again later or email mtwu@scu.edu.cn.";
+              }
+            })
+            .catch(() => {
+              pStatus.className = "wish-private-status is-err";
+              pStatus.textContent = currentLang === "zh"
+                ? "网络异常，请直接发送邮件至 mtwu@scu.edu.cn。"
+                : "Network error — please email mtwu@scu.edu.cn directly.";
+            })
+            .finally(() => {
+              if (sendBtn) sendBtn.disabled = false;
+            });
+        });
+      }
     });
   }
 
