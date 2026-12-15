@@ -3991,21 +3991,100 @@ html.dark .wish-station {
   color: var(--fg-muted);
 }
 
-.wish-total-pill {
+.wish-head-right {
   display: inline-flex;
   align-items: center;
+  gap: 0.72rem;
+  flex-wrap: wrap;
+}
+
+.wish-hero-stamp {
+  position: relative;
+  height: 2.15rem;
+  overflow: hidden;
+  padding: 0 0.78rem;
+  border: 1.8px solid #9e2a2b;
+  border-radius: 6px;
+  background: linear-gradient(135deg, rgba(158, 42, 43, 0.08) 0%, rgba(194, 107, 15, 0.07) 100%);
+  box-shadow: 0 2px 10px rgba(158, 42, 43, 0.12);
+  transform: rotate(-1.6deg);
+  animation: wishHeroBreath 3s ease-in-out infinite;
+}
+
+.wish-hero-stamp.is-burst {
+  animation: wishHeroBurst 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+.wish-hero-track {
+  display: flex;
+  flex-direction: column;
+  animation: wishHeroRoll 10s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.wish-hero-word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.15rem;
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  background: linear-gradient(92deg, #9e2a2b 0%, #c83e2b 48%, #b85d0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.dark .wish-hero-stamp {
+  border-color: #f08c8c;
+  background: rgba(240, 140, 140, 0.12);
+}
+
+html.dark .wish-hero-word {
+  background: linear-gradient(92deg, #ff9e9e 0%, #ffc078 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes wishHeroRoll {
+  0%, 18% { transform: translateY(0); }
+  25%, 43% { transform: translateY(-2.15rem); }
+  50%, 68% { transform: translateY(-4.3rem); }
+  75%, 93% { transform: translateY(-6.45rem); }
+  100% { transform: translateY(-8.6rem); }
+}
+
+@keyframes wishHeroBreath {
+  0%, 100% { transform: rotate(-1.6deg) scale(1); box-shadow: 0 2px 10px rgba(158, 42, 43, 0.12); }
+  50% { transform: rotate(-1.1deg) scale(1.035); box-shadow: 0 4px 16px rgba(158, 42, 43, 0.22); }
+}
+
+@keyframes wishHeroBurst {
+  0% { transform: rotate(-1.6deg) scale(1); }
+  45% { transform: rotate(1.5deg) scale(1.16); box-shadow: 0 6px 20px rgba(158, 42, 43, 0.34); }
+  100% { transform: rotate(-1.6deg) scale(1); }
+}
+
+.wish-total-pill {
+  display: inline-flex;
+  align-items: baseline;
   gap: 0.42rem;
-  padding: 0.28rem 0.72rem;
-  font-size: 0.76rem;
+  padding: 0.32rem 0.82rem;
+  font-size: 0.78rem;
   color: var(--fg-muted);
   background-color: var(--bg);
-  border: 1px solid var(--border);
+  border: 1px solid rgba(158, 42, 43, 0.32);
   border-radius: 999px;
 }
 
 .wish-total-pill strong {
   font-family: var(--font-mono);
-  font-size: 0.86rem;
+  font-size: 1.18rem;
+  font-weight: 800;
+  line-height: 1;
   color: #9e2a2b;
 }
 
@@ -4030,22 +4109,50 @@ html.dark .wish-total-pill strong {
   letter-spacing: 0.04em;
 }
 
+.wish-input-group {
+  display: inline-flex;
+  align-items: stretch;
+  flex: 1 1 320px;
+  min-width: 230px;
+  max-width: 440px;
+}
+
 .wish-target-inp {
-  flex: 1 1 240px;
-  min-width: 190px;
-  max-width: 360px;
-  padding: 0.32rem 0.65rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.35rem 0.68rem;
   font-family: inherit;
   font-size: 0.8rem;
   color: var(--fg);
   background-color: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-right: 0;
+  border-radius: 6px 0 0 6px;
 }
 
 .wish-target-inp:focus {
   outline: none;
   border-color: #9e2a2b;
+}
+
+.wish-submit-btn {
+  appearance: none;
+  flex-shrink: 0;
+  padding: 0 0.78rem;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #9e2a2b;
+  border: 1px solid #9e2a2b;
+  border-radius: 0 6px 6px 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.wish-submit-btn:hover {
+  background-color: #822021;
 }
 
 .wish-preset-chips {
@@ -4226,6 +4333,15 @@ html.dark .wish-card-cnt {
   background-color: rgba(158, 42, 43, 0.055);
   border: 1px solid rgba(158, 42, 43, 0.26);
   border-radius: 6px;
+}
+
+.wish-fortune-banner.is-pop {
+  animation: wishBannerPop 0.36s cubic-bezier(0.2, 0.85, 0.3, 1.15);
+}
+
+@keyframes wishBannerPop {
+  0% { opacity: 0.35; transform: translateY(4px) scale(0.99); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .wish-fortune-banner[hidden] {
