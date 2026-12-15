@@ -4375,6 +4375,189 @@ html.dark .wish-card-cnt {
   border-radius: 3px;
 }
 
+/* Private Note Drawer inside Wish Station (Confidential to Dr. Wu) */
+.wish-private-note {
+  margin-top: 0.85rem;
+  padding-top: 0.72rem;
+  border-top: 1px dashed var(--border);
+}
+
+.wish-private-toggle {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--fg-muted);
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+.wish-private-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.wish-private-toggle:hover {
+  color: var(--accent);
+}
+
+.wish-private-toggle-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 500;
+}
+
+.wish-private-toggle-left svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.wish-private-toggle-cta {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0.15rem 0.52rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--bg);
+}
+
+.wish-private-note[open] .wish-private-toggle-cta {
+  border-color: var(--accent);
+}
+
+.wish-private-form {
+  margin-top: 0.75rem;
+  padding: 0.85rem 0.95rem;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.68rem;
+}
+
+.wish-hp-field {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.wish-private-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.68rem;
+}
+
+@media (max-width: 640px) {
+  .wish-private-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wish-private-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.26rem;
+}
+
+.wish-private-col label {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+.wish-private-col input,
+.wish-private-col textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.42rem 0.65rem;
+  font-family: inherit;
+  font-size: 0.81rem;
+  color: var(--fg);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  resize: vertical;
+}
+
+.wish-private-col input:focus,
+.wish-private-col textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.wish-private-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.wish-private-lock {
+  font-size: 0.74rem;
+  color: var(--fg-subtle);
+}
+
+.wish-private-send {
+  appearance: none;
+  padding: 0.38rem 0.95rem;
+  font-family: inherit;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.wish-private-send:hover {
+  opacity: 0.9;
+}
+
+.wish-private-send:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wish-private-status {
+  font-size: 0.78rem;
+  padding: 0.45rem 0.68rem;
+  border-radius: 6px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+}
+
+.wish-private-status.is-ok {
+  color: #1f5f3b;
+  border-color: rgba(31, 95, 59, 0.35);
+  background-color: rgba(31, 95, 59, 0.06);
+}
+
+html.dark .wish-private-status.is-ok {
+  color: #8ce0ad;
+  border-color: rgba(140, 224, 173, 0.35);
+}
+
+.wish-private-status.is-err {
+  color: #9e2a2b;
+  border-color: rgba(158, 42, 43, 0.35);
+}
+
 @media (max-width: 920px) {
   .stools-visual-trio {
     grid-template-columns: 1fr;
