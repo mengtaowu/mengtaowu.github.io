@@ -333,8 +333,8 @@
     const uid = variant === "modal" ? "Modal" : variant === "openings" ? "Openings" : "Inline";
     const total = Number((wishStateCache && wishStateCache.total) ?? 30).toLocaleString();
     const presets = isZh
-      ? ["国家自然科学基金（青基/面上）", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "CCF-A (CVPR / AAAI / IJCAI)", "Comput. Geotechnics", "Eng. Structures", "Geosynthetics Int.", "学位论文盲审全优"]
-      : ["NSFC / RGC Grant", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "CCF-A (CVPR / AAAI / IJCAI)", "Comput. Geotechnics", "Eng. Structures", "Geosynthetics Int.", "Ph.D. / M.Sc. Thesis"];
+      ? ["国家自然科学基金（青基/面上）", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "Comput. Geotechnics", "Eng. Structures", "CCF-A (CVPR / AAAI / IJCAI)", "学位论文盲审全优"]
+      : ["NSFC / RGC Grant", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "Comput. Geotechnics", "Eng. Structures", "CCF-A (CVPR / AAAI / IJCAI)", "Ph.D. / M.Sc. Thesis"];
     const subText = variant === "openings"
       ? (isZh
           ? "欢迎各位同学！输入目标按回车（Enter）或直接点击下方图标沾喜气（实时集气）"
