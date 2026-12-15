@@ -1194,6 +1194,8 @@
   function renderFooter() {
     const footerEl = document.getElementById("siteFooter");
     const isZh = currentLang === "zh";
+    const pageKey = document.body.dataset.page || "about";
+    const hideFooterWishBar = pageKey === "opportunities";
     const webSpan = CFG.links.website
       ? ` · <a class="editorial-link" href="${escapeAttr(CFG.links.website)}" target="_blank" rel="noopener">${escapeAttr(CFG.links.websiteDisplay || "mengtaowu.com")}</a>`
       : "";
@@ -1209,7 +1211,9 @@
       defense: "All-A Defense",
       converge: "Zero-Bug Mesh"
     };
-    const inlineFooterBar = `
+    const inlineFooterBar = hideFooterWishBar
+      ? ""
+      : `
       <div class="footer-wish-bar" data-wish-board="Footer">
         <div class="footer-wish-head">
           <span class="footer-wish-seal">${isZh ? "吉" : "★"}</span>
@@ -2952,8 +2956,6 @@
             <p class="tier-note">${L.note}</p>
           </div>
         </details>
-
-        ${renderWishBoardHtml("inline")}
       </section>
 
       <section class="section" id="calculators" style="scroll-margin-top:5rem;">
@@ -3010,7 +3012,6 @@
     `;
 
     // Mount interactive self-developed calculators
-    wireWishBoardContainer(root);
     loadSeismicTools((ST) => {
       const mountEl = document.getElementById("seismicToolsMount");
       if (ST && mountEl) ST.mount(mountEl, currentLang);
