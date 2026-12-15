@@ -89,9 +89,9 @@ window.SITE_DATA = {
     },
     "metrics": [
       {
-        "value": "60+/20+/90+",
-        "en": "SCI / EI / Total Papers",
-        "zh": "SCI/EI/论文总数"
+        "value": "44 / 60+",
+        "en": "1st/Corr.-Author / SCI Papers",
+        "zh": "一作或通讯 / SCI论文"
       },
       {
         "value": "21",
