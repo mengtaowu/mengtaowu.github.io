@@ -790,7 +790,7 @@
           <nav class="side-links" aria-label="Profiles">
             <a class="side-link" href="mailto:${CFG.links.email}">${ICONS.mail}<span>${CFG.links.email}</span></a>
             ${CFG.links.website ? `<a class="side-link side-link-web" href="${escapeAttr(CFG.links.website)}" target="_blank" rel="noopener">${ICONS.globe}<span class="brand-mark brand-web">mengtaowu<i>.com</i></span></a>` : ""}
-            ${CFG.links.githubIo ? `<a class="side-link side-link-gh" href="${escapeAttr(CFG.links.githubIo)}" target="_blank" rel="noopener">${ICONS.github}<span class="brand-mark brand-gh">mengtaowu<i>.github.io</i></span></a>` : ""}
+            ${(CFG.links.github || CFG.links.githubIo) ? `<a class="side-link side-link-gh" href="${escapeAttr(CFG.links.github || CFG.links.githubIo)}" target="_blank" rel="noopener">${ICONS.github}<span class="brand-mark brand-gh">github.com<i>/mengtaowu</i></span></a>` : ""}
             <a class="side-link" href="${CFG.links.scholar}" target="_blank" rel="noopener"><span class="brand-mark brand-gs"><i>G</i><i>o</i><i>o</i><i>g</i><i>l</i><i>e</i> <b>Scholar</b></span></a>
             <a class="side-link" href="${CFG.links.orcid}" target="_blank" rel="noopener"><span class="brand-mark brand-orcid">ORC<i>iD</i></span></a>
             <a class="side-link" href="${CFG.links.scopus}" target="_blank" rel="noopener"><span class="brand-mark brand-scopus">Scopus</span></a>
@@ -2333,6 +2333,15 @@
             <div class="section-sub" style="margin-top:0.18rem;">${L.calcSub}</div>
           </div>
           <span class="self-dev-pill">${L.calcBadge}</span>
+        </div>
+        <div class="field-link-row" style="margin-top:-0.25rem;margin-bottom:0.85rem;">
+          <span class="field-link-label">${isZh ? "配套开源代码（GitHub）" : "Companion Python Scripts (GitHub)"}</span>
+          <div class="field-links">
+            <a class="field-link" href="https://github.com/mengtaowu/seismic-design-spectra" target="_blank" rel="noopener noreferrer">seismic-design-spectra ↗</a>
+            <a class="field-link" href="https://github.com/mengtaowu/wind-turbine-ssi-impedance" target="_blank" rel="noopener noreferrer">wind-turbine-ssi-impedance ↗</a>
+            <a class="field-link" href="https://github.com/mengtaowu/pile-barrier-bragg-calculator" target="_blank" rel="noopener noreferrer">pile-barrier-bragg-calculator ↗</a>
+            <a class="field-link" href="https://github.com/mengtaowu" target="_blank" rel="noopener noreferrer">@mengtaowu ↗</a>
+          </div>
         </div>
         <div id="seismicToolsMount"></div>
       </section>

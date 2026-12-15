@@ -14,6 +14,8 @@ window.SITE_CONFIG = {
     "email": "mtwu@scu.edu.cn",
     "website": "https://mengtaowu.com",
     "websiteDisplay": "mengtaowu.com",
+    "github": "https://github.com/mengtaowu",
+    "githubDisplay": "github.com/mengtaowu",
     "githubIo": "https://mengtaowu.github.io",
     "githubIoDisplay": "mengtaowu.github.io",
     "scholar": "https://scholar.google.com/citations?user=qBL9R0gAAAAJ&hl=en",
@@ -3211,6 +3213,46 @@ window.SITE_DATA = {
       }
     ],
     "communityPortals": [
+      {
+        "label": {
+          "en": "Group Open-Source Repositories (GitHub @mengtaowu)",
+          "zh": "课题组开源代码与导航仓库（GitHub @mengtaowu）"
+        },
+        "links": [
+          {
+            "name": "seismic-design-spectra (Python)",
+            "url": "https://github.com/mengtaowu/seismic-design-spectra",
+            "desc": {
+              "en": "Zero-dependency Nigam–Jennings SDOF spectra, GB 50011 / ASCE 7-22 / Eurocode 8 design spectra, 1D viscoelastic SH site transfer matrix & Ricker boundary tractions",
+              "zh": "零依赖Nigam–Jennings精确反应谱、中美欧抗震规范设计谱、一维黏弹性层状场地SH波传递矩阵与Ricker人工边界牵引力开源工具包"
+            }
+          },
+          {
+            "name": "wind-turbine-ssi-impedance (Python)",
+            "url": "https://github.com/mengtaowu/wind-turbine-ssi-impedance",
+            "desc": {
+              "en": "Public handbook & code calculator for Gazetas (1991) dynamic foundation impedance, Arany (2017) monopile coupled stiffness, NREL 5-MW SSI shift & DNV-ST-0126 1P/3P check",
+              "zh": "基于公开手册与规范的风电基础动力阻抗（Gazetas 1991）、单桩泥面耦合刚度（Arany 2017）、NREL 5-MW自振频率折减与DNV 1P/3P共振校核速算工具"
+            }
+          },
+          {
+            "name": "pile-barrier-bragg-calculator (Python)",
+            "url": "https://github.com/mengtaowu/pile-barrier-bragg-calculator",
+            "desc": {
+              "en": "Educational & preliminary sizing calculator for periodic wave barriers (pile rows / trenches) via classical Bragg scattering & 1D Kronig–Penney / Bloch–Floquet dispersion",
+              "zh": "周期排桩/隔振沟屏障布拉格隔振带隙、一维Bloch–Floquet复频散与多排插入损失初选速算及教学演示工具"
+            }
+          },
+          {
+            "name": "awesome-earthquake-engineering-ssi (EN / 中文)",
+            "url": "https://github.com/mengtaowu/awesome-earthquake-engineering-ssi",
+            "desc": {
+              "en": "Curated bilingual roadmap of strong-motion waveform centers, 3D wavefield solvers, site-response & SSI frameworks, wind-turbine models & physics-guided AI",
+              "zh": "工程地震、跨尺度波场模拟与土–结构相互作用（SSI）开源数据库与科研程序精选导航（中英双语）"
+            }
+          }
+        ]
+      },
       {
         "label": {
           "en": "Strong-Motion Databases & Waveform Centers",
