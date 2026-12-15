@@ -233,6 +233,15 @@
       .catch(() => {});
   }
 
+  function inferWishKindFromTarget(targetText) {
+    const s = String(targetText || "").toLowerCase();
+    if (!s) return "accept";
+    if (/(基金|青基|面上|立项|重点|优青|杰青|博后|项目|资助|nsfc|rgc|grf|grant|fund)/i.test(s)) return "grant";
+    if (/(盲审|答辩|毕业|学位|上岸|教职|offer|保研|直博|复试|博士|硕士|thesis|defense|dissertation|phd)/i.test(s)) return "defense";
+    if (/(收敛|算例|代码|网格|边界|模拟|仿真|实验|试验|曲线|bug|mesh|converg|fem|sem|specfem|opensees)/i.test(s)) return "converge";
+    return "accept";
+  }
+
   function renderWishBoardHtml(variant) {
     const isZh = currentLang === "zh";
     const uid = variant === "modal" ? "Modal" : variant === "openings" ? "Openings" : "Inline";
@@ -242,11 +251,14 @@
       : ["NSFC / RGC Grant", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "Acta Geotechnica", "Comput. Geotechnics", "Eng. Structures", "Geosynthetics Int.", "Ph.D. / M.Sc. Thesis"];
     const subText = variant === "openings"
       ? (isZh
-          ? "欢迎各位同学！选定心仪期刊、基金或学位盲审目标，直接点击下方图标沾喜气（实时集气）"
-          : "Welcome students & visitors! Pick a journal, grant, or thesis goal and tap an icon card below for good vibes")
+          ? "欢迎各位同学！输入目标按回车（Enter）或直接点击下方图标沾喜气（实时集气）"
+          : "Welcome students & visitors! Type a goal & press Enter, or tap an icon card below for good vibes")
       : (isZh
-          ? "查完期刊分级沾沾喜气：选定目标期刊或基金，直接点击下方图标点亮好运签（实时集气）"
-          : "Pick a target journal or grant and tap an icon card below to claim good peer-review & funding vibes");
+          ? "查完期刊分级沾沾喜气：输入目标按回车（Enter）或点击下方图标点亮好运签"
+          : "Type a target journal/grant & press Enter, or tap an icon card below to claim good vibes");
+    const marqueePhrases = isZh
+      ? ["Accepted!", "吉象立项!", "盲审 5A!", "一投即中!"]
+      : ["Accepted!", "Grant Funded!", "All-A Pass!", "Converged!"];
 
     return `
       <div class="wish-station ${variant === "modal" ? "is-modal" : ""} ${variant === "openings" ? "is-openings" : ""}" data-wish-board="${uid}">
@@ -258,16 +270,26 @@
               <p class="wish-station-sub">${subText}</p>
             </div>
           </div>
-          <div class="wish-total-pill">
-            <span>${isZh ? "已集好运" : "Good Vibes"}</span>
-            <strong data-wish-total>${total}</strong>
+          <div class="wish-head-right">
+            <div class="wish-hero-stamp" data-wish-hero aria-hidden="true">
+              <div class="wish-hero-track">
+                ${marqueePhrases.concat([marqueePhrases[0]]).map((w) => `<span class="wish-hero-word">${w}</span>`).join("")}
+              </div>
+            </div>
+            <div class="wish-total-pill">
+              <span class="wish-total-lbl">${isZh ? "已集好运" : "Good Vibes"}</span>
+              <strong data-wish-total>${total}</strong>
+            </div>
           </div>
         </div>
 
         <div class="wish-target-bar">
           <label class="wish-target-lbl" for="wishTargetInp${uid}">${isZh ? "心愿目标" : "Target"}</label>
-          <input class="wish-target-inp" id="wishTargetInp${uid}" type="text" maxlength="60"
-                 placeholder="${isZh ? "输入或点选右侧心仪目标（如：国自然立项 / EESD / 一投即中）" : "Type or pick a target journal / grant (e.g., EESD, NSFC, Ocean Eng.)"}" />
+          <div class="wish-input-group">
+            <input class="wish-target-inp" id="wishTargetInp${uid}" type="text" maxlength="60" enterkeyhint="send"
+                   placeholder="${isZh ? "输入心仪期刊/基金/心愿，按回车键许愿（如：国自然立项 / EESD）" : "Type journal / grant / wish & press Enter (e.g., EESD, NSFC)"}" />
+            <button class="wish-submit-btn" type="button" data-wish-submit>${isZh ? "许愿 ↵" : "Wish ↵"}</button>
+          </div>
           <div class="wish-preset-chips">
             ${presets.map((p) => `<button class="wish-preset-chip" type="button" data-wish-preset="${escapeAttr(p)}">${escapeAttr(p)}</button>`).join("")}
           </div>
@@ -305,30 +327,30 @@
     boards.forEach((board) => {
       const uid = board.getAttribute("data-wish-board");
       const inp = board.querySelector(`#wishTargetInp${uid}`);
+      const submitBtn = board.querySelector("[data-wish-submit]");
+      const heroEl = board.querySelector("[data-wish-hero]");
       const banner = board.querySelector(`#wishFortune${uid}`);
 
-      board.querySelectorAll("[data-wish-preset]").forEach((chip) => {
-        chip.addEventListener("click", () => {
-          const val = chip.getAttribute("data-wish-preset") || "";
-          if (inp) inp.value = val;
-          board.querySelectorAll("[data-wish-preset]").forEach((c) => c.classList.toggle("active", c === chip));
-        });
-      });
+      function triggerBlessing(kind, sourceCardEl) {
+        const meta = WISH_CARDS_META.find((m) => m.key === kind) || WISH_CARDS_META[0];
+        const cardBtn = sourceCardEl || board.querySelector(`[data-wish-action="${meta.key}"]`);
+        const targetVal = inp ? inp.value.trim() : "";
 
-      board.querySelectorAll("[data-wish-action]").forEach((cardBtn) => {
-        cardBtn.addEventListener("click", () => {
-          const kind = cardBtn.getAttribute("data-wish-action");
-          const meta = WISH_CARDS_META.find((m) => m.key === kind) || WISH_CARDS_META[0];
-          const targetVal = inp ? inp.value.trim() : "";
+        const ownerExcludedNow = Boolean(isOwnerExcluded);
+        if (!ownerExcludedNow) {
+          wishStateCache.total = (wishStateCache.total ?? 30) + 1;
+          if (!wishStateCache.counts) wishStateCache.counts = {};
+          wishStateCache.counts[meta.key] = (wishStateCache.counts[meta.key] || 0) + 1;
+          updateAllWishCountersDom();
+        }
 
-          const ownerExcludedNow = Boolean(isOwnerExcluded);
-          if (!ownerExcludedNow) {
-            wishStateCache.total = (wishStateCache.total ?? 30) + 1;
-            if (!wishStateCache.counts) wishStateCache.counts = {};
-            wishStateCache.counts[kind] = (wishStateCache.counts[kind] || 0) + 1;
-            updateAllWishCountersDom();
-          }
+        if (heroEl) {
+          heroEl.classList.remove("is-burst");
+          void heroEl.offsetWidth;
+          heroEl.classList.add("is-burst");
+        }
 
+        if (cardBtn) {
           cardBtn.classList.remove("just-blessed");
           void cardBtn.offsetWidth;
           cardBtn.classList.add("just-blessed");
@@ -340,33 +362,73 @@
             : (currentLang === "zh" ? `+1 ${meta.stampZh}大吉!` : `+1 ${meta.stampEn}!`);
           cardBtn.appendChild(floatEl);
           setTimeout(() => { if (floatEl.parentNode) floatEl.parentNode.removeChild(floatEl); }, 1150);
+        }
 
-          if (banner) {
-            const pool = currentLang === "zh" ? meta.fortunesZh : meta.fortunesEn;
-            const pick = pool[(wishStateCache.total || 30) % pool.length];
-            const targetPrefix = targetVal
-              ? (currentLang === "zh" ? `🎯 已为「<strong>${escapeAttr(targetVal)}</strong>」锁定好运 · ` : `🎯 Locked in for <strong>${escapeAttr(targetVal)}</strong> · `)
-              : "";
-            const rankSuffix = ownerExcludedNow
-              ? (currentLang === "zh" ? `（站长本人预览，不计入点赞总数）` : ` (Owner preview — excluded from count)`)
-              : (currentLang === "zh"
-                  ? `（全站第 <strong>${(wishStateCache.total || 30).toLocaleString()}</strong> 次科研集气）`
-                  : ` (Blessing #<strong>${(wishStateCache.total || 30).toLocaleString()}</strong>)`);
-            banner.innerHTML = `<span class="wish-fortune-seal">${currentLang === "zh" ? meta.stampZh : "★"}</span><span>${targetPrefix}${pick}${rankSuffix}</span>`;
-            banner.hidden = false;
+        if (banner) {
+          const pool = currentLang === "zh" ? meta.fortunesZh : meta.fortunesEn;
+          const seed = (wishStateCache.total || 30) + (targetVal ? targetVal.length : 0);
+          const pick = pool[seed % pool.length];
+          const targetPrefix = targetVal
+            ? (currentLang === "zh" ? `🎯 已为「<strong>${escapeAttr(targetVal)}</strong>」锁定好运 · ` : `🎯 Locked in for <strong>${escapeAttr(targetVal)}</strong> · `)
+            : "";
+          const rankSuffix = ownerExcludedNow
+            ? (currentLang === "zh" ? `（站长本人预览，不计入点赞总数）` : ` (Owner preview — excluded from count)`)
+            : (currentLang === "zh"
+                ? `（全站第 <strong>${(wishStateCache.total || 30).toLocaleString()}</strong> 次科研集气）`
+                : ` (Blessing #<strong>${(wishStateCache.total || 30).toLocaleString()}</strong>)`);
+          banner.innerHTML = `<span class="wish-fortune-seal">${currentLang === "zh" ? meta.stampZh : "★"}</span><span>${targetPrefix}${pick}${rankSuffix}</span>`;
+          banner.hidden = false;
+          banner.classList.remove("is-pop");
+          void banner.offsetWidth;
+          banner.classList.add("is-pop");
+        }
+
+        const qs = new URLSearchParams({ hit: "1", kind: meta.key, target: targetVal });
+        if (ownerExcludedNow) qs.set("owner", "1");
+        fetch(`https://api.mengtaowu.com/wish?${qs.toString()}`, { method: "GET", mode: "cors" })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (d && typeof d.total === "number") {
+              wishStateCache = d;
+              updateAllWishCountersDom();
+            }
+          })
+          .catch(() => {});
+      }
+
+      if (inp) {
+        inp.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" && !ev.isComposing) {
+            ev.preventDefault();
+            const val = inp.value.trim();
+            const inferredKind = inferWishKindFromTarget(val);
+            triggerBlessing(inferredKind, null);
           }
+        });
+      }
 
-          const qs = new URLSearchParams({ hit: "1", kind, target: targetVal });
-          if (ownerExcludedNow) qs.set("owner", "1");
-          fetch(`https://api.mengtaowu.com/wish?${qs.toString()}`, { method: "GET", mode: "cors" })
-            .then((r) => (r.ok ? r.json() : null))
-            .then((d) => {
-              if (d && typeof d.total === "number") {
-                wishStateCache = d;
-                updateAllWishCountersDom();
-              }
-            })
-            .catch(() => {});
+      if (submitBtn) {
+        submitBtn.addEventListener("click", () => {
+          const val = inp ? inp.value.trim() : "";
+          const inferredKind = inferWishKindFromTarget(val);
+          triggerBlessing(inferredKind, null);
+        });
+      }
+
+      board.querySelectorAll("[data-wish-preset]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const val = chip.getAttribute("data-wish-preset") || "";
+          if (inp) inp.value = val;
+          board.querySelectorAll("[data-wish-preset]").forEach((c) => c.classList.toggle("active", c === chip));
+          const inferredKind = inferWishKindFromTarget(val);
+          triggerBlessing(inferredKind, null);
+        });
+      });
+
+      board.querySelectorAll("[data-wish-action]").forEach((cardBtn) => {
+        cardBtn.addEventListener("click", () => {
+          const kind = cardBtn.getAttribute("data-wish-action");
+          triggerBlessing(kind, cardBtn);
         });
       });
     });
