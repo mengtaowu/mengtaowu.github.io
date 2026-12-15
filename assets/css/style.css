@@ -3800,6 +3800,394 @@ html.dark .tier-searchbox-icon, html.dark .tier-searchbox-tag { color: #8fb3e0; 
   background-color: var(--accent-soft);
 }
 
+/* ==========================================================================
+   Academic Good-Vibes & Acceptance Wish Station (Resources + Global Footer)
+   ========================================================================== */
+.footer-right-cluster {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.footer-wish-trigger {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.22rem 0.62rem 0.22rem 0.32rem;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.footer-wish-trigger:hover {
+  color: #9e2a2b;
+  border-color: rgba(158, 42, 43, 0.42);
+  background-color: rgba(158, 42, 43, 0.05);
+}
+
+.footer-wish-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #9e2a2b;
+  border-radius: 4px;
+  line-height: 1;
+}
+
+.footer-wish-num {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: #9e2a2b;
+  background: rgba(158, 42, 43, 0.09);
+  padding: 0.05rem 0.38rem;
+  border-radius: 999px;
+}
+
+html.dark .footer-wish-trigger:hover {
+  color: #f0a8a8;
+  border-color: rgba(240, 168, 168, 0.45);
+}
+
+html.dark .footer-wish-num {
+  color: #f0a8a8;
+  background: rgba(240, 168, 168, 0.14);
+}
+
+.wish-station {
+  margin-top: 1.35rem;
+  padding: 1.15rem 1.25rem;
+  background: linear-gradient(180deg, rgba(253, 251, 247, 0.92) 0%, var(--bg-card) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 10px);
+}
+
+html.dark .wish-station {
+  background: var(--bg-card);
+}
+
+.wish-station.is-modal {
+  margin-top: 0.2rem;
+  border: 0;
+  padding: 0.25rem 0.1rem;
+  background: transparent;
+}
+
+.wish-station-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px dashed var(--border);
+}
+
+.wish-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.68rem;
+}
+
+.wish-seal-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.24rem 0.52rem;
+  margin-top: 0.12rem;
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  background-color: #9e2a2b;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(158, 42, 43, 0.22);
+}
+
+.wish-station-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--heading);
+}
+
+.wish-station-sub {
+  margin: 0.18rem 0 0;
+  font-size: 0.79rem;
+  color: var(--fg-muted);
+}
+
+.wish-total-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.28rem 0.72rem;
+  font-size: 0.76rem;
+  color: var(--fg-muted);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.wish-total-pill strong {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: #9e2a2b;
+}
+
+html.dark .wish-total-pill strong {
+  color: #f0a8a8;
+}
+
+.wish-target-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.48rem 0.65rem;
+  margin: 0.82rem 0 0.92rem;
+}
+
+.wish-target-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--fg-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.wish-target-inp {
+  flex: 1 1 240px;
+  min-width: 190px;
+  max-width: 360px;
+  padding: 0.32rem 0.65rem;
+  font-family: inherit;
+  font-size: 0.8rem;
+  color: var(--fg);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.wish-target-inp:focus {
+  outline: none;
+  border-color: #9e2a2b;
+}
+
+.wish-preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.34rem;
+}
+
+.wish-preset-chip {
+  appearance: none;
+  padding: 0.18rem 0.54rem;
+  font-family: inherit;
+  font-size: 0.73rem;
+  color: var(--fg-muted);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.wish-preset-chip:hover,
+.wish-preset-chip.active {
+  color: #9e2a2b;
+  border-color: rgba(158, 42, 43, 0.48);
+  background-color: rgba(158, 42, 43, 0.07);
+}
+
+html.dark .wish-preset-chip:hover,
+html.dark .wish-preset-chip.active {
+  color: #f0a8a8;
+  border-color: rgba(240, 168, 168, 0.45);
+}
+
+.wish-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.72rem;
+}
+
+@media (max-width: 880px) {
+  .wish-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .wish-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wish-card {
+  position: relative;
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  padding: 0.82rem 0.88rem;
+  font-family: inherit;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.wish-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(158, 42, 43, 0.52);
+  box-shadow: 0 4px 14px rgba(158, 42, 43, 0.08);
+}
+
+.wish-card.just-blessed {
+  border-color: #9e2a2b;
+  box-shadow: 0 0 0 2px rgba(158, 42, 43, 0.16);
+}
+
+.wish-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 0.52rem;
+}
+
+.wish-card-stamp {
+  display: inline-block;
+  padding: 0.12rem 0.42rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #9e2a2b;
+  border: 1.2px solid #9e2a2b;
+  border-radius: 3px;
+  transform: rotate(-3deg);
+}
+
+html.dark .wish-card-stamp {
+  color: #f0a8a8;
+  border-color: #f0a8a8;
+}
+
+.wish-card-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--heading);
+  margin-bottom: 0.2rem;
+}
+
+.wish-card-desc {
+  font-size: 0.74rem;
+  line-height: 1.42;
+  color: var(--fg-muted);
+  margin-bottom: 0.65rem;
+  flex: 1;
+}
+
+.wish-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.48rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.73rem;
+}
+
+.wish-tap-hint {
+  color: var(--fg-subtle);
+  font-weight: 500;
+}
+
+.wish-card:hover .wish-tap-hint {
+  color: #9e2a2b;
+}
+
+html.dark .wish-card:hover .wish-tap-hint {
+  color: #f0a8a8;
+}
+
+.wish-card-cnt {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #9e2a2b;
+}
+
+html.dark .wish-card-cnt {
+  color: #f0a8a8;
+}
+
+.wish-float-plus {
+  position: absolute;
+  right: 0.75rem;
+  top: 0.45rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #9e2a2b;
+  pointer-events: none;
+  animation: wishFloatUp 1s ease-out forwards;
+}
+
+@keyframes wishFloatUp {
+  0% { opacity: 0; transform: translateY(6px) scale(0.92); }
+  20% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-22px) scale(1.04); }
+}
+
+.wish-fortune-banner {
+  margin-top: 0.82rem;
+  padding: 0.58rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.81rem;
+  line-height: 1.5;
+  color: var(--fg);
+  background-color: rgba(158, 42, 43, 0.055);
+  border: 1px solid rgba(158, 42, 43, 0.26);
+  border-radius: 6px;
+}
+
+.wish-fortune-banner[hidden] {
+  display: none !important;
+}
+
+.wish-fortune-seal {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #9e2a2b;
+  border-radius: 3px;
+}
+
 @media (max-width: 920px) {
   .stools-visual-trio {
     grid-template-columns: 1fr;
