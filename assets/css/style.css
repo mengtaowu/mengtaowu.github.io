@@ -3694,6 +3694,112 @@ html.dark .tier-searchbox-icon, html.dark .tier-searchbox-tag { color: #8fb3e0; 
   color: var(--fg-muted);
 }
 
+/* Compact GitHub companion script pills on Resources page */
+.gh-companion-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: -0.35rem 0 0.85rem;
+}
+
+.gh-companion-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+.gh-companion-label svg {
+  width: 13.5px;
+  height: 13.5px;
+  opacity: 0.82;
+}
+
+.gh-companion-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.gh-code-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.66rem;
+  font-size: 0.775rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.gh-code-pill:hover {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+}
+
+/* Homepage & calculator Seismic Waveform Audification controls */
+.themes-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 1rem;
+}
+
+.seismic-audio-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.seismic-audio-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--fg-subtle);
+  margin-right: 0.12rem;
+}
+
+.seismic-audio-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26rem;
+  padding: 0.18rem 0.58rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.seismic-audio-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+}
+
+.seismic-audio-btn.is-playing,
+.stools-audify-btn.is-playing {
+  color: var(--accent);
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
 @media (max-width: 920px) {
   .stools-visual-trio {
     grid-template-columns: 1fr;
