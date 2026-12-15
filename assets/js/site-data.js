@@ -3472,8 +3472,8 @@ window.SITE_DATA = {
         "zh": "研究生招收与本科生科研训练（力学·防灾·人工智能交叉）"
       },
       "text": {
-        "en": "Based in the Department of Civil Engineering at Sichuan University and collaborating closely with research groups at <strong>The University of Hong Kong</strong>, <strong>Tianjin University</strong>, <strong>Tongji University</strong>, the <strong>University of Southern California</strong>, <strong>Texas A&amp;M University</strong>, and <strong>Western University</strong>, the group recruits or co-advises 1–2 graduate students and supervises 1–2 undergraduate innovation or competition teams each year. Interested students are invited to email a CV (with transcripts for graduate applicants) to <a class='editorial-link' href='mailto:mtwu@scu.edu.cn'>mtwu@scu.edu.cn</a>.",
-        "zh": "课题组依托四川大学土木工程系，与<strong>香港大学</strong>、<strong>天津大学</strong>、<strong>同济大学</strong>及<strong>美国南加州大学（USC）</strong>、<strong>德州农工大学（TAMU）</strong>、<strong>加拿大韦仕敦大学（UWO）</strong>等国内外高校研究团队保持密切合作，每年招收或联合指导研究生1–2名，指导大学生创新创业训练项目及学科竞赛1–2项。欢迎发送个人简历（研究生申请请附成绩单）至<a class='editorial-link' href='mailto:mtwu@scu.edu.cn'>mtwu@scu.edu.cn</a>。"
+        "en": "Based in the Department of Civil Engineering at Sichuan University and collaborating closely with research groups at <strong>The University of Hong Kong</strong>, <strong>Tianjin University</strong>, the <strong>University of Southern California</strong>, and the <strong>University of Western Ontario</strong>, the group recruits or co-advises 1–2 graduate students and supervises 1–2 undergraduate innovation or competition teams each year. Interested students are invited to email a CV (with transcripts for graduate applicants) to <a class='editorial-link' href='mailto:mtwu@scu.edu.cn'>mtwu@scu.edu.cn</a>.",
+        "zh": "课题组依托四川大学土木工程系，与<strong>香港大学</strong>、<strong>天津大学</strong>及<strong>美国南加州大学（USC）</strong>、<strong>加拿大西安大略大学（UWO）</strong>等国内外高校研究团队保持密切合作，每年招收或联合指导研究生1–2名，指导大学生创新创业训练项目及学科竞赛1–2项。欢迎发送个人简历（研究生申请请附成绩单）至<a class='editorial-link' href='mailto:mtwu@scu.edu.cn'>mtwu@scu.edu.cn</a>。"
       }
     },
     "tracks": [
