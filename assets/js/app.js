@@ -794,13 +794,21 @@
     if (!venuesObj) return;
     const isZh = currentLang === "zh";
     const jList = (venuesObj.journals || []).map((j) => `<li><em>${escapeAttr(j)}</em></li>`).join("");
+    const domArr = venuesObj.domesticJournals
+      ? (isZh ? venuesObj.domesticJournals.zh : venuesObj.domesticJournals.en) || []
+      : [];
+    const domHtml = domArr.length
+      ? `<div class="reviewer-group-label" style="margin-top:1.1rem;">${isZh ? "国内领军与EI核心期刊" : "Leading Domestic & EI Compendex Journals"}</div>
+         <ul class="reviewer-journal-grid">${domArr.map((d) => `<li>${isZh ? escapeAttr(d) : `<em>${escapeAttr(d)}</em>`}</li>`).join("")}</ul>`
+      : "";
     const cList = (venuesObj.conferences || []).map((c) => `<li><em>${escapeAttr(c)}</em></li>`).join("");
     openAcademicModal({
-      title: isZh ? "长期审稿国际期刊与顶级会议清单" : "Peer-Reviewed International Journals & Conferences",
+      title: isZh ? "长期审稿学术期刊与顶级会议清单" : "Peer-Reviewed Academic Journals & Conferences",
       triggerEl: triggerEl,
       bodyHtml: `
         <div class="reviewer-group-label">${isZh ? `国际SCI学术期刊（${(venuesObj.journals || []).length}本，按首字母排序）` : `International SCI Journals (${(venuesObj.journals || []).length} Venues, Alphabetical)`}</div>
         <ul class="reviewer-journal-grid">${jList}</ul>
+        ${domHtml}
         <div class="reviewer-group-label" style="margin-top:1.1rem;">${isZh ? "人工智能国际顶级会议（CCF-A）" : "International Top-Tier AI Conferences (CCF-A)"}</div>
         <ul class="reviewer-conf-list">${cList}</ul>
       `
@@ -2161,12 +2169,12 @@
             tGm: "方向一·跨尺度波动与地震动",
             tSite: "方向二·复杂地质与岩土震害",
             tSsi: "方向三·陆地地下与海洋工程",
-            rAll: "全部作者身份（95）",
-            rFirst: "一作/通讯*（44）",
+            rAll: "全部作者身份（90+）",
+            rFirst: "一作/通讯*（46）",
             rSecond: "导师一作·本人第二作者（16）",
             rCo: "合作发表（35）",
-            langEnOnly: "仅英文期刊（58）",
-            langAll95: "包含中文期刊论文（95）",
+            langEnOnly: "仅英文期刊（60+）",
+            langAll95: "包含中文期刊论文（90+）",
             searchPlaceholder: "搜索论文题目、期刊或合作者...",
             moreBtn: "更多",
             fullPubsModalTitle: "完整学术论文目录",
@@ -2198,12 +2206,12 @@
             tGm: "Theme I · Wave & Ground Motion",
             tSite: "Theme II · Geo-Environments & Hazards",
             tSsi: "Theme III · Onshore–Offshore Infrastructure",
-            rAll: "All Roles (95)",
-            rFirst: "First / Corr.* (44)",
+            rAll: "All Roles (90+)",
+            rFirst: "First / Corr.* (46)",
             rSecond: "Second Author (Advisor First, 16)",
             rCo: "Co-Authored (35)",
-            langEnOnly: "English Venues Only (58)",
-            langAll95: "Include Chinese-Journal Articles (95)",
+            langEnOnly: "English Venues Only (60+)",
+            langAll95: "Include Chinese-Journal Articles (90+)",
             searchPlaceholder: "Search title, journal, or author...",
             moreBtn: "More",
             fullPubsModalTitle: "Complete Peer-Reviewed Bibliography",
@@ -2582,8 +2590,8 @@
       const countEl = document.getElementById("archiveCount");
       countEl.textContent =
         currentLang === "zh"
-          ? "代表性期刊论文（*为通讯作者；点击右上角“更多”查看全部95篇）"
-          : "Selected journal articles (* corresponding author; click 'More' for the full list)";
+          ? "代表性期刊论文（*为通讯作者；点击右上角“更多”查看全部90+篇）"
+          : "Selected journal articles (* corresponding author; click 'More' for the full 90+ bibliography)";
 
       const groups = new Map();
       if (groupMode === "theme") {

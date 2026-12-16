@@ -81,17 +81,17 @@ window.SITE_DATA = {
       "en": [
         "Dr. Mengtao Wu is an Associate Research Fellow in the Department of Civil Engineering and MOE Key Laboratory of Deep Earth Science and Engineering at Sichuan University. His research focuses on <strong>ground-motion simulation, seismic site effects, and soil–structure interaction</strong>, with applications to <strong>intelligent disaster prevention and mitigation and the seismic resilience of infrastructure</strong>. He earned his Ph.D. in Disaster Prevention and Mitigation Engineering at Tianjin University in 2022 under the supervision of Prof. Jianwen Liang and Prof. Zhenning Ba. He was a postdoctoral fellow with <a class='editorial-link' href='https://junyang.hku.hk/' target='_blank' rel='noopener'>Prof. Jun Yang</a> at The University of Hong Kong (2022–2023) and returned as a visiting scholar in the summers of 2025 and 2026.",
         "He has published over 90 peer-reviewed papers (Scopus H-index 21; 3 ESI Highly Cited Papers including 1 ESI Hot Paper) in journals such as <em>Earthq. Eng. Struct. Dyn.</em>, <em>Geophys. J. Int.</em>, <em>Earthq. Spectra</em>, <em>Acta Geotech.</em>, <em>Eng. Geol.</em>, <em>Comput. Geotech.</em>, <em>Tunn. Undergr. Space Technol.</em>, <em>Eng. Struct.</em>, and <em>Ocean Eng.</em>, and co-authored a monograph published by Science Press. His analytical and multiscale numerical wavefield solutions have been adopted over 20 times as verification benchmarks by international research groups. He is Principal Investigator of 13 national, provincial, university, and industry grants—including the National Natural Science Foundation of China General Program and Young Scientists Fund and the National Postdoctoral Program for Researcher Funding—and Task PI or key member of three NSFC Joint Key and Hong Kong RGC GRF projects, supporting seismic design and risk evaluation for high-altitude mountain wind farms, offshore wind turbines, urban underground transit networks, and urban building clusters.",
-        "Dr. Wu is a member of three committees of the Seismological Society of China (on earthquake early warning and rapid intensity reporting, engineering investigation, and earthquake disaster mitigation for infrastructure) and of the Future Cities and Urban Safety Committee of the China Association for Engineering Construction Standardization. He is a Guest Editor for <em>Sustainability</em> and sits on seven youth editorial boards, including those of <em>Struct. Des. Tall Spec. Build.</em> and <em>J. Eng. Risk</em>. He evaluates grant proposals for the National Natural Science Foundation of China and the Sichuan Provincial Natural Science Foundation, and has reviewed manuscripts for 40 SCI journals as well as AI conferences such as <em>CVPR</em>, <em>AAAI</em>, <em>IJCAI</em>, and <em>ACM MM</em>."
+        "Dr. Wu is a member of three committees of the Seismological Society of China (on earthquake early warning and rapid intensity reporting, engineering investigation, and earthquake disaster mitigation for infrastructure) and of the Future Cities and Urban Safety Committee of the China Association for Engineering Construction Standardization. He is a Guest Editor for <em>Sustainability</em> and sits on seven youth editorial boards, including those of <em>Struct. Des. Tall Spec. Build.</em> and <em>J. Eng. Risk</em>. He evaluates grant proposals for the National Natural Science Foundation of China and the Sichuan Provincial Natural Science Foundation, and has reviewed manuscripts for over 55 international SCI journals, leading domestic EI journals, and AI conferences such as <em>CVPR</em>, <em>AAAI</em>, <em>IJCAI</em>, and <em>ACM MM</em>."
       ],
       "zh": [
         "吴孟桃，工学博士，现任四川大学土木工程系及深地科学与工程教育部重点实验室副研究员。主要从事<strong>面向智能防灾减灾和基础设施抗震的地震动模拟、场地地震效应与土–结构相互作用研究</strong>。2022年获天津大学防灾减灾工程及防护工程专业工学博士学位（导师：梁建文教授、巴振宁教授）。2022–2023年在香港大学土木工程系从事博士后研究，并于2025年、2026年暑期再赴港大访问，与<a class='editorial-link' href='https://junyang.hku.hk/' target='_blank' rel='noopener'>杨峻教授（Jun Yang）</a>合作开展研究。",
         "在<em>Earthq. Eng. Struct. Dyn.</em>、<em>Geophys. J. Int.</em>、<em>Earthq. Spectra</em>、<em>Acta Geotech.</em>、<em>Eng. Geol.</em>、<em>Comput. Geotech.</em>、<em>Tunn. Undergr. Space Technol.</em>、<em>Eng. Struct.</em>、<em>Ocean Eng.</em>等期刊发表学术论文90余篇（Scopus H指数21；入选科睿唯安ESI高被引论文3篇，含ESI热点论文1篇），合著科学出版社专著1部。所发展的解析与多尺度数值波场解答被国内外研究团队作为验证基准采用20余次。主持国家自然科学基金面上项目、青年项目、国家资助博士后研究人员计划等纵横向项目13项，作为任务负责人或主研参与国家自然科学基金联合基金重点项目与香港研究资助局优配研究金项目3项，成果应用于川西高海拔山区风电场、海上风电、城市地下轨道交通及城市建筑群的抗震设计与风险评估。",
-        "现为中国地震学会地震预警与烈度速报、工程勘察、基础设施工程防震减灾三个专委会及中国工程建设标准化协会未来城市与城市安全专委会委员，<em>Sustainability</em>客座编辑，<em>Struct. Des. Tall Spec. Build.</em>、<em>J. Eng. Risk</em>、《工程科学与技术》《地震工程学报》等7种期刊青年编委，以及国家及四川省自然科学基金项目评审专家。长期为40种SCI期刊及<em>CVPR</em>、<em>AAAI</em>、<em>IJCAI</em>、<em>ACM MM</em>等人工智能国际会议审稿。"
+        "现为中国地震学会地震预警与烈度速报、工程勘察、基础设施工程防震减灾三个专委会及中国工程建设标准化协会未来城市与城市安全专委会委员，<em>Sustainability</em>客座编辑，<em>Struct. Des. Tall Spec. Build.</em>、<em>J. Eng. Risk</em>、《工程科学与技术》《地震工程学报》等7种期刊青年编委，以及国家及四川省自然科学基金项目评审专家。长期为55余种国际SCI期刊、国内领军与EI核心期刊及<em>CVPR</em>、<em>AAAI</em>、<em>IJCAI</em>、<em>ACM MM</em>等人工智能国际会议审稿。"
       ]
     },
     "metrics": [
       {
-        "value": "45 / 60+ / 90+",
+        "value": "46 / 60+ / 90+",
         "en": "1st/Corr. · SCI · Total Papers",
         "zh": "一作或通讯 / SCI / 论文总数"
       },
@@ -300,8 +300,8 @@ window.SITE_DATA = {
           "zh": "期刊与会议审稿"
         },
         "text": {
-          "en": "Reviewer for 40 international SCI journals including <em>Geophysical Journal International</em>, <em>Acta Geotechnica</em>, <em>Engineering Geology</em>, <em>Computers and Geotechnics</em>, <em>Engineering Structures</em>, <em>Tunnelling and Underground Space Technology</em>, <em>Ocean Engineering</em>, and <em>Soil Dynamics and Earthquake Engineering</em>, as well as international AI conferences (<em>CVPR</em>, <em>AAAI</em>, <em>IJCAI</em>, <em>ACM MM</em>).",
-          "zh": "长期为<em>Geophysical Journal International</em>、<em>Acta Geotechnica</em>、<em>Engineering Geology</em>、<em>Computers and Geotechnics</em>、<em>Engineering Structures</em>、<em>Tunnelling and Underground Space Technology</em>、<em>Ocean Engineering</em>、<em>Soil Dynamics and Earthquake Engineering</em>等40种SCI期刊及<em>CVPR</em>、<em>AAAI</em>、<em>IJCAI</em>、<em>ACM MM</em>等人工智能国际会议审稿。"
+          "en": "Reviewer for over 55 international SCI journals—including <em>Bulletin of the Seismological Society of America</em>, <em>Geophysical Journal International</em>, <em>Journal of Seismology</em>, <em>Acta Geotechnica</em>, <em>Engineering Geology</em>, <em>Computers and Geotechnics</em>, <em>Engineering Structures</em>, <em>Reliability Engineering &amp; System Safety</em>, <em>Tunnelling and Underground Space Technology</em>, <em>Ocean Engineering</em>, and <em>Soil Dynamics and Earthquake Engineering</em>—as well as leading domestic EI journals and international AI conferences (<em>CVPR</em>, <em>AAAI</em>, <em>IJCAI</em>, <em>ACM MM</em>).",
+          "zh": "长期为<em>Bulletin of the Seismological Society of America</em>、<em>Geophysical Journal International</em>、<em>Journal of Seismology</em>、<em>Acta Geotechnica</em>、<em>Engineering Geology</em>、<em>Computers and Geotechnics</em>、<em>Engineering Structures</em>、<em>Reliability Engineering &amp; System Safety</em>、<em>Tunnelling and Underground Space Technology</em>、<em>Ocean Engineering</em>、<em>Soil Dynamics and Earthquake Engineering</em>等55余种国际SCI期刊，《工程力学》《岩土工程学报》等国内领军与EI核心期刊，以及<em>CVPR</em>、<em>AAAI</em>、<em>IJCAI</em>、<em>ACM MM</em>等人工智能国际会议审稿。"
         },
         "allVenues": {
           "journals": [
@@ -309,9 +309,11 @@ window.SITE_DATA = {
             "Acta Geophysica",
             "Advances in Engineering Software",
             "Applied Mathematical Modelling",
+            "Applied Ocean Research",
             "ASCE Journal of Materials in Civil Engineering",
             "Bulletin of Earthquake Engineering",
             "Bulletin of Engineering Geology and the Environment",
+            "Bulletin of the Seismological Society of America",
             "Case Studies in Construction Materials",
             "Cleaner Engineering and Technology",
             "Computational Particle Mechanics",
@@ -322,30 +324,69 @@ window.SITE_DATA = {
             "Earthquake and Structures",
             "Earthquake Engineering & Structural Dynamics",
             "Earthquake Engineering and Engineering Vibration",
+            "Earthquake Engineering and Resilience",
+            "Earthquake Research Advances",
             "Earthquake Spectra",
             "Engineering Analysis with Boundary Elements",
             "Engineering Geology",
+            "Engineering Science and Technology, an International Journal",
             "Engineering Structures",
+            "Environmental Geotechnics",
+            "European Journal of Environmental and Civil Engineering",
+            "Geomatics, Natural Hazards and Risk",
             "Geophysical Journal International",
+            "Geoscience Letters",
             "Geosynthetics International",
+            "Geotechnical and Geological Engineering",
+            "International Journal of Disaster Risk Science",
             "International Journal of Mechanical Sciences",
             "Journal of Applied Geophysics",
             "Journal of Building Engineering",
             "Journal of Earthquake Engineering",
             "Journal of Rock Mechanics and Geotechnical Engineering",
+            "Journal of Seismology",
             "Journal of Testing and Evaluation",
             "Journal of Vibration and Control",
             "Marine Georesources & Geotechnology",
             "Mechanics of Advanced Materials and Structures",
+            "Natural Hazards Research",
             "Ocean Engineering",
             "Particuology",
+            "Reliability Engineering & System Safety",
             "Renewable Energy",
             "Results in Engineering",
+            "Seismological Research Letters",
             "Soil Dynamics and Earthquake Engineering",
+            "Structures",
             "Tectonophysics",
+            "The Structural Design of Tall and Special Buildings",
+            "Thermal Science and Engineering Progress",
             "Thin-Walled Structures",
+            "Transportation Geotechnics",
             "Tunnelling and Underground Space Technology"
           ],
+          "domesticJournals": {
+            "zh": [
+              "《工程力学》",
+              "《岩土工程学报》",
+              "《岩土力学》",
+              "《振动与冲击》",
+              "《工程科学与技术》",
+              "《东南大学学报（自然科学版 / 英文版）》",
+              "《地震工程与工程振动》",
+              "《地震工程学报》"
+            ],
+            "en": [
+              "Engineering Mechanics (工程力学)",
+              "Chinese Journal of Geotechnical Engineering (岩土工程学报)",
+              "Rock and Soil Mechanics (岩土力学)",
+              "Journal of Vibration and Shock (振动与冲击)",
+              "Advanced Engineering Sciences (工程科学与技术)",
+              "Journal of Southeast University (东南大学学报)",
+              "Earthquake Engineering and Engineering Vibration (Cn., 地震工程与工程振动)",
+              "China Earthquake Engineering Journal (地震工程学报)"
+            ]
+          },
           "conferences": [
             "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
             "AAAI Conference on Artificial Intelligence (AAAI)",
@@ -1039,7 +1080,7 @@ window.SITE_DATA = {
         "zh": "在地球物理、地震工程、岩土力学与基础设施抗震领域发表学术论文90余篇，合著科学出版社专著1部，获授权美国发明专利1件、中国专利14件，登记计算机软件著作权8项。"
       }
     },
-    "totalCount": 95,
+    "totalCount": 97,
     "publicCount": 32,
     "journalWall": [
       {
@@ -1176,11 +1217,11 @@ window.SITE_DATA = {
         "url": "https://www.sciencedirect.com/journal/thin-walled-structures"
       },
       {
-        "slug": "sdtsb",
-        "name": "The Structural Design of Tall and Special Buildings",
-        "filter": "The Structural Design of Tall and Special Buildings",
-        "img": "assets/img/journals/sdtsb.jpg",
-        "url": "https://onlinelibrary.wiley.com/journal/15417808"
+        "slug": "ress",
+        "name": "Reliability Engineering & System Safety",
+        "filter": "Reliability Engineering & System Safety",
+        "img": "assets/img/journals/ress.jpg",
+        "url": "https://www.sciencedirect.com/journal/reliability-engineering-and-system-safety"
       },
       {
         "slug": "gi",
@@ -1901,6 +1942,19 @@ window.SITE_DATA = {
         "doi": "https://doi.org/10.1016/j.soildyn.2026.110191"
       },
       {
+        "id": "wang2026ress",
+        "year": 2026,
+        "theme": "ssi",
+        "role": "first_corr",
+        "lang": "en",
+        "award": "",
+        "title": "Time-domain nonlinear SSSI seismic analysis of nuclear power plants supported by pile foundations considering various incident angles",
+        "authors": "Wang, Y., Wu, M.*, & Yang, J.",
+        "venue": "Reliability Engineering & System Safety",
+        "vol": "268, 112010",
+        "doi": "https://doi.org/10.1016/j.ress.2025.112010"
+      },
+      {
         "id": "su2025engstruct",
         "year": 2025,
         "theme": "ssi",
@@ -2187,6 +2241,19 @@ window.SITE_DATA = {
         "venue": "Geosynthetics International",
         "vol": "32(2), 205-218",
         "doi": "https://doi.org/10.1680/jgein.23.00158"
+      },
+      {
+        "id": "wu2025apor",
+        "year": 2025,
+        "theme": "site",
+        "role": "first_corr",
+        "lang": "en",
+        "award": "",
+        "title": "A unified damping ratio-based model for cyclic mobility simulation of soils and its application to nonlinear site response analysis",
+        "authors": "Wu, M., & Wang, Y.",
+        "venue": "Applied Ocean Research",
+        "vol": "165, 104807",
+        "doi": "https://doi.org/10.1016/j.apor.2025.104807"
       },
       {
         "id": "wu2024jseismol",
