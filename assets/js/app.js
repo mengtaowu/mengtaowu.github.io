@@ -216,13 +216,13 @@
     });
   }
 
-  function syncWishCountsFromCloud() {
-    if (wishFetchedOnce) {
+  function syncWishCountsFromCloud(forceRefresh) {
+    if (wishFetchedOnce && !forceRefresh) {
       updateAllWishCountersDom();
       return;
     }
     wishFetchedOnce = true;
-    fetch("https://api.mengtaowu.com/wish", { method: "GET", mode: "cors" })
+    fetch("https://api.mengtaowu.com/wish", { method: "GET", mode: "cors", cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d && typeof d.total === "number") {
@@ -337,8 +337,8 @@
       : ["NSFC / RGC Grant", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "Comput. Geotechnics", "Eng. Structures", "CCF-A (CVPR / AAAI / IJCAI)", "Ph.D. / M.Sc. Thesis"];
     const subText = variant === "openings"
       ? (isZh
-          ? "欢迎各位同学！输入目标按回车（Enter）或直接点击下方图标沾喜气（实时集气）"
-          : "Welcome students & visitors! Type a goal & press Enter, or tap an icon card below for good vibes")
+          ? "欢迎来访的各位老师、同行与同学！输入心愿按回车（Enter）或直接点击下方图标沾喜气（实时集气）"
+          : "Welcome colleagues, faculty, students & visitors! Type a wish & press Enter, or tap an icon card below for good vibes")
       : (isZh
           ? "查完期刊分级沾沾喜气：输入目标按回车（Enter）或点击下方图标点亮好运签"
           : "Type a target journal/grant & press Enter, or tap an icon card below to claim good vibes");
@@ -403,7 +403,7 @@
 
         <div class="wish-fortune-banner" id="wishFortune${uid}" aria-live="polite" hidden></div>
 
-        <details class="wish-private-note" data-private-drawer>
+        <details class="wish-private-note"${variant === "openings" ? ' id="privateNote" style="scroll-margin-top:5.5rem;"' : ""} data-private-drawer>
           <summary class="wish-private-toggle">
             <span class="wish-private-toggle-left">
               ${ICONS.mail}
@@ -470,7 +470,9 @@
         const meta = WISH_CARDS_META.find((m) => m.key === resolvedKind) || WISH_CARDS_META[0];
         const cardBtn = sourceCardEl || board.querySelector(`[data-wish-action="${meta.key}"]`);
 
-        const ownerExcludedNow = Boolean(isOwnerExcluded);
+        const ownerExcludedNow = (() => {
+          try { return localStorage.getItem(OWNER_STORE_KEY) === "1"; } catch (e) { return false; }
+        })();
         if (!ownerExcludedNow) {
           wishStateCache.total = (wishStateCache.total ?? 30) + 1;
           if (!wishStateCache.counts) wishStateCache.counts = {};
@@ -529,7 +531,13 @@
         const safeCloudTarget = easter ? easter.kind : targetVal.slice(0, 40);
         const qs = new URLSearchParams({ hit: "1", kind: meta.key, target: safeCloudTarget });
         if (ownerExcludedNow) qs.set("owner", "1");
-        fetch(`https://api.mengtaowu.com/wish?${qs.toString()}`, { method: "GET", mode: "cors" })
+        fetch(`https://api.mengtaowu.com/wish?${qs.toString()}`, {
+          method: "POST",
+          mode: "cors",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ hit: 1, kind: meta.key, target: safeCloudTarget, owner: ownerExcludedNow ? 1 : 0 })
+        })
           .then((r) => (r.ok ? r.json() : null))
           .then((d) => {
             if (d && typeof d.total === "number") {
@@ -576,8 +584,23 @@
         });
       });
 
+      const pDrawer = board.querySelector("[data-private-drawer]");
       const pForm = board.querySelector("[data-private-form]");
       const pStatus = board.querySelector("[data-private-status]");
+      if (pDrawer && uid === "Openings") {
+        const autoOpenPrivateNote = () => {
+          if (window.location.hash === "#privateNote") {
+            pDrawer.open = true;
+            setTimeout(() => {
+              pDrawer.scrollIntoView({ behavior: "smooth", block: "center" });
+              const msgBox = pForm && pForm.querySelector("textarea[name='message']");
+              if (msgBox) msgBox.focus({ preventScroll: true });
+            }, 80);
+          }
+        };
+        autoOpenPrivateNote();
+        window.addEventListener("hashchange", autoOpenPrivateNote);
+      }
       if (pForm && pStatus) {
         pForm.addEventListener("submit", (ev) => {
           ev.preventDefault();
@@ -2874,7 +2897,7 @@
           chipPortals: "数据库与开源程序导航",
           calcTitle: "地震工程、波动力学与风电结构在线计算工具（自主开发）",
           calcBadge: "SELF-DEVELOPED",
-          calcSub: "9项工具均在浏览器本地运行并支持导出原始数据，涵盖反应谱与调幅、多格式强震动互转与滤波旋转、Ricker子波生成、规范设计谱、一维场地传递函数、风机SSI与1P/3P共振、震源沙滩球、FK/谱元/有限元多坐标系转换，以及弹性波模量、阻尼Q/αβ与网格边界",
+          calcSub: '9项工具均在浏览器本地运行并支持导出原始数据，涵盖反应谱与调幅、多格式强震动互转与滤波旋转、Ricker子波生成、规范设计谱、一维场地传递函数、风机SSI与1P/3P共振、震源沙滩球、FK/谱元/有限元多坐标系转换，以及弹性波模量、阻尼Q/αβ与网格边界（工具集不定期持续更新；如有新工具或功能需求，欢迎<a class="editorial-link" href="opportunities.html?lang=zh#privateNote">点此给我私密留言 →</a>）',
           portalsTitle: "强震动数据库、经典开源程序与风电/AI防灾导航",
           portalsSub: "涵盖全球强震动数据库、朱露培教授gCAP反演程序包、H.-H. Tsang教授国际岩土隔震网络（GSI）、NREL风电基准模型、物理引导AI及SeisMan开源手册",
           fieldRow: "按领域快捷浏览",
@@ -2897,6 +2920,7 @@
           defSummary: "查看四川大学期刊分级定义（A–E）与数据来源说明",
           qTitle: "川大期刊分级与分区检索",
           qSub: "9,185本期刊 · 川大A–E分级 × 中科院/新锐/JCR分区",
+          casRuleNote: "认定说明：依据四川大学期刊分级参考方案及相关评审执行规则，中科院期刊分区（升级版）大类 1 区期刊均按川大 B 类期刊认定（含原目录列为 C/D/E 类或未收录、但发表当年进入中科院大类 1 区的期刊）。",
           ph: "输入刊名、简称或ISSN，例如Engineering Geology或0013-7952",
           searchTag: "期刊检索",
           kbdHint: "按/键快速定位搜索框",
@@ -2912,11 +2936,11 @@
           none: "未找到符合条件的期刊。",
           loading: "正在检索云端期刊库…",
           journals: "本",
-          note: "数据来源：四川大学图书馆期刊分级查询系统（高质量科技期刊及学术会议分级参考方案，暂行，2022版，截至2026年12月仍在执行）；中科院分区为2025年升级版大类分区（含Top期刊标记），新锐分区为2026年版大类分区，JCR影响因子与分区为2025年版（多类别取最优分区），均按ISSN关联，整理自开源数据集hitfyd/ShowJCR（GPL-3.0）。仅供参考，以各官方查询系统为准。",
+          note: "数据来源：四川大学图书馆期刊分级查询系统（高质量科技期刊及学术会议分级参考方案，暂行，2022版，截至2026年12月仍在执行；依据学校分级方案附件1及就高执行规则，中科院升级版大类1区期刊均按川大B类认定）；中科院分区为2025年升级版大类分区（含Top期刊标记），新锐分区为2026年版大类分区，JCR影响因子与分区为2025年版（多类别取最优分区），均按ISSN关联，整理自开源数据集hitfyd/ShowJCR（GPL-3.0）。仅供参考，以各官方查询系统为准。",
           defs: [
             ["A", "业界公认的具有特别重大影响力的国际顶级期刊，如Science、Nature、Cell（均为正刊）。"],
             ["A-", "业界公认的具有重大影响力的国际顶级期刊，如Nature、Science系列期刊、数学四大期刊等。"],
-            ["B", "具有重要影响力的国际顶级期刊，如中科院期刊分区大类1区（约学科前5%）期刊；及具有重要国际影响力的国内领军期刊。"],
+            ["B", "具有重要影响力的国际顶级期刊，如中科院期刊分区（升级版）大类1区（约学科前5%）期刊（发表当年进入中科院大类1区的期刊均按川大B类就高认定）；及具有重要国际影响力的国内领军期刊。"],
             ["C", "具有较重要影响力的国际重要期刊，如中科院期刊分区大类2区（约学科前5%–20%）期刊。"],
             ["D", "具有较大影响力的重要期刊，如中科院期刊分区大类3区（约学科前20%–50%）期刊。"],
             ["E", "具有一定国际影响力的重要期刊，如中科院期刊分区大类4区（约学科50%–100%）期刊。"]
@@ -2931,7 +2955,7 @@
           chipPortals: "Databases & Open-Source",
           calcTitle: "Self-Developed Earthquake, Wave-Mechanics & Wind-Turbine Calculators",
           calcBadge: "SELF-DEVELOPED",
-          calcSub: "9 browser-native engineering solvers with raw CSV/solver export · Response spectra · Multi-format record converter & 3C rotation · Ricker wavelet · GB 50011 / ASCE 7 · 1D site transfer · Wind-turbine SSI · Source beachball · FK/SEM/FEM coordinates · Wave moduli, Q/Rayleigh damping & boundary",
+          calcSub: '9 browser-native engineering solvers with raw CSV/solver export · Response spectra · Multi-format record converter & 3C rotation · Ricker wavelet · GB 50011 / ASCE 7 · 1D site transfer · Wind-turbine SSI · Source beachball · FK/SEM/FEM coordinates · Wave moduli, Q/Rayleigh damping & boundary (Updated periodically — new tool or feature requests are welcome via <a class="editorial-link" href="opportunities.html#privateNote">Private Note →</a>)',
           portalsTitle: "Strong-Motion Databases, Classic Solvers & Wind / AI-for-Hazard Toolkits",
           portalsSub: "Global strong-motion databases, Prof. Lupei Zhu's gCAP packages, Prof. H.-H. Tsang's GSI Global Network, NREL/IEA wind-turbine models, physics-guided AI & Seismo-Learn manuals",
           fieldRow: "Browse by field",
@@ -2954,6 +2978,7 @@
           defSummary: "View SCU Tier Definitions (A–E) & Data Provenance Notes",
           qTitle: "Journal Tiers & Quartile Query",
           qSub: "9,185 journals · SCU A–E grading × CAS / Xinrui / JCR quartiles",
+          casRuleNote: "Recognition rule: Under Sichuan University's journal grading scheme and evaluation guidelines, all CAS Upgraded Edition Major-Category Zone 1 journals are recognized as equivalent to SCU Tier B (including baseline Tier C/D/E or newly indexed journals entering CAS Major-Category Zone 1 in the publication year).",
           ph: "Title, abbreviation, or ISSN, e.g. Engineering Geology or 0013-7952",
           searchTag: "Search",
           kbdHint: "Press / to jump to the search box",
@@ -2969,11 +2994,11 @@
           none: "No journals match the current query.",
           loading: "Querying cloud journal index…",
           journals: "journals",
-          note: "Sources: Sichuan University Library journal grading system (Provisional Reference Scheme for High-Quality Scientific Journals and Academic Conferences, 2022 edition, in force as of December 2026). CAS zones are the 2025 upgraded-edition major-category zones (with the Top-journal flag), Xinrui zones are the 2026 major-category zones, and JCR impact factors and quartiles are the 2025 edition (best quartile across categories), all joined by ISSN from the open dataset hitfyd/ShowJCR (GPL-3.0). For reference only; the official systems prevail.",
+          note: "Sources: Sichuan University Library journal grading system (Provisional Reference Scheme for High-Quality Scientific Journals and Academic Conferences, 2022 edition, in force as of December 2026; under Attachment 1 and school evaluation rules, all CAS Upgraded Major-Category Zone 1 journals are recognized as SCU Tier B). CAS zones are the 2025 upgraded-edition major-category zones (with the Top-journal flag), Xinrui zones are the 2026 major-category zones, and JCR impact factors and quartiles are the 2025 edition (best quartile across categories), all joined by ISSN from the open dataset hitfyd/ShowJCR (GPL-3.0). For reference only; the official systems prevail.",
           defs: [
             ["A", "Internationally recognized top journals of exceptional influence, e.g., Science, Nature, and Cell (main journals)."],
             ["A-", "Internationally recognized top journals of major influence, e.g., the Nature and Science families and the four leading mathematics journals."],
-            ["B", "Top journals of important influence, e.g., Zone 1 of the CAS journal ranking (about the top 5% of a field), and leading domestic journals with international impact."],
+            ["B", "Top journals of important influence, e.g., Major-Category Zone 1 of the CAS Upgraded journal ranking (about the top 5% of a field; all CAS Major-Category Zone 1 journals are recognized as SCU Tier B), and leading domestic journals with international impact."],
             ["C", "Important international journals, e.g., CAS Zone 2 (about the top 5%–20%)."],
             ["D", "Journals of considerable influence, e.g., CAS Zone 3 (about the top 20%–50%)."],
             ["E", "Journals with some international influence, e.g., CAS Zone 4 (about 50%–100%)."]
@@ -3007,7 +3032,8 @@
             <button class="field-link" id="aiListBtn" type="button">${L.aiLink} →</button>
           </div>
         </div>
-        <label class="tier-searchbox" for="tierSearch" style="margin-top:0.95rem;">
+        <p class="tier-note" style="margin:0.55rem 0 0 0;">${L.casRuleNote}</p>
+        <label class="tier-searchbox" for="tierSearch" style="margin-top:0.8rem;">
           <svg class="tier-searchbox-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <span class="tier-searchbox-tag">${L.searchTag}</span>
           <input class="tier-search" id="tierSearch" type="search" autocomplete="off" spellcheck="false" placeholder="${escapeAttr(L.ph)}" />
@@ -3215,7 +3241,7 @@
               subtitle: L.fieldSub(fr.length, CN_EI_JOURNALS.length),
               wide: true,
               triggerEl: fieldBtn,
-              bodyHtml: (groups || `<p class="tier-note">${L.none}</p>`) + cnEiBlock
+              bodyHtml: `<p class="tier-note" style="margin:0 0 0.85rem 0;">${L.casRuleNote}</p>` + (groups || `<p class="tier-note">${L.none}</p>`) + cnEiBlock
             });
           });
         });

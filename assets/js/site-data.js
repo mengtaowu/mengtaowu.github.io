@@ -3483,8 +3483,8 @@ window.SITE_DATA = {
           "zh": "研究生培养（土木工程/防灾减灾工程/土木水利）"
         },
         "desc": {
-          "en": "Applicants with backgrounds in civil, geotechnical, or structural engineering, solid/computational mechanics, geophysics, or applied mathematics are encouraged to get in touch.",
-          "zh": "欢迎土木、岩土、结构、工程力学、地球物理或应用数学背景的推免及统考学生联系。"
+          "en": "Applicants with backgrounds in geotechnical, structural, or disaster-prevention engineering, mechanics, or geophysics are warmly encouraged to get in touch.",
+          "zh": "欢迎岩土、结构、防灾、力学、地球物理等背景的推免及统考学生联系。"
         },
         "bullets": {
           "en": [
