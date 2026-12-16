@@ -102,7 +102,7 @@
       stampEn: "ACCEPT",
       titleZh: "顶刊论文 · Accepted!",
       titleEn: "Manuscript Accepted!",
-      subZh: "审稿人心情愉悦 · Minor Revision 直接录用",
+      subZh: "审稿人心情愉悦 · Minor Revision直接录用",
       subEn: "Constructive reviewers · Direct acceptance",
       svg: `<svg viewBox="0 0 56 56" width="38" height="38" fill="none" aria-hidden="true">
               <rect x="9" y="6" width="32" height="42" rx="3.5" fill="#FDFBF7" stroke="#9E2A2B" stroke-width="1.6"/>
@@ -112,8 +112,8 @@
             </svg>`,
       fortunesZh: [
         "【上上签 · 顶刊录用】Congratulations! Your paper has been accepted for publication — 零大修直通车！",
-        "【柿柿如意 · 全员正面】Reviewer #1 & #2 一致好评：Well-written and physically rigorous, Recommend Accept!",
-        "【光速过审】Editor Decision: Accept As Is！排版校样一气呵成，早日 Online 见刊！"
+        "【柿柿如意 · 全员正面】Reviewer #1 & #2一致好评：Well-written and physically rigorous, Recommend Accept!",
+        "【光速过审】Editor Decision: Accept As Is！排版校样一气呵成，早日Online见刊！"
       ],
       fortunesEn: [
         "Congratulations! Your manuscript has been accepted for publication — Reviewer #2 loved the physics!",
@@ -142,7 +142,7 @@
               <path d="M24 23.2l-2.3.9 2.2.8" fill="#C26B0F"/>
             </svg>`,
       fortunesZh: [
-        "【基金立项 · 马上中标】国家自然科学基金 / 省部级基金 / 博后基金 —— 函评全 A，会评全票立项！",
+        "【基金立项 · 马上中标】国家自然科学基金 / 省部级基金 / 博后基金 —— 函评全A，会评全票立项！",
         "【本子必中】科学问题凝练精准，创新点直击评委心坎，今年科研经费直接拉满！",
         "【逢评必过】青年基金、面上项目、重点项目一路绿灯，立项通知书如期而至！"
       ],
@@ -158,7 +158,7 @@
       stampEn: "PASS",
       titleZh: "盲审全优 · 顺利上岸",
       titleEn: "All-A Thesis & Smooth Defense",
-      subZh: "心软的盲审专家 · 答辩秒过 · 理想教职 Offer",
+      subZh: "心软的盲审专家 · 答辩秒过 · 理想教职Offer",
       subEn: "glowing external reviews · dream offer unlocked",
       svg: `<svg viewBox="0 0 56 56" width="38" height="38" fill="none" aria-hidden="true">
               <path d="M28 13 8 22.5 28 32l20-9.5L28 13Z" fill="#EAEFF5" stroke="#23496D" stroke-width="1.6" stroke-linejoin="round"/>
@@ -167,7 +167,7 @@
               <circle cx="44.5" cy="38" r="2" fill="#C26B0F"/>
             </svg>`,
       fortunesZh: [
-        "【盲审全优】遇到神仙心软盲审专家，全优“同意答辩”，毕业授位与心仪 Offer 双丰收！",
+        "【盲审全优】遇到神仙心软盲审专家，全优“同意答辩”，毕业授位与心仪Offer双丰收！",
         "【一战上岸】大论文逻辑丝滑，答辩委员会一致高度评价，前程似锦！",
         "【事事稳妥】开题、中期、盲审、答辩、入职一路畅通无阻！"
       ],
@@ -255,7 +255,7 @@
         sealZh: "良缘",
         sealEn: "LOVE",
         fortunesZh: [
-          "【天赐良缘 · 同频共振】根据土–结构相互作用原理，你与心仪对象的固有频率已完美匹配——爱情与顶刊今年双双 Accepted！",
+          "【天赐良缘 · 同频共振】根据土–结构相互作用原理，你与心仪对象的固有频率已完美匹配——爱情与顶刊今年双双Accepted！",
           "【桃花满枝 · 双向奔赴】零相位差同频共振！不仅审稿人对你温柔以待，那个对的人也正在向你加速传播而来！"
         ],
         fortunesEn: [
@@ -273,7 +273,7 @@
         sealEn: "BONUS",
         fortunesZh: [
           "【国奖加身 · 钱包鼓鼓】科研绩效与奖学金双双如近断层脉冲般强势放大，账户余额单调递增不发散！",
-          "【财源广进 · 经费充沛】奖学金、劳务费与心仪高薪 Offer 全面丰收！"
+          "【财源广进 · 经费充沛】奖学金、劳务费与心仪高薪Offer全面丰收！"
         ],
         fortunesEn: [
           "Peak Amplification! Scholarships, stipends, and dream offers scaling monotonically upward!",
@@ -343,7 +343,7 @@
           ? "查完期刊分级沾沾喜气：输入目标按回车（Enter）或点击下方图标点亮好运签"
           : "Type a target journal/grant & press Enter, or tap an icon card below to claim good vibes");
     const marqueePhrases = isZh
-      ? ["Accepted!", "基金立项!", "盲审 5A!", "一投即中!"]
+      ? ["Accepted!", "基金立项!", "盲审5A!", "一投即中!"]
       : ["Accepted!", "Grant Funded!", "All-A Pass!", "Converged!"];
 
     return `
@@ -352,7 +352,7 @@
           <div class="wish-title-group">
             <span class="wish-seal-badge">${isZh ? "科研锦鲤" : "GOOD VIBES"}</span>
             <div>
-              <h3 class="wish-station-title">${isZh ? "接论文 Accepted · 基金指定立项 · 盲审全优祈福站" : "Academic Good-Vibes & Acceptance Station"}</h3>
+              <h3 class="wish-station-title">${isZh ? "接论文Accepted · 基金指定立项 · 盲审全优祈福站" : "Academic Good-Vibes & Acceptance Station"}</h3>
               <p class="wish-station-sub">${subText}</p>
             </div>
           </div>
@@ -425,7 +425,7 @@
             </div>
             <div class="wish-private-col">
               <label>${isZh ? "私密留言内容（科研交流、大创/保研/读博咨询、工具建议或悄悄话）" : "Message (Research inquiry, prospective student note, feedback, etc.)"}</label>
-              <textarea name="message" rows="3" maxlength="800" required placeholder="${isZh ? "写下想对吴老师说的话（最多 800 字）…" : "Write your private message to Dr. Wu (up to 800 characters)…"}"></textarea>
+              <textarea name="message" rows="3" maxlength="800" required placeholder="${isZh ? "写下想对吴老师说的话（最多800字）…" : "Write your private message to Dr. Wu (up to 800 characters)…"}"></textarea>
             </div>
             <div class="wish-private-foot" style="justify-content:flex-end;">
               <button class="wish-private-send" type="submit">${isZh ? "私密发送 →" : "Send Privately →"}</button>
@@ -518,7 +518,7 @@
           const rankSuffix = ownerExcludedNow
             ? (currentLang === "zh" ? `（站长本人预览，不计入点赞总数）` : ` (Owner preview — excluded from count)`)
             : (currentLang === "zh"
-                ? `（全站第 <strong>${(wishStateCache.total || 30).toLocaleString()}</strong> 次科研集气）`
+                ? `（全站第<strong>${(wishStateCache.total || 30).toLocaleString()}</strong>次科研集气）`
                 : ` (Blessing #<strong>${(wishStateCache.total || 30).toLocaleString()}</strong>)`);
           banner.innerHTML = `<span class="wish-fortune-seal">${sealTxt}</span><span>${targetPrefix}${pick}${rankSuffix}</span>`;
           banner.hidden = false;
@@ -636,14 +636,14 @@
               } else {
                 pStatus.className = "wish-private-status is-err";
                 pStatus.textContent = currentLang === "zh"
-                  ? "投递频繁或网络繁忙，请稍后再试，或直接发邮件至 mtwu@scu.edu.cn。"
+                  ? "投递频繁或网络繁忙，请稍后再试，或直接发邮件至mtwu@scu.edu.cn。"
                   : "Rate limit or network error — please try again later or email mtwu@scu.edu.cn.";
               }
             })
             .catch(() => {
               pStatus.className = "wish-private-status is-err";
               pStatus.textContent = currentLang === "zh"
-                ? "网络异常，请直接发送邮件至 mtwu@scu.edu.cn。"
+                ? "网络异常，请直接发送邮件至mtwu@scu.edu.cn。"
                 : "Network error — please email mtwu@scu.edu.cn directly.";
             })
             .finally(() => {
@@ -657,8 +657,8 @@
   function openAcademicWishModal(triggerEl) {
     const isZh = currentLang === "zh";
     openAcademicModal({
-      title: isZh ? "科研锦鲤 · 接论文 Accepted 与基金立项好运" : "Academic Good-Vibes · Manifest Acceptance & Funding",
-      subtitle: isZh ? "愿世上再无刁难的审稿人，投出的论文早日 Accept，申报的基金一击必中！" : "May Reviewer #2 be kind, your manuscripts be accepted, and your grants be funded!",
+      title: isZh ? "科研锦鲤 · 接论文Accepted与基金立项好运" : "Academic Good-Vibes · Manifest Acceptance & Funding",
+      subtitle: isZh ? "愿世上再无刁难的审稿人，投出的论文早日Accept，申报的基金一击必中！" : "May Reviewer #2 be kind, your manuscripts be accepted, and your grants be funded!",
       wide: true,
       triggerEl: triggerEl,
       bodyHtml: renderWishBoardHtml("modal"),
@@ -1307,7 +1307,7 @@
       ? ` · <a class="editorial-link" href="${escapeAttr(CFG.links.website)}" target="_blank" rel="noopener">${escapeAttr(CFG.links.websiteDisplay || "mengtaowu.com")}</a>`
       : "";
     const footerLabelsZh = {
-      accept: "论文 Accepted",
+      accept: "论文Accepted",
       grant: "基金立项",
       defense: "盲审全优",
       converge: "算例收敛"
@@ -2170,7 +2170,7 @@
             searchPlaceholder: "搜索论文题目、期刊或合作者...",
             moreBtn: "更多",
             fullPubsModalTitle: "完整学术论文目录",
-            fullPubsModalSub: "支持按作者身份与关键词检索 · 点击“引用”可复制多格式引文或导出 BibTeX / EndNote / RIS（* 通讯作者）",
+            fullPubsModalSub: "支持按作者身份与关键词检索 · 点击“引用”可复制多格式引文或导出BibTeX / EndNote / RIS（*通讯作者）",
             dataTitle: "论文伴随数据与可复现代码",
             dataModalTitle: "论文伴随数据与可复现代码清单",
             reqBtn: "邮件申请获取",
@@ -2840,7 +2840,7 @@
   function loadSeismicTools(cb) {
     if (window.SEISMIC_TOOLS) return cb(window.SEISMIC_TOOLS);
     const sc = document.createElement("script");
-    sc.src = "assets/js/seismic-tools.js?v=20261215c";
+    sc.src = "assets/js/seismic-tools.js?v=20261216g";
     sc.onload = () => cb(window.SEISMIC_TOOLS);
     sc.onerror = () => cb(null);
     document.head.appendChild(sc);
@@ -2904,8 +2904,8 @@
           fieldLink: "地震、土木、力学与水利相关期刊分级",
           fieldSub: (n, m) => `川大分级期刊${n}本（按B→C→D→E排列）· 另附相关中文EI源刊${m}本（川大不分级）`,
           fieldTh: ["期刊", "中科院2025", "新锐2026", "JCR 2025"],
-          cnEiTitle: "附：相关中文 EI 收录源刊（川大不分级）",
-          cnEiBadge: "中文 EI",
+          cnEiTitle: "附：相关中文EI收录源刊（川大不分级）",
+          cnEiBadge: "中文EI",
           cnEiNote: "说明：四川大学高质量科技期刊分级参考方案（A–E）主要针对SCI/SSCI国际期刊及少数指定国内领军/重点中文期刊（如上方已列出的《工程科学与技术》[C类]、《中国科学：技术科学/物理学 力学 天文学》[D类]、《建筑结构学报》《水利学报》《力学进展》[E类]，以及地球科学类《地球物理学报》[SCIE/EI，D类]）。其余国内土木、岩土、力学、水利、防灾与交通领域核心中文EI（Compendex）源刊在川大A–E方案中均不单独分级，整理如下供投稿参考。",
           cnEiTh: ["ISSN", "期刊（中英文刊名）", "细分领域", "数据库收录", "川大分级"],
           cnEiStatus: "川大不分级",
@@ -2920,7 +2920,7 @@
           defSummary: "查看四川大学期刊分级定义（A–E）与数据来源说明",
           qTitle: "川大期刊分级与分区检索",
           qSub: "9,185本期刊 · 川大A–E分级 × 中科院/新锐/JCR分区",
-          casRuleNote: "认定说明：依据四川大学期刊分级参考方案及相关评审执行规则，中科院期刊分区（升级版）大类 1 区期刊均按川大 B 类期刊认定（含原目录列为 C/D/E 类或未收录、但发表当年进入中科院大类 1 区的期刊）。",
+          casRuleNote: "认定说明：依据四川大学期刊分级参考方案及相关评审执行规则，中科院期刊分区（升级版）大类1区期刊均按川大B类期刊认定。",
           ph: "输入刊名、简称或ISSN，例如Engineering Geology或0013-7952",
           searchTag: "期刊检索",
           kbdHint: "按/键快速定位搜索框",
@@ -2940,7 +2940,7 @@
           defs: [
             ["A", "业界公认的具有特别重大影响力的国际顶级期刊，如Science、Nature、Cell（均为正刊）。"],
             ["A-", "业界公认的具有重大影响力的国际顶级期刊，如Nature、Science系列期刊、数学四大期刊等。"],
-            ["B", "具有重要影响力的国际顶级期刊，如中科院期刊分区（升级版）大类1区（约学科前5%）期刊（发表当年进入中科院大类1区的期刊均按川大B类就高认定）；及具有重要国际影响力的国内领军期刊。"],
+            ["B", "具有重要影响力的国际顶级期刊，如中科院期刊分区（升级版）大类1区（约学科前5%）期刊；及具有重要国际影响力的国内领军期刊。"],
             ["C", "具有较重要影响力的国际重要期刊，如中科院期刊分区大类2区（约学科前5%–20%）期刊。"],
             ["D", "具有较大影响力的重要期刊，如中科院期刊分区大类3区（约学科前20%–50%）期刊。"],
             ["E", "具有一定国际影响力的重要期刊，如中科院期刊分区大类4区（约学科50%–100%）期刊。"]
@@ -2978,7 +2978,7 @@
           defSummary: "View SCU Tier Definitions (A–E) & Data Provenance Notes",
           qTitle: "Journal Tiers & Quartile Query",
           qSub: "9,185 journals · SCU A–E grading × CAS / Xinrui / JCR quartiles",
-          casRuleNote: "Recognition rule: Under Sichuan University's journal grading scheme and evaluation guidelines, all CAS Upgraded Edition Major-Category Zone 1 journals are recognized as equivalent to SCU Tier B (including baseline Tier C/D/E or newly indexed journals entering CAS Major-Category Zone 1 in the publication year).",
+          casRuleNote: "Recognition rule: Under Sichuan University's journal grading scheme and evaluation guidelines, all CAS Upgraded Edition Major-Category Zone 1 journals are recognized as equivalent to SCU Tier B.",
           ph: "Title, abbreviation, or ISSN, e.g. Engineering Geology or 0013-7952",
           searchTag: "Search",
           kbdHint: "Press / to jump to the search box",
@@ -2998,7 +2998,7 @@
           defs: [
             ["A", "Internationally recognized top journals of exceptional influence, e.g., Science, Nature, and Cell (main journals)."],
             ["A-", "Internationally recognized top journals of major influence, e.g., the Nature and Science families and the four leading mathematics journals."],
-            ["B", "Top journals of important influence, e.g., Major-Category Zone 1 of the CAS Upgraded journal ranking (about the top 5% of a field; all CAS Major-Category Zone 1 journals are recognized as SCU Tier B), and leading domestic journals with international impact."],
+            ["B", "Top journals of important influence, e.g., Major-Category Zone 1 of the CAS Upgraded journal ranking (about the top 5% of a field), and leading domestic journals with international impact."],
             ["C", "Important international journals, e.g., CAS Zone 2 (about the top 5%–20%)."],
             ["D", "Journals of considerable influence, e.g., CAS Zone 3 (about the top 20%–50%)."],
             ["E", "Journals with some international influence, e.g., CAS Zone 4 (about 50%–100%)."]
@@ -3082,7 +3082,7 @@
             <a class="gh-code-pill" href="https://github.com/mengtaowu/seismic-design-spectra" target="_blank" rel="noopener noreferrer">${isZh ? "规范反应谱与一维场地" : "Design Spectra & 1D Site"}</a>
             <a class="gh-code-pill" href="https://github.com/mengtaowu/wind-turbine-ssi-impedance" target="_blank" rel="noopener noreferrer">${isZh ? "风电基础阻抗与SSI" : "Wind-Turbine SSI"}</a>
             <a class="gh-code-pill" href="https://github.com/mengtaowu/pile-barrier-bragg-calculator" target="_blank" rel="noopener noreferrer">${isZh ? "周期排桩布拉格带隙" : "Periodic Pile Bandgap"}</a>
-            <a class="gh-code-pill" href="https://github.com/mengtaowu" target="_blank" rel="noopener noreferrer">${isZh ? "GitHub 主页" : "GitHub Profile"}</a>
+            <a class="gh-code-pill" href="https://github.com/mengtaowu" target="_blank" rel="noopener noreferrer">${isZh ? "GitHub主页" : "GitHub Profile"}</a>
           </div>
         </div>
         <div id="seismicToolsMount"></div>
@@ -3589,11 +3589,11 @@
               <div class="visitor-kpi-grid">
                 <div class="visitor-kpi">
                   <div class="visitor-kpi-val" id="vkpiPv">—</div>
-                  <div class="visitor-kpi-lbl">${zh ? "总浏览量 PV" : "Total Pageviews"}</div>
+                  <div class="visitor-kpi-lbl">${zh ? "总浏览量PV" : "Total Pageviews"}</div>
                 </div>
                 <div class="visitor-kpi">
                   <div class="visitor-kpi-val" id="vkpiUv">—</div>
-                  <div class="visitor-kpi-lbl">${zh ? "独立访客 UV" : "Unique Visitors"}</div>
+                  <div class="visitor-kpi-lbl">${zh ? "独立访客UV" : "Unique Visitors"}</div>
                 </div>
                 <div class="visitor-kpi">
                   <div class="visitor-kpi-val" id="vkpiCountries">—</div>
@@ -3679,7 +3679,7 @@
             <li class="visitor-region-row">
               <div class="visitor-region-head">
                 <span class="visitor-region-name"><span class="visitor-flag">${isoToFlag(r.code)}</span>${escapeAttr(label)}</span>
-                <span class="visitor-region-count">${r.hits} ${zh ? "次" : r.hits === 1 ? "visit" : "visits"}</span>
+                <span class="visitor-region-count">${zh ? `${r.hits}次` : `${r.hits} ${r.hits === 1 ? "visit" : "visits"}`}</span>
               </div>
               <div class="visitor-bar-track"><div class="visitor-bar-fill" style="width:${Math.min(100, pct)}%"></div></div>
             </li>`;

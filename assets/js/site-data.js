@@ -74,8 +74,8 @@ window.SITE_DATA = {
       "zh": "四川大学江安校区建环楼C407室（成都610207）"
     },
     "office": {
-      "en": "Room C407, College of Architecture and Environment, Jiang'an Campus, Sichuan University, Chengdu 610207, China",
-      "zh": "四川省成都市四川大学江安校区建环楼C407室（邮编：610207）"
+      "en": "Room C407, College of Architecture and Environment, Jiang'an Campus, Sichuan University, Chengdu, China",
+      "zh": "四川省成都市四川大学江安校区建环楼C407室"
     },
     "bio": {
       "en": [
