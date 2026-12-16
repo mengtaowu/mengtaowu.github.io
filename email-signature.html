@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Mengtao Wu — Email Signature (Prof. Jun Yang HKU Style)</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", sans-serif;
+    background: #ffffff;
+    color: #111827;
+    max-width: 680px;
+    margin: 36px auto;
+    padding: 0 24px;
+    line-height: 1.55;
+  }
+  h1 { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+  .desc { font-size: 13px; color: #4b5563; margin-bottom: 20px; }
+  .card {
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 18px 22px;
+    background: #ffffff;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #e5e7eb;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  button {
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #111827;
+    background: #ffffff;
+    border: 1px solid #9ca3af;
+    border-radius: 5px;
+    padding: 5px 12px;
+  }
+  button:hover { border-color: #111827; }
+</style>
+</head>
+<body>
+  <h1>Mengtao Wu — 极简纯黑学术邮箱签名</h1>
+  <div class="desc">点击右上角按钮即可一键复制到剪贴板（当前已自动写入您的macOS剪贴板，并同步配置至网易邮箱大师与四川大学网页邮箱）。</div>
+  <div class="card">
+    <div class="head">
+      <span>国际极简无衬线纯黑版（带顶部分割线 · 无职称行 · 无蓝色超链接）</span>
+      <button onclick="copySig(this)">一键复制签名</button>
+    </div>
+    <div id="sigFinal">
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.48; color: #000000;">
+        <hr align="left" style="margin: 8px 0; width: 140px; height: 1px; background-color: #999999; border: none;" />
+        <div>Mengtao Wu, Ph.D.</div>
+        <div>Department of Civil Engineering</div>
+        <div>Sichuan University</div>
+        <div>Web: www.mengtaowu.com</div>
+      </div>
+    </div>
+  </div>
+<script>
+function copySig(btn) {
+  const el = document.getElementById('sigFinal');
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  document.execCommand('copy');
+  sel.removeAllRanges();
+  btn.textContent = '✓ 已复制';
+  setTimeout(() => { btn.textContent = '一键复制签名'; }, 2000);
+}
+</script>
+</body>
+</html>
