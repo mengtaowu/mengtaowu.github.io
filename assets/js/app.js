@@ -798,7 +798,7 @@
       ? (isZh ? venuesObj.domesticJournals.zh : venuesObj.domesticJournals.en) || []
       : [];
     const domHtml = domArr.length
-      ? `<div class="reviewer-group-label" style="margin-top:1.1rem;">${isZh ? "国内领军与EI核心期刊" : "Leading Domestic & EI Compendex Journals"}</div>
+      ? `<div class="reviewer-group-label" style="margin-top:1.1rem;">${isZh ? "国内EI与核心期刊" : "Domestic EI & Core Journals"}</div>
          <ul class="reviewer-journal-grid">${domArr.map((d) => `<li>${isZh ? escapeAttr(d) : `<em>${escapeAttr(d)}</em>`}</li>`).join("")}</ul>`
       : "";
     const cList = (venuesObj.conferences || []).map((c) => `<li><em>${escapeAttr(c)}</em></li>`).join("");
