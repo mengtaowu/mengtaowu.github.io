@@ -248,7 +248,7 @@
       };
     }
     // 2. Romance / finding a partner ("找对象 / 脱单 / 恋爱 / 男朋友 / 女朋友")
-    if (/(对象|脱单|恋爱|男朋友|女朋友|女友|男友|老婆|老公|另一半|姻缘|桃花|结婚|表白|暗恋|crush|girlfriend|boyfriend|love|marry|dating)/i.test(s)) {
+    if (/(对象|脱单|恋爱|男朋友|女朋友|女友|男友|老婆|老公|另一半|姻缘|桃花|结婚|表白|暗恋|crush|girlfriend|boyfriend|love|marry|dating|romance|single)/i.test(s)) {
       return {
         kind: "romance",
         cardKey: "accept",
@@ -260,7 +260,7 @@
         ],
         fortunesEn: [
           "Resonance Unlocked! Natural frequencies matched with zero phase lag — both love and manuscripts Accepted this year!",
-          " Constructive interference ahead: wishing you sweet romance and smooth peer reviews!"
+          "Constructive interference ahead: wishing you sweet romance and smooth peer reviews!"
         ]
       };
     }
@@ -282,7 +282,7 @@
       };
     }
     // 4. Health / hair / sleep / happiness ("不秃头 / 头发 / 睡眠 / 健康 / 减肥 / 开心")
-    if (/(头发|秃|发际线|睡眠|失眠|不熬夜|早睡|健康|身体|不生病|减肥|瘦|开心|快乐|旅游|放假|hair|sleep|health|happy|vacation)/i.test(s)) {
+    if (/(头发|秃|发际线|睡眠|失眠|不熬夜|早睡|健康|身体|不生病|减肥|瘦|开心|快乐|旅游|放假|hair|hairline|sleep|health|happy|vacation)/i.test(s)) {
       return {
         kind: "health",
         cardKey: "converge",
@@ -333,8 +333,8 @@
     const uid = variant === "modal" ? "Modal" : variant === "openings" ? "Openings" : "Inline";
     const total = Number((wishStateCache && wishStateCache.total) ?? 30).toLocaleString();
     const presets = isZh
-      ? ["国家自然科学基金（青基/面上）", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "Comput. Geotechnics", "Eng. Structures", "CCF-A (CVPR / AAAI / IJCAI)", "学位论文盲审全优"]
-      : ["NSFC / RGC Grant", "Earthq. Eng. Struct. Dyn.", "Ocean Engineering", "Comput. Geotechnics", "Eng. Structures", "CCF-A (CVPR / AAAI / IJCAI)", "Ph.D. / M.Sc. Thesis"];
+      ? ["国家自然科学基金（青基/面上）", "Earthq. Eng. Struct. Dyn.", "Ocean Eng.", "Comput. Geotech.", "Eng. Struct.", "CCF-A (CVPR / AAAI / IJCAI)", "学位论文盲审全优", "发际线稳如基岩", "早日脱单", "奖学金"]
+      : ["NSFC / RGC Grant", "Earthq. Eng. Struct. Dyn.", "Ocean Eng.", "Comput. Geotech.", "Eng. Struct.", "CCF-A (CVPR / AAAI / IJCAI)", "Ph.D. / M.Sc. Thesis", "Bedrock-Solid Hairline", "Sweet Romance", "Scholarship"];
     const subText = variant === "openings"
       ? (isZh
           ? "欢迎来访的各位老师、同行与同学！输入心愿按回车（Enter）或直接点击下方图标沾喜气（实时集气）"
