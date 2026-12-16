@@ -280,8 +280,8 @@ window.SITE_DATA = {
           "zh": "期刊编委与客座编辑"
         },
         "text": {
-          "en": "Guest Editor of <em>Sustainability</em>. Youth editorial board member of <em>Struct. Des. Tall Spec. Build.</em>, <em>J. Geomech. Meas.</em>, <em title='Journal of Engineering Risk'>J. Eng. Risk</em>, <em>Adv. Eng. Sci.</em>, <em>China Earthq. Eng. J.</em>, <em>Prog. Earthq. Sci.</em>, and <em>J. Jiangsu Univ. (Nat. Sci. Ed.)</em>.",
-          "zh": "<em>Sustainability</em>客座编辑，<em>Struct. Des. Tall Spec. Build.</em>、<em>J. Geomech. Meas.</em>、<em title='Journal of Engineering Risk'>J. Eng. Risk</em>、《工程科学与技术》《地震工程学报》《地震科学进展》《江苏大学学报（自然科学版）》青年编委。"
+          "en": "Guest Editor of <em>Sustainability</em>. Youth editorial board member of <em>The Structural Design of Tall and Special Buildings</em>, <em>Journal of Geomechanics and Measurements</em>, <em>Journal of Engineering Risk</em>, <em>Advanced Engineering Sciences</em>, <em>China Earthquake Engineering Journal</em>, <em>Progress in Earthquake Sciences</em>, and <em>Journal of Jiangsu University (Natural Science Edition)</em>.",
+          "zh": "<em>Sustainability</em>客座编辑，<em>The Structural Design of Tall and Special Buildings</em>、<em>Journal of Geomechanics and Measurements</em>、<em>Journal of Engineering Risk</em>、《工程科学与技术》《地震工程学报》《地震科学进展》《江苏大学学报（自然科学版）》青年编委。"
         }
       },
       {
@@ -300,8 +300,8 @@ window.SITE_DATA = {
           "zh": "期刊与会议审稿"
         },
         "text": {
-          "en": "Reviewer for 40 international SCI journals including <em>Geophys. J. Int.</em>, <em>Acta Geotech.</em>, <em>Eng. Geol.</em>, <em>Comput. Geotech.</em>, <em>Eng. Struct.</em>, <em>Tunn. Undergr. Space Technol.</em>, <em>Ocean Eng.</em>, and <em>Soil Dyn. Earthq. Eng.</em>, as well as international AI conferences (<em>CVPR</em>, <em>AAAI</em>, <em>IJCAI</em>, <em>ACM MM</em>).",
-          "zh": "长期为<em>Geophys. J. Int.</em>、<em>Acta Geotech.</em>、<em>Eng. Geol.</em>、<em>Comput. Geotech.</em>、<em>Eng. Struct.</em>、<em>Tunn. Undergr. Space Technol.</em>、<em>Ocean Eng.</em>、<em>Soil Dyn. Earthq. Eng.</em>等40种SCI期刊及<em>CVPR</em>、<em>AAAI</em>、<em>IJCAI</em>、<em>ACM MM</em>等人工智能国际会议审稿。"
+          "en": "Reviewer for 40 international SCI journals including <em>Geophysical Journal International</em>, <em>Acta Geotechnica</em>, <em>Engineering Geology</em>, <em>Computers and Geotechnics</em>, <em>Engineering Structures</em>, <em>Tunnelling and Underground Space Technology</em>, <em>Ocean Engineering</em>, and <em>Soil Dynamics and Earthquake Engineering</em>, as well as international AI conferences (<em>CVPR</em>, <em>AAAI</em>, <em>IJCAI</em>, <em>ACM MM</em>).",
+          "zh": "长期为<em>Geophysical Journal International</em>、<em>Acta Geotechnica</em>、<em>Engineering Geology</em>、<em>Computers and Geotechnics</em>、<em>Engineering Structures</em>、<em>Tunnelling and Underground Space Technology</em>、<em>Ocean Engineering</em>、<em>Soil Dynamics and Earthquake Engineering</em>等40种SCI期刊及<em>CVPR</em>、<em>AAAI</em>、<em>IJCAI</em>、<em>ACM MM</em>等人工智能国际会议审稿。"
         },
         "allVenues": {
           "journals": [
