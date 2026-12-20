@@ -2897,10 +2897,10 @@
 
     const L = isZh
       ? {
-          eyebrow: "期刊分级检索、自主开发计算工具与学术导航",
+          eyebrow: "期刊分区检索、自主开发计算工具与学术导航",
           title: "科研资源",
-          lead: "本栏目提供：覆盖9,185种科技期刊的四川大学分级与多维分区检索；课题组自主开发的9项地震工程、波动力学、多尺度建模与风电结构在线计算工具（含实时动力演示与原始数据下载）；以及全球强震动数据库、经典开源程序与风电、人工智能防灾资源导航。",
-          chipTier: "川大期刊分级检索",
+          lead: "本栏目提供：覆盖9,185种科技期刊的中科院、新锐、JCR分区与川大分级检索；课题组自主开发的9项地震工程、波动力学、多尺度建模与风电结构在线计算工具（含实时动力演示与原始数据下载）；以及全球强震动数据库、经典开源程序与风电、人工智能防灾资源导航。",
+          chipTier: "期刊分区与分级检索",
           chipCalc: "自主开发在线工具",
           chipPortals: "数据库与开源程序导航",
           calcTitle: "地震工程、波动力学与风电结构在线计算工具（自主开发）",
@@ -2926,19 +2926,19 @@
           aiNote: "按川大方案：CCF-A主会长文对应B类，CCF-A主会短文与CCF-B主会长文对应C类。CCF目录为2026版。",
           ccfEq: (c) => (c === "A" ? "B类" : "C类"),
           defSummary: "查看四川大学期刊分级定义（A–E）与数据来源说明",
-          qTitle: "川大期刊分级与分区检索",
-          qSub: "9,185本期刊 · 川大A–E分级 × 中科院/新锐/JCR分区",
+          qTitle: "中科院 · 新锐 · JCR期刊分区与川大分级检索",
+          qSub: "9,185本期刊 · 中科院2025 / 新锐2026 / JCR 2025分区 × 川大A–E分级",
           casRuleNote: "认定说明：四川大学现行期刊分级目录仍沿用2022年修订版《高质量科技期刊及学术会议分级参考方案（暂行）》；自2025年起，相关评审与考核按就高原则执行，中科院期刊分区（升级版）大类1区、2区期刊分别按川大B类、C类期刊认定。",
           ph: "输入刊名、简称或ISSN，例如Engineering Geology或0013-7952",
           searchTag: "期刊检索",
           kbdHint: "按/键快速定位搜索框",
-          allTiers: "全部级别",
+          allTiers: "全部川大分级",
           allCats: "全部学科大类",
           jcrAny: "JCR分区不限",
           casAny: "中科院分区不限",
           xrAny: "新锐分区不限",
           zone: (n) => `${n}区`,
-          th: ["ISSN", "期刊", "学科大类", "川大分级", "中科院2025", "新锐2026", "JCR 2025"],
+          th: ["ISSN", "期刊", "学科大类", "中科院2025", "新锐2026", "JCR 2025", "川大分级"],
           count: (n, shownN) => (n > shownN ? `共匹配${n.toLocaleString()}本（显示前${shownN}本，请输入关键词精确检索）` : `共${n.toLocaleString()}本期刊`),
           more: "显示更多",
           none: "未找到符合条件的期刊。",
@@ -2955,10 +2955,10 @@
           ]
         }
       : {
-          eyebrow: "Journal Tiers, Self-Developed Calculators & Open-Science Portals",
+          eyebrow: "Journal Quartiles, Self-Developed Calculators & Open-Science Portals",
           title: "Resources",
-          lead: "Searchable grading and quartile query across 9,185 scientific journals, nine self-developed interactive calculators with real-time physics schematics and raw-data export for earthquake, wave-mechanics, multiscale modeling, and wind-turbine engineering, and curated community databases and open-source software portals.",
-          chipTier: "Journal Tiers Query",
+          lead: "Searchable CAS, Xinrui, and JCR quartile & SCU tier query across 9,185 scientific journals, nine self-developed interactive calculators with real-time physics schematics and raw-data export for earthquake, wave-mechanics, multiscale modeling, and wind-turbine engineering, and curated community databases and open-source software portals.",
+          chipTier: "Journal Quartiles & Tiers",
           chipCalc: "Self-Developed Calculators",
           chipPortals: "Databases & Open-Source",
           calcTitle: "Self-Developed Earthquake, Wave-Mechanics & Wind-Turbine Calculators",
@@ -2984,19 +2984,19 @@
           aiNote: "Under the SCU scheme, a CCF-A main-track long paper counts as Tier B; a CCF-A main-track short paper or a CCF-B main-track long paper counts as Tier C. CCF list: 2026 edition.",
           ccfEq: (c) => (c === "A" ? "Tier B" : "Tier C"),
           defSummary: "View SCU Tier Definitions (A–E) & Data Provenance Notes",
-          qTitle: "Journal Tiers & Quartile Query",
-          qSub: "9,185 journals · SCU A–E grading × CAS / Xinrui / JCR quartiles",
+          qTitle: "CAS · Xinrui · JCR Journal Quartiles & SCU Tiers Query",
+          qSub: "9,185 journals · CAS 2025 / Xinrui 2026 / JCR 2025 quartiles × SCU A–E tiers",
           casRuleNote: "Recognition rule: Sichuan University currently retains its 2022-edition journal grading catalog; starting in 2025, under the higher-tier recognition policy, CAS Upgraded Edition Major-Category Zone 1 and Zone 2 journals are recognized as SCU Tier B and Tier C, respectively.",
           ph: "Title, abbreviation, or ISSN, e.g. Engineering Geology or 0013-7952",
           searchTag: "Search",
           kbdHint: "Press / to jump to the search box",
-          allTiers: "All tiers",
+          allTiers: "All SCU tiers",
           allCats: "All disciplines",
           jcrAny: "Any JCR quartile",
           casAny: "Any CAS zone",
           xrAny: "Any Xinrui zone",
           zone: (n) => `Zone ${n}`,
-          th: ["ISSN", "Journal", "Discipline", "SCU Tier", "CAS 2025", "Xinrui 2026", "JCR 2025"],
+          th: ["ISSN", "Journal", "Discipline", "CAS 2025", "Xinrui 2026", "JCR 2025", "SCU Tier"],
           count: (n, shownN) => (n > shownN ? `${n.toLocaleString()} matches (showing top ${shownN}; refine query to narrow down)` : `${n.toLocaleString()} journals`),
           more: "Show more",
           none: "No journals match the current query.",
@@ -3383,10 +3383,10 @@
                 <td class="mono-cell">${escapeAttr(r[2])}</td>
                 <td><div class="tier-title">${escapeAttr(r[0])}</div>${r[1] ? `<div class="tier-abbr">${escapeAttr(r[1])}</div>` : ""}</td>
                 <td class="tier-cat">${escapeAttr(catNames[r[3]])}</td>
-                <td><span class="tier-badge tier-${tiers[r[4]].replace("-", "m")}">${tiers[r[4]]}</span></td>
                 <td class="tier-zone">${r[7] ? `${L.zone(r[7])}${r[8] ? ` <span class="tier-top">Top</span>` : ""}` : "—"}</td>
                 <td class="tier-zone">${r[9] ? L.zone(r[9]) : "—"}</td>
                 <td class="mono-cell">${r[5] ? `IF ${r[5].toFixed(1)}` : "—"}${r[6] ? ` · Q${r[6]}` : ""}</td>
+                <td><span class="tier-badge tier-${tiers[r[4]].replace("-", "m")}">${tiers[r[4]]}</span></td>
               </tr>`
               )
               .join("");
