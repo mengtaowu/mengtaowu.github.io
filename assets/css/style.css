@@ -3035,6 +3035,51 @@ html.dark .tier-searchbox-icon, html.dark .tier-searchbox-tag { color: #8fb3e0; 
   height: auto;
   max-height: 245px;
   user-select: none;
+  touch-action: pan-y;
+}
+.visitor-world-svg.is-zoomed {
+  cursor: grab;
+}
+.visitor-world-svg.is-dragging {
+  cursor: grabbing;
+}
+.vmap-zoom-controls {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.vmap-zoom-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card);
+  color: var(--fg-muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.vmap-zoom-btn:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.vmap-zoom-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.vmap-zoom-reset {
+  font-size: 0.72rem;
 }
 .visitor-world-svg .vmap-graticule {
   fill: none;
@@ -3090,6 +3135,9 @@ html.dark .visitor-world-svg .vmap-country.is-visited-high:hover {
 }
 .vmap-marker {
   cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(var(--vmap-inv-scale, 1));
 }
 .vmap-marker-hist {
   fill: #e67e22;
