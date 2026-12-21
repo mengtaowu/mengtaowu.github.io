@@ -1715,6 +1715,8 @@
             ],
             pi: "主持科研项目",
             piSub: "国家自然科学基金面上/青年项目、国家资助博士后研究人员计划及省市、行业项目（13项）",
+            piModalTitle: "主持科研项目清单（13项）",
+            moreBtn: "更多",
             collab: "任务负责及国际合作研究项目",
             collabSub: "国家自然科学基金联合基金重点项目与香港研究资助局优配研究金项目（3项）",
             teachingGrants: "主持教学改革项目",
@@ -1741,6 +1743,8 @@
             ],
             pi: "Research Grants (as Principal Investigator)",
             piSub: "NSFC General & Young Scientists, National Postdoctoral Program, Provincial, Municipal & Industry Grants (13)",
+            piModalTitle: "Research Grants as Principal Investigator (13 Grants)",
+            moreBtn: "More",
             collab: "Task-PI & International Collaborative Research Grants",
             collabSub: "NSFC Joint Key Program & Hong Kong RGC GRF (3 Grants)",
             teachingGrants: "Educational & Teaching Reform Grants",
@@ -1969,11 +1973,18 @@
 
       <section class="section" id="grants" style="scroll-margin-top:5rem;">
         <div class="section-header">
-          <h2 class="section-title">${labels.pi}</h2>
-          <span class="section-sub">${labels.piSub}</span>
+          <div>
+            <h2 class="section-title">${labels.pi}</h2>
+            <div class="section-sub" style="margin-top:0.18rem;">${labels.piSub}</div>
+          </div>
+          ${
+            r.grantsPI.length > 4
+              ? `<button class="section-more-btn" id="openPiGrantsModalBtn" type="button">${labels.moreBtn}</button>`
+              : ""
+          }
         </div>
         <div class="grant-list">
-          ${r.grantsPI.map(renderGrantItem).join("")}
+          ${r.grantsPI.slice(0, 4).map(renderGrantItem).join("")}
         </div>
       </section>
 
@@ -2044,6 +2055,19 @@
 
     bindZoomables(root);
     bindBibtexButtons(root, archiveMap);
+
+    const openPiGrantsBtn = document.getElementById("openPiGrantsModalBtn");
+    if (openPiGrantsBtn) {
+      openPiGrantsBtn.addEventListener("click", () => {
+        openAcademicModal({
+          title: labels.piModalTitle,
+          subtitle: labels.piSub,
+          wide: true,
+          triggerEl: openPiGrantsBtn,
+          bodyHtml: `<div class="grant-list">${r.grantsPI.map(renderGrantItem).join("")}</div>`
+        });
+      });
+    }
 
     root.querySelectorAll("video.slow-mp4").forEach((v) => {
       const applySlow = () => {
