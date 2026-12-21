@@ -4039,6 +4039,11 @@
         .join("");
 
       slot.innerHTML = `
+        <div class="vmap-zoom-controls" role="group" aria-label="${zh ? "地图缩放控制" : "Map zoom controls"}">
+          <button class="vmap-zoom-btn" type="button" data-vmap-zoom="in" title="${zh ? "放大地图" : "Zoom in"}" aria-label="${zh ? "放大地图" : "Zoom in"}">+</button>
+          <button class="vmap-zoom-btn" type="button" data-vmap-zoom="out" title="${zh ? "缩小地图" : "Zoom out"}" aria-label="${zh ? "缩小地图" : "Zoom out"}" disabled>−</button>
+          <button class="vmap-zoom-btn vmap-zoom-reset" type="button" data-vmap-zoom="reset" title="${zh ? "复位全图" : "Reset view"}" aria-label="${zh ? "复位全图" : "Reset view"}" hidden>↺</button>
+        </div>
         <svg class="visitor-world-svg" viewBox="8 12 744 256" role="img" aria-label="${zh ? "全球访客实时分布矢量地图" : "Worldwide visitor distribution vector map"}">
           <g class="vmap-graticule-layer">
             <line class="vmap-graticule" x1="${eqLeft[0].toFixed(1)}" y1="${eqLeft[1].toFixed(1)}" x2="${eqRight[0].toFixed(1)}" y2="${eqRight[1].toFixed(1)}" />
@@ -4056,6 +4061,105 @@
       const tipEl = slot.querySelector("#vmapTooltip");
       const svgEl = slot.querySelector(".visitor-world-svg");
       if (!tipEl || !svgEl) return;
+
+      // Lightweight viewBox zoom & pan (keeps countries, borders & markers 100% vector-sharp)
+      const BASE_VB = { x: 8, y: 12, w: 744, h: 256 };
+      const MAX_ZOOM = 5;
+      let zoomScale = 1;
+      let vbX = BASE_VB.x;
+      let vbY = BASE_VB.y;
+      const btnIn = slot.querySelector('[data-vmap-zoom="in"]');
+      const btnOut = slot.querySelector('[data-vmap-zoom="out"]');
+      const btnReset = slot.querySelector('[data-vmap-zoom="reset"]');
+
+      const applyViewBox = () => {
+        const curW = BASE_VB.w / zoomScale;
+        const curH = BASE_VB.h / zoomScale;
+        vbX = Math.max(BASE_VB.x, Math.min(BASE_VB.x + BASE_VB.w - curW, vbX));
+        vbY = Math.max(BASE_VB.y, Math.min(BASE_VB.y + BASE_VB.h - curH, vbY));
+        svgEl.setAttribute("viewBox", `${vbX.toFixed(2)} ${vbY.toFixed(2)} ${curW.toFixed(2)} ${curH.toFixed(2)}`);
+        svgEl.style.setProperty("--vmap-inv-scale", (1 / Math.sqrt(zoomScale)).toFixed(3));
+        svgEl.classList.toggle("is-zoomed", zoomScale > 1.01);
+        if (btnIn) btnIn.disabled = zoomScale >= MAX_ZOOM - 0.01;
+        if (btnOut) btnOut.disabled = zoomScale <= 1.01;
+        if (btnReset) btnReset.hidden = zoomScale <= 1.01;
+      };
+
+      const zoomAt = (nextScale, clientX, clientY) => {
+        const clamped = Math.max(1, Math.min(MAX_ZOOM, nextScale));
+        if (Math.abs(clamped - zoomScale) < 0.001) return;
+        const rect = svgEl.getBoundingClientRect();
+        const curW = BASE_VB.w / zoomScale;
+        const curH = BASE_VB.h / zoomScale;
+        const fx = rect.width > 0 && clientX != null ? Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) : 0.5;
+        const fy = rect.height > 0 && clientY != null ? Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)) : 0.5;
+        const focusX = vbX + fx * curW;
+        const focusY = vbY + fy * curH;
+        zoomScale = clamped;
+        const nextW = BASE_VB.w / zoomScale;
+        const nextH = BASE_VB.h / zoomScale;
+        vbX = focusX - fx * nextW;
+        vbY = focusY - fy * nextH;
+        applyViewBox();
+      };
+
+      if (btnIn) btnIn.addEventListener("click", () => zoomAt(zoomScale * 1.45, null, null));
+      if (btnOut) btnOut.addEventListener("click", () => zoomAt(zoomScale / 1.45, null, null));
+      if (btnReset) {
+        btnReset.addEventListener("click", () => {
+          zoomScale = 1;
+          vbX = BASE_VB.x;
+          vbY = BASE_VB.y;
+          applyViewBox();
+        });
+      }
+
+      svgEl.addEventListener("dblclick", (ev) => {
+        ev.preventDefault();
+        if (zoomScale >= MAX_ZOOM - 0.1) {
+          zoomScale = 1;
+          vbX = BASE_VB.x;
+          vbY = BASE_VB.y;
+          applyViewBox();
+        } else {
+          zoomAt(zoomScale * 1.65, ev.clientX, ev.clientY);
+        }
+      });
+
+      svgEl.addEventListener("wheel", (ev) => {
+        // Only intercept wheel when already zoomed in or holding Ctrl/Meta so normal page scrolling never gets trapped
+        if (zoomScale <= 1.01 && !ev.ctrlKey && !ev.metaKey) return;
+        ev.preventDefault();
+        const factor = ev.deltaY < 0 ? 1.22 : 1 / 1.22;
+        zoomAt(zoomScale * factor, ev.clientX, ev.clientY);
+      }, { passive: false });
+
+      let dragState = null;
+      svgEl.addEventListener("pointerdown", (ev) => {
+        if (zoomScale <= 1.01 || ev.button !== 0) return;
+        dragState = { startX: ev.clientX, startY: ev.clientY, origVbX: vbX, origVbY: vbY, pointerId: ev.pointerId };
+        svgEl.classList.add("is-dragging");
+        tipEl.classList.remove("is-visible");
+        try { svgEl.setPointerCapture(ev.pointerId); } catch (e) {}
+      });
+      svgEl.addEventListener("pointermove", (ev) => {
+        if (!dragState) return;
+        const rect = svgEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const curW = BASE_VB.w / zoomScale;
+        const curH = BASE_VB.h / zoomScale;
+        vbX = dragState.origVbX - ((ev.clientX - dragState.startX) / rect.width) * curW;
+        vbY = dragState.origVbY - ((ev.clientY - dragState.startY) / rect.height) * curH;
+        applyViewBox();
+      });
+      const endDrag = (ev) => {
+        if (!dragState) return;
+        try { svgEl.releasePointerCapture(dragState.pointerId); } catch (e) {}
+        dragState = null;
+        svgEl.classList.remove("is-dragging");
+      };
+      svgEl.addEventListener("pointerup", endDrag);
+      svgEl.addEventListener("pointercancel", endDrag);
 
       const positionTip = (ev) => {
         const rect = slot.getBoundingClientRect();
