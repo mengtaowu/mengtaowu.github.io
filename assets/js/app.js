@@ -3739,71 +3739,140 @@
     }
   }
 
-  function syncLiveMapMarkers() {
-    try {
-      const jq = window.vmap_jq;
-      if (!jq) return false;
-      const mapEl = jq(".mapmyvisitors-map");
-      if (!mapEl.length || typeof mapEl.vectorMap !== "function") return false;
-      const mapObj = mapEl.vectorMap("get", "mapObject");
-      if (!mapObj || !mapObj.markers) return false;
+  const ROB_X = [1.0000, 0.9986, 0.9954, 0.9900, 0.9822, 0.9730, 0.9600, 0.9427, 0.9216, 0.8962, 0.8679, 0.8350, 0.7986, 0.7597, 0.7186, 0.6732, 0.6213, 0.5722, 0.5322];
+  const ROB_Y = [0.0000, 0.0620, 0.1240, 0.1860, 0.2480, 0.3100, 0.3720, 0.4340, 0.4958, 0.5571, 0.6176, 0.6769, 0.7346, 0.7903, 0.8435, 0.8936, 0.9394, 0.9761, 1.0000];
 
-      // Remove MapMyVisitors fallback Atlantic [28, -68] 'unknown location' marker
-      const toRemove = [];
-      Object.keys(mapObj.markers).forEach((k) => {
-        const mk = mapObj.markers[k];
-        const cfg = (mk && mk.config) || {};
-        const nm = String(cfg.name || "").toLowerCase();
-        const ll = cfg.latLng || [];
-        if (nm.includes("unknown location") || (Math.abs(Number(ll[0]) - 28) < 1 && Math.abs(Number(ll[1]) + 68) < 1)) {
-          toRemove.push(k);
-        }
-      });
-      if (toRemove.length && typeof mapObj.removeMarkers === "function") {
-        mapObj.removeMarkers(toRemove);
-      }
+  function projectRobinson(lon, lat) {
+    const cLon = Math.max(-180, Math.min(180, Number(lon) || 0));
+    const cLat = Math.max(-89.9, Math.min(89.9, Number(lat) || 0));
+    const alat = Math.abs(cLat);
+    const idx = Math.min(17, Math.floor(alat / 5));
+    const f = (alat - idx * 5) / 5;
+    const rx = ROB_X[idx] + f * (ROB_X[idx + 1] - ROB_X[idx]);
+    let ry = ROB_Y[idx] + f * (ROB_Y[idx + 1] - ROB_Y[idx]);
+    if (cLat < 0) ry = -ry;
+    return [380 + (cLon / 180) * rx * 366, 160 - ry * 148];
+  }
 
-      // Read total pageviews injected into .mapmyvisitors-visitors only as fallback if cloud PV unavailable
-      const rawTxt = jq(".mapmyvisitors-visitors").text() || "";
-      const mPv = rawTxt.match(/([\d,]+)/);
-      if (mPv && !visitorState.pv) {
-        const n = Number(mPv[1].replace(/,/g, ""));
-        if (n > 0) {
-          visitorState.mmvPv = Math.max(visitorState.mmvPv || 0, n);
-          updateVisitorStatsDom();
-        }
-      }
-
-      // Plot cumulative recorded city markers from first-party cloud store
-      if (Array.isArray(visitorState.cloudMarkers)) {
-        visitorState.cloudMarkers.forEach((m, idx) => {
-          const mkKey = "cloud_hist_" + (m.key || idx);
-          if (typeof m.lat === "number" && typeof m.lon === "number" && !mapObj.markers[mkKey]) {
-            const cLabel = resolveCountryName(m.code, "", false);
-            const lbl = m.city ? `${m.city}, ${cLabel}` : cLabel;
-            mapObj.addMarker(mkKey, {
-              latLng: [m.lat, m.lon],
-              name: lbl,
-              style: { fill: "#d4843e", stroke: "#ffffff", "stroke-width": 1.2, r: 4.2 }
-            });
-          }
-        });
-      }
-
-      // Ensure current resolved visitor city/country appears cleanly on the map
-      const g = visitorState.sessionGeo;
-      if (g && typeof g.lat === "number" && !Number.isNaN(g.lat) && typeof g.lon === "number" && !Number.isNaN(g.lon) && !mapObj.markers.live_current_session) {
-        const label = g.city ? `${g.city}, ${g.country}` : g.country;
-        mapObj.addMarker("live_current_session", {
-          latLng: [g.lat, g.lon],
-          name: label,
-          style: { fill: "#c0392b", stroke: "#ffffff", "stroke-width": 1.6, r: 5.5 }
-        });
-      }
-      return true;
-    } catch (e) {
-      return false;
+  let worldMapLoading = false;
+  let worldMapWaiters = [];
+  function ensureWorldMapData(cb) {
+    if (Array.isArray(window.WORLD_MAP_PATHS)) {
+      cb(window.WORLD_MAP_PATHS);
+      return;
     }
+    worldMapWaiters.push(cb);
+    if (worldMapLoading) return;
+    worldMapLoading = true;
+    const sc = document.createElement("script");
+    sc.src = "assets/js/world-map-data.js?v=20261221b";
+    sc.async = true;
+    sc.onload = () => {
+      worldMapLoading = false;
+      const q = worldMapWaiters.slice();
+      worldMapWaiters = [];
+      q.forEach((fn) => fn(window.WORLD_MAP_PATHS || []));
+    };
+    sc.onerror = () => {
+      worldMapLoading = false;
+      worldMapWaiters = [];
+    };
+    document.head.appendChild(sc);
+  }
+
+  function collectMergedCountryHits() {
+    const merged = new Map();
+    visitorState.cloudCountries.forEach((hits, cc) => {
+      merged.set(cc, (merged.get(cc) || 0) + (Number(hits) || 1));
+    });
+    visitorState.regions.forEach((val, key) => {
+      merged.set(key, Math.max(merged.get(key) || 0, Number(val.hits) || 1));
+    });
+    if (visitorState.sessionGeo && visitorState.sessionGeo.code) {
+      const cc = visitorState.sessionGeo.code;
+      merged.set(cc, Math.max(merged.get(cc) || 0, 1));
+    }
+    return merged;
+  }
+
+  function syncLiveMapMarkers() {
+    const slot = document.getElementById("visitorMapSlot");
+    if (!slot) return false;
+    const svg = slot.querySelector(".visitor-world-svg");
+    if (!svg) return false;
+    const zh = currentLang === "zh";
+
+    // 1. Highlight visited countries with 3-tier academic blue choropleth
+    const hitsByIso = collectMergedCountryHits();
+    // Map HK / MO / TW visits to highlight China polygon cleanly as well
+    const cnTotal = (hitsByIso.get("CN") || 0) + (hitsByIso.get("HK") || 0) + (hitsByIso.get("MO") || 0) + (hitsByIso.get("TW") || 0);
+    let maxHits = 1;
+    hitsByIso.forEach((v) => { if (v > maxHits) maxHits = v; });
+    if (cnTotal > maxHits) maxHits = cnTotal;
+
+    svg.querySelectorAll(".vmap-country").forEach((pathEl) => {
+      const cc = pathEl.getAttribute("data-iso") || "";
+      const hits = cc === "CN" ? cnTotal : (hitsByIso.get(cc) || 0);
+      pathEl.classList.remove("is-visited-low", "is-visited-mid", "is-visited-high");
+      if (hits > 0) {
+        const ratio = hits / maxHits;
+        const tierCls = ratio >= 0.45 ? "is-visited-high" : ratio >= 0.12 ? "is-visited-mid" : "is-visited-low";
+        pathEl.classList.add(tierCls);
+        pathEl.setAttribute("data-hits", String(hits));
+      } else {
+        pathEl.removeAttribute("data-hits");
+      }
+    });
+
+    // 2. Render cumulative city markers + active current session pulse marker
+    const markersGroup = svg.querySelector(".vmap-markers-layer");
+    if (!markersGroup) return false;
+
+    const g = visitorState.sessionGeo;
+    const hasSessionCoords = Boolean(g && typeof g.lat === "number" && !Number.isNaN(g.lat) && typeof g.lon === "number" && !Number.isNaN(g.lon));
+    const markerItems = [];
+
+    if (Array.isArray(visitorState.cloudMarkers)) {
+      visitorState.cloudMarkers.forEach((m) => {
+        if (typeof m.lat !== "number" || typeof m.lon !== "number" || Number.isNaN(m.lat) || Number.isNaN(m.lon)) return;
+        // Skip Atlantic [28, -68] unknown artifact if any
+        if (Math.abs(m.lat - 28) < 1 && Math.abs(m.lon + 68) < 1) return;
+        if (hasSessionCoords && Math.abs(m.lat - g.lat) < 0.35 && Math.abs(m.lon - g.lon) < 0.35) return;
+        const [cx, cy] = projectRobinson(m.lon, m.lat);
+        const cName = resolveCountryName(m.code, "", zh);
+        const rawCity = m.city || m.region || "";
+        const cityStr = zh ? (CITY_ZH[rawCity] || rawCity) : rawCity;
+        const locLabel = cityStr && cityStr !== cName
+          ? (zh && /[\u4e00-\u9fff]/.test(cityStr) ? `${cName}·${cityStr}` : `${cityStr}, ${cName}`)
+          : cName;
+        const hits = Number(m.hits) || 1;
+        const r = Math.min(5.2, 3.2 + Math.log2(hits + 1) * 0.55);
+        markerItems.push(
+          `<g class="vmap-marker" data-tip="${escapeAttr(locLabel)}" data-hits="${hits}" data-flag="${escapeAttr(isoToFlag(m.code))}">` +
+            `<circle class="vmap-marker-hist" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(2)}" />` +
+          `</g>`
+        );
+      });
+    }
+
+    if (hasSessionCoords) {
+      const [sx, sy] = projectRobinson(g.lon, g.lat);
+      const cName = resolveCountryName(g.code, g.country, zh);
+      const rawCity = g.city || "";
+      const cityStr = zh ? (CITY_ZH[rawCity] || rawCity) : rawCity;
+      const locLabel = cityStr && cityStr !== cName && cityStr !== g.country
+        ? (zh && /[\u4e00-\u9fff]/.test(cityStr) ? `${cName}·${cityStr}` : `${cityStr}, ${cName}`)
+        : cName;
+      markerItems.push(
+        `<g class="vmap-marker is-current" data-tip="${escapeAttr(locLabel)}" data-active="1" data-flag="${escapeAttr(isoToFlag(g.code))}">` +
+          `<circle class="vmap-pulse-ring" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="5.2" />` +
+          `<circle class="vmap-marker-active" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.6" />` +
+        `</g>`
+      );
+    }
+
+    markersGroup.innerHTML = markerItems.join("");
+    return true;
   }
 
   function syncCloudVisitorStats() {
@@ -3925,6 +3994,7 @@
           }
         }
         updateVisitorStatsDom();
+        syncLiveMapMarkers();
         try { delete window[mmvCb]; } catch (e) {}
       };
       const msc = document.createElement("script");
@@ -3939,59 +4009,97 @@
     if (!slot) return;
     const id = slot.getAttribute("data-mmv-id");
     const projId = slot.getAttribute("data-mmv-pid") || "";
-    const webUrl = slot.getAttribute("data-mmv-web") || "https://mapmyvisitors.com/";
-    if (!id) return;
-
-    const isDark = document.documentElement.classList.contains("dark");
-    const co = isDark ? "181a1f" : "ffffff";
-    const cl = isDark ? "343d4b" : "cfd8e3";
-    const ct = isDark ? "e6e4dd" : "1d3f69";
     const zh = currentLang === "zh";
 
     updateVisitorStatsDom();
     fetchLiveVisitorFeeds(projId);
 
+    // Optional background beacon to keep MapMyVisitors external report updated without blocking or blanking UI
+    if (id && !visitorState.ownerExcluded && window.location.protocol !== "file:") {
+      const host = window.location.hostname;
+      if (host && host !== "localhost" && host !== "127.0.0.1") {
+        const beacon = new Image();
+        beacon.referrerPolicy = "no-referrer-when-downgrade";
+        beacon.src = `https://mapmyvisitors.com/map.png?d=${encodeURIComponent(id)}&cl=cfd8e3&co=ffffff`;
+      }
+    }
+
     slot.innerHTML = "";
-    const renderFallbackImg = () => {
-      if (slot.querySelector("#mapmyvisitors-widget") || slot.querySelector(".mmv-fallback-link")) return;
-      const fb = document.createElement("a");
-      fb.className = "mmv-fallback-link";
-      fb.href = webUrl;
-      fb.target = "_blank";
-      fb.rel = "noopener noreferrer";
-      fb.title = zh ? "查看访客统计" : "View visitor statistics";
-      fb.innerHTML = `<img src="https://mapmyvisitors.com/map.png?d=${escapeAttr(id)}&cl=${cl}&co=${co}&ct=${ct}&t=n" alt="" loading="eager" onerror="this.parentNode.style.display='none'" />`;
-      slot.appendChild(fb);
-    };
-    if (window.location.protocol === "file:") {
-      renderFallbackImg();
-      return;
-    }
-    const oldScript = document.getElementById("mapmyvisitors");
-    if (oldScript && oldScript.parentNode) oldScript.parentNode.removeChild(oldScript);
-    if (slot._mmvObserver) {
-      slot._mmvObserver.disconnect();
-      slot._mmvObserver = null;
-    }
-    if (window.MutationObserver) {
-      const obs = new MutationObserver(() => {
-        if (slot.querySelector("#mapmyvisitors-widget")) {
-          const fb = slot.querySelector(".mmv-fallback-link");
-          if (fb && fb.parentNode) fb.parentNode.removeChild(fb);
+    ensureWorldMapData((paths) => {
+      if (!paths || !paths.length) return;
+      const eqLeft = projectRobinson(-180, 0);
+      const eqRight = projectRobinson(180, 0);
+      const trNLeft = projectRobinson(-180, 23.44);
+      const trNRight = projectRobinson(180, 23.44);
+      const trSLeft = projectRobinson(-180, -23.44);
+      const trSRight = projectRobinson(180, -23.44);
+
+      const countriesSvg = paths
+        .map(([cc, d]) => `<path class="vmap-country" data-iso="${escapeAttr(cc)}" d="${d}"></path>`)
+        .join("");
+
+      slot.innerHTML = `
+        <svg class="visitor-world-svg" viewBox="8 12 744 256" role="img" aria-label="${zh ? "全球访客实时分布矢量地图" : "Worldwide visitor distribution vector map"}">
+          <g class="vmap-graticule-layer">
+            <line class="vmap-graticule" x1="${eqLeft[0].toFixed(1)}" y1="${eqLeft[1].toFixed(1)}" x2="${eqRight[0].toFixed(1)}" y2="${eqRight[1].toFixed(1)}" />
+            <line class="vmap-graticule" x1="${trNLeft[0].toFixed(1)}" y1="${trNLeft[1].toFixed(1)}" x2="${trNRight[0].toFixed(1)}" y2="${trNRight[1].toFixed(1)}" />
+            <line class="vmap-graticule" x1="${trSLeft[0].toFixed(1)}" y1="${trSLeft[1].toFixed(1)}" x2="${trSRight[0].toFixed(1)}" y2="${trSRight[1].toFixed(1)}" />
+          </g>
+          <g class="vmap-countries-layer">${countriesSvg}</g>
+          <g class="vmap-markers-layer"></g>
+        </svg>
+        <div class="vmap-tooltip" id="vmapTooltip" aria-hidden="true"></div>
+      `;
+
+      syncLiveMapMarkers();
+
+      const tipEl = slot.querySelector("#vmapTooltip");
+      const svgEl = slot.querySelector(".visitor-world-svg");
+      if (!tipEl || !svgEl) return;
+
+      const positionTip = (ev) => {
+        const rect = slot.getBoundingClientRect();
+        const x = Math.max(48, Math.min(rect.width - 48, ev.clientX - rect.left));
+        const y = Math.max(24, ev.clientY - rect.top);
+        tipEl.style.left = `${x}px`;
+        tipEl.style.top = `${y}px`;
+      };
+
+      svgEl.addEventListener("mousemove", (ev) => {
+        const mk = ev.target.closest && ev.target.closest(".vmap-marker");
+        if (mk) {
+          const lbl = mk.getAttribute("data-tip") || "";
+          const flag = mk.getAttribute("data-flag") || "";
+          const isAct = mk.getAttribute("data-active") === "1";
+          const hits = Number(mk.getAttribute("data-hits")) || 1;
+          const badge = isAct
+            ? (zh ? "当前会话" : "Active now")
+            : (zh ? `${hits}次访问` : `${hits} ${hits === 1 ? "visit" : "visits"}`);
+          tipEl.innerHTML = `${flag ? `${flag} ` : ""}${escapeAttr(lbl)}<span class="vmap-tooltip-hits">· ${escapeAttr(badge)}</span>`;
+          positionTip(ev);
+          tipEl.classList.add("is-visible");
+          return;
         }
-        syncLiveMapMarkers();
+        const cp = ev.target.closest && ev.target.closest(".vmap-country");
+        if (cp && cp.getAttribute("data-hits")) {
+          const cc = cp.getAttribute("data-iso") || "";
+          if (cc && cc !== "XX") {
+            const hits = Number(cp.getAttribute("data-hits")) || 1;
+            const cName = resolveCountryName(cc, "", zh);
+            const badge = zh ? `累计${hits}次` : `${hits} ${hits === 1 ? "visit" : "visits"}`;
+            tipEl.innerHTML = `${isoToFlag(cc)} ${escapeAttr(cName)}<span class="vmap-tooltip-hits">· ${escapeAttr(badge)}</span>`;
+            positionTip(ev);
+            tipEl.classList.add("is-visible");
+            return;
+          }
+        }
+        tipEl.classList.remove("is-visible");
       });
-      obs.observe(slot, { childList: true, subtree: true, characterData: true });
-      slot._mmvObserver = obs;
-    }
-    const sc = document.createElement("script");
-    sc.type = "text/javascript";
-    sc.id = "mapmyvisitors";
-    sc.async = true;
-    sc.src = `https://mapmyvisitors.com/map.js?d=${id}&cl=${cl}&co=${co}&ct=${ct}&w=a&t=n`;
-    sc.onerror = renderFallbackImg;
-    slot.appendChild(sc);
-    setTimeout(renderFallbackImg, 3500);
+
+      svgEl.addEventListener("mouseleave", () => {
+        tipEl.classList.remove("is-visible");
+      });
+    });
   }
 
   let analyticsLoaded = false;
