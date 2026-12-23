@@ -2931,7 +2931,7 @@
           calcBadge: "SELF-DEVELOPED",
           calcSub: '9项工具均在浏览器本地运行并支持导出原始数据，涵盖反应谱与调幅、多格式强震动互转与滤波旋转、Ricker子波生成、规范设计谱、一维场地传递函数、风机SSI与1P/3P共振、震源沙滩球、FK/谱元/有限元多坐标系转换，以及弹性波模量、阻尼Q/αβ与网格边界（工具集不定期持续更新；如有新工具或功能需求，欢迎<a class="editorial-link" href="opportunities.html?lang=zh#privateNote">点此给我私密留言 →</a>）',
           portalsTitle: "强震动数据库、经典开源程序与风电/AI防灾导航",
-          portalsSub: "涵盖全球强震动数据库、朱露培教授gCAP反演程序包、H.-H. Tsang教授国际岩土隔震网络（GSI）、NREL风电基准模型、物理引导AI及SeisMan开源手册",
+          portalsSub: "涵盖全球强震动数据库、朱露培教授gCAP反演程序包、H.-H. Tsang教授国际岩土隔震网络（GSI）、NREL风电基准模型、物理引导AI及Seismo-Learn开源手册",
           fieldRow: "按领域快捷浏览",
           fieldLink: "地震、土木、力学与水利相关期刊分级",
           fieldSub: (n, m) => `川大分级期刊${n}本（按B→C→D→E排列）· 另附相关中文EI源刊${m}本（川大不分级）`,

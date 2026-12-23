@@ -3487,11 +3487,11 @@ window.SITE_DATA = {
         },
         "links": [
           {
-            "name": "Seismo-Learn & SeisMan Notes",
+            "name": "Seismo-Learn",
             "url": "https://seismo-learn.org/",
             "desc": {
               "en": "Prof. Dongdong Tian's open tutorials: Seismology 101, SAC Chinese Manual & GMT guides",
-              "zh": "田冬冬教授（SeisMan）主创地震“学”开源社区：科研入门、SAC与GMT中文手册"
+              "zh": "田冬冬教授等主创地震“学”开源社区：科研入门、SAC与GMT中文手册"
             }
           },
           {
