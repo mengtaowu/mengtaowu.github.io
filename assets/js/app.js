@@ -2872,7 +2872,7 @@
   function loadSeismicTools(cb) {
     if (window.SEISMIC_TOOLS) return cb(window.SEISMIC_TOOLS);
     const sc = document.createElement("script");
-    sc.src = "assets/js/seismic-tools.js?v=20261216g";
+    sc.src = "assets/js/seismic-tools.js?v=20261223a";
     sc.onload = () => cb(window.SEISMIC_TOOLS);
     sc.onerror = () => cb(null);
     document.head.appendChild(sc);

@@ -2962,7 +2962,7 @@
           scaleMatchChk: "匹配GB 50011目标谱调幅（8度0.20g中震II类2组）",
           expWaveCsv: "导出时程CSV",
           expSpecCsv: "导出反应谱CSV",
-          audifyBtn: "🔊 试听地震波 (60×)",
+          expSolverTxt: "导出OpenSees / ABAQUS时程 (.txt)",
           audifyStop: "⏹ 停止试听",
           expCsv: "导出数据CSV",
           expSvg: "下载矢量图SVG",
@@ -3145,7 +3145,7 @@
           scaleMatchChk: "Scale to GB 50011 Target (8-0.20g DBE Site II Grp 2)",
           expWaveCsv: "Export Motion CSV",
           expSpecCsv: "Export Spectrum CSV",
-          audifyBtn: "🔊 Audify Wave (60×)",
+          expSolverTxt: "Export OpenSees / ABAQUS (.txt)",
           audifyStop: "⏹ Stop Audio",
           expCsv: "Export CSV",
           expSvg: "Download SVG",
@@ -3376,7 +3376,7 @@
           <div class="stools-foot">
             <span class="stools-status" id="gmRecordStatus">${T.dropHint}</span>
             <div class="stools-actions">
-              <button class="card-more-btn stools-audify-btn" id="gmAudifyBtn" type="button">${T.audifyBtn || "🔊 Audify Wave (60×)"}</button>
+              <button class="card-more-btn" id="gmExportSolverTxt" type="button">${T.expSolverTxt}</button>
               <button class="card-more-btn" id="gmExportWaveCsv" type="button">${T.expWaveCsv}</button>
               <button class="card-more-btn" id="gmExportCsv" type="button">${T.expSpecCsv}</button>
               <button class="card-more-btn" id="gmExportSvg" type="button">${T.expSvg}</button>
@@ -4138,10 +4138,24 @@
       src.start();
     }
 
-    mountEl.querySelector("#gmAudifyBtn").addEventListener("click", (e) => {
-      const ims = gmLastExport.ims;
-      const arr = (ims && ims.velCms && ims.velCms.length) ? ims.velCms : gmState.acc;
-      playAudifiedSeries(arr, gmState.dt, 8.0, e.currentTarget, T.audifyStop || "⏹ Stop");
+    mountEl.querySelector("#gmExportSolverTxt").addEventListener("click", () => {
+      const ims = gmLastExport.ims, sf = gmLastExport.scaleFactor || 1;
+      const dt = gmState.dt, acc = gmState.acc;
+      if (!acc || !acc.length) return;
+      const pgaScaledG = ((ims ? ims.pgaG : 0) * sf).toFixed(5);
+      const durS = ((acc.length - 1) * dt).toFixed(3);
+      const lines = [
+        `# Ground Motion Solver Input — Generated via mengtaowu.com/resources.html`,
+        `# Record: ${gmState.labelEn || "Custom Record"} | Npts=${acc.length} | dt=${dt} s | Duration=${durS} s | ScaleFactor=${sf.toFixed(6)} | PGA_scaled=${pgaScaledG} g`,
+        `# Column: Scaled Acceleration in [g] (1 column, ${acc.length} lines; strip '#' header lines if solver requires pure numeric data)`,
+        `# OpenSees Tcl:  timeSeries Path 1 -dt ${dt} -filePath gm_opensees_abaqus.txt -factor 9.80665`,
+        `# OpenSeesPy:    ops.timeSeries('Path', 1, '-dt', ${dt}, '-filePath', 'gm_opensees_abaqus.txt', '-factor', 9.80665)`,
+        `# ABAQUS .inp:   *Amplitude, name=GM_ACC, time=TOTAL TIME, definition=EQUALLY SPACED, fixed interval=${dt}  (multiply by 9.80665 for m/s^2)`
+      ];
+      for (let i = 0; i < acc.length; i++) {
+        lines.push((acc[i] * sf).toExponential(7));
+      }
+      downloadBlob("gm_opensees_abaqus.txt", lines.join("\n"), "text/plain;charset=utf-8");
     });
     mountEl.querySelector("#gmExportWaveCsv").addEventListener("click", () => {
       const ims = gmLastExport.ims, sf = gmLastExport.scaleFactor || 1;
