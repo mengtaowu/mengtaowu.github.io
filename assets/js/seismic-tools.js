@@ -3116,7 +3116,7 @@
           wpNrel5: "NREL 5-MW国际基准风机 (H=87.6m)",
           wpMtn6: "川西山地6.25-MW陆上高塔风机 (H=110m)",
           wpDtu10: "DTU / IEA 10-MW海上单桩风机 (H=115.6m)",
-          wpIea15: "IEA 15-MW超大型海上单桩风机 (-30~+150m, D=240m)",
+          wpIea15: "IEA 15-MW超大型海上单桩风机 (H=180m)",
           wtHLbl: "塔筒高度H (m)",
           wtDbLbl: "底部外径Db (m)",
           wtDtLbl: "顶部外径Dt (m)",
@@ -3296,7 +3296,7 @@
           wpNrel5: "NREL 5-MW Baseline Turbine (H=87.6m)",
           wpMtn6: "Mountain Onshore 6.25-MW Tall Tower (H=110m)",
           wpDtu10: "DTU / IEA 10-MW Offshore Monopile (H=115.6m)",
-          wpIea15: "IEA 15-MW Ultra-Large Offshore Monopile (-30 to +150m, D=240m)",
+          wpIea15: "IEA 15-MW Offshore Monopile (H=180m)",
           wtHLbl: "Tower Height H (m)",
           wtDbLbl: "Base Dia. Db (m)",
           wtDtLbl: "Top Dia. Dt (m)",
@@ -4575,19 +4575,19 @@
         [
           isZh ? "固端基准固有频率" : "Fixed-Base Eigenfreq f<sub>1,FB</sub>",
           `${res.fb.f1.toFixed(fbDecimals)} Hz`,
-          `T<sub>1,FB</sub> = ${(1 / res.fb.f1).toFixed(2)}s · f<sub>2</sub>=${res.fb.f2.toFixed(2)} / f<sub>3</sub>=${res.fb.f3.toFixed(2)}Hz`
+          `T<sub>1</sub>=${(1 / res.fb.f1).toFixed(2)}s · f<sub>2,3</sub>=${res.fb.f2.toFixed(2)}/${res.fb.f3.toFixed(2)}Hz`
         ],
         [
-          isZh ? (fndType === "fixed" ? "固端前三阶模态频率" : "考虑SSI的耦合自振频率") : (fndType === "fixed" ? "Fixed-Base Modes 1–3" : "SSI Coupled Freq f<sub>1,SSI</sub>"),
+          isZh ? (fndType === "fixed" ? "固端前三阶模态周期" : "考虑SSI的耦合自振频率") : (fndType === "fixed" ? "Fixed-Base Periods T<sub>1–3</sub>" : "SSI Coupled Freq f<sub>1,SSI</sub>"),
           `${res.ssi.f1.toFixed(fbDecimals)} Hz`,
           fndType === "fixed"
             ? `T<sub>2</sub>=${(1 / res.ssi.f2).toFixed(3)}s · T<sub>3</sub>=${(1 / res.ssi.f3).toFixed(3)}s`
-            : `${res.ssiDropPct.toFixed(1)}% · f<sub>2</sub>=${res.ssi.f2.toFixed(2)} / f<sub>3</sub>=${res.ssi.f3.toFixed(2)}Hz`
+            : `${res.ssiDropPct.toFixed(1)}% · f<sub>2,3</sub>=${res.ssi.f2.toFixed(2)}/${res.ssi.f3.toFixed(2)}Hz`
         ],
         [
           isZh ? "1P / 3P激励频带" : "1P / 3P Excitation",
           `${res.f1Pmax.toFixed(3)} / ${res.f3Pmin.toFixed(3)} Hz`,
-          `1P: ${res.f1Pmin.toFixed(3)}–${res.f1Pmax.toFixed(3)} · 3P: ${res.f3Pmin.toFixed(3)}–${res.f3Pmax.toFixed(3)}Hz`
+          `1P:${res.f1Pmin.toFixed(2)}–${res.f1Pmax.toFixed(2)} · 3P:${res.f3Pmin.toFixed(2)}–${res.f3Pmax.toFixed(2)}Hz`
         ],
         [
           isZh ? "DNV-ST-0126判别" : "DNV-ST-0126 Status",
