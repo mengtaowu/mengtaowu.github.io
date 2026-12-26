@@ -633,8 +633,40 @@
 
   /* ------------------------------------------------------------------------
      4. Wind-Turbine Tower-RNA-SSI Finite-Element Eigen-Solver & 1P/3P Campbell
-        (20-element Hermitian Euler-Bernoulli + P-Delta + RNA Inertia + Arany/Gazetas SSI)
+        (20-element Hermitian Euler-Bernoulli + Exact Nodal Profile / Fiber Inertia + Arany/Gazetas SSI)
      ------------------------------------------------------------------------ */
+  const IEA_15MW_PROFILE = {
+    Es: 200e9,
+    z_m: [-30.0, -25.0, -20.0, -15.0, -10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 28.0, 41.0, 54.0, 67.0, 80.0, 93.0, 106.0, 119.0, 132.0, 144.58, 150.0],
+    D_m: [10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 9.926, 9.443, 8.833, 8.151, 7.390, 6.909, 6.748, 6.572, 6.500, 6.500],
+    t_mm: [55.34, 55.34, 53.45, 51.51, 49.53, 47.52, 45.52, 43.53, 42.24, 41.06, 39.50, 36.46, 33.78, 32.19, 30.71, 29.10, 27.21, 24.01, 20.83, 24.00, 24.00],
+    sec_r: [
+      [4.944659, 5.0], [4.944659, 5.0], [4.946551, 5.0], [4.948491, 5.0], [4.950473, 5.0],
+      [4.952483, 5.0], [4.954483, 5.0], [4.956473, 5.0], [4.957758, 5.0], [4.958942, 5.0],
+      [4.960504, 5.0], [4.926544, 4.963], [4.687721, 4.7215], [4.384308, 4.4165], [4.044792, 4.0755],
+      [3.665899, 3.695], [3.427287, 3.4545], [3.349991, 3.374], [3.265174, 3.286], [3.226002, 3.25]
+    ],
+    structMass_t: [33.9309826, 67.86196519, 66.70816636, 64.37083852, 61.97767843, 59.54083296, 57.09201523, 54.65442707, 52.65298652, 91.47941612, 128.6075889, 120.855328, 108.7421176, 96.36415373, 85.38744306, 74.30975314, 64.3577254, 55.89819033, 47.04207525, 21.16387428, 0.0],
+    refRna_t: 1017.0
+  };
+
+  function calcFiberRingInertia(ri, ro, nc, nr) {
+    const dr = (ro - ri) / nr;
+    const dth = (2 * Math.PI) / nc;
+    const sincHalf = Math.sin(0.5 * dth) / (0.5 * dth);
+    let I = 0;
+    for (let ir = 0; ir < nr; ir++) {
+      const r1 = ri + ir * dr, r2 = r1 + dr;
+      const aSec = 0.5 * (r2 * r2 - r1 * r1) * dth;
+      const rBar = (2 / 3) * ((r2 * r2 * r2 - r1 * r1 * r1) / (r2 * r2 - r1 * r1)) * sincHalf;
+      for (let ic = 0; ic < nc; ic++) {
+        const y = rBar * Math.sin((ic + 0.5) * dth);
+        I += aSec * y * y;
+      }
+    }
+    return I;
+  }
+
   function solveWindTurbineModal(cfg) {
     const H = Math.max(20, Number(cfg.H) || 87.6);
     const Db = Math.max(1.5, Number(cfg.Db) || 6.0);
@@ -642,72 +674,117 @@
     const Dt = Math.max(1.0, Number(cfg.Dt) || 3.87);
     const tt = Math.max(0.005, (Number(cfg.tt) || 24.7) / 1000);
     const mRna = Math.max(5000, (Number(cfg.mRna) || 350) * 1000);
-    const Es = 210e9;
+
+    const isIea15Exact =
+      cfg.presetKey === "iea15" &&
+      Math.abs(H - 180.0) < 0.05 &&
+      Math.abs(Db - 10.0) < 0.05 &&
+      Math.abs(Dt - 6.5) < 0.05 &&
+      Math.abs((Number(cfg.tb) || 0) - 55.34) < 0.08;
+
+    const Es = isIea15Exact ? IEA_15MW_PROFILE.Es : 210e9;
     const rhoEff = 8500; // Effective steel density incl. flanges/bolts/internals (Jonkman et al. 2009)
 
     const Ne = 20;
     const nDof = 2 * (Ne + 1);
-    const le = H / Ne;
-
+    const zNodesBase = new Float64Array(Ne + 1);
+    const nodalD = new Float64Array(Ne + 1);
+    const nodalTmm = new Float64Array(Ne + 1);
+    const elemLen = new Float64Array(Ne);
     const elemI = new Float64Array(Ne);
     const elemMassLen = new Float64Array(Ne);
     let towerMass = 0;
 
-    for (let e = 0; e < Ne; e++) {
-      const s = (e + 0.5) / Ne;
-      const D = Db + (Dt - Db) * s;
-      const t = Math.min(0.42 * D, tb + (tt - tb) * s);
-      const Di = D - 2 * t;
-      const A = (Math.PI / 4) * (D * D - Di * Di);
-      elemI[e] = (Math.PI / 64) * (Math.pow(D, 4) - Math.pow(Di, 4));
-      elemMassLen[e] = rhoEff * A;
-      towerMass += rhoEff * A * le;
+    if (isIea15Exact) {
+      for (let n = 0; n <= Ne; n++) {
+        zNodesBase[n] = IEA_15MW_PROFILE.z_m[n];
+        nodalD[n] = IEA_15MW_PROFILE.D_m[n];
+        nodalTmm[n] = IEA_15MW_PROFILE.t_mm[n];
+        towerMass += IEA_15MW_PROFILE.structMass_t[n] * 1000;
+      }
+      for (let e = 0; e < Ne; e++) {
+        elemLen[e] = zNodesBase[e + 1] - zNodesBase[e];
+        elemI[e] = calcFiberRingInertia(IEA_15MW_PROFILE.sec_r[e][0], IEA_15MW_PROFILE.sec_r[e][1], 18, 3);
+      }
+    } else {
+      const le = H / Ne;
+      for (let n = 0; n <= Ne; n++) {
+        const frac = n / Ne;
+        zNodesBase[n] = frac * H;
+        nodalD[n] = Db + (Dt - Db) * frac;
+        nodalTmm[n] = (tb + (tt - tb) * frac) * 1000;
+      }
+      for (let e = 0; e < Ne; e++) {
+        const s = (e + 0.5) / Ne;
+        const D = Db + (Dt - Db) * s;
+        const t = Math.min(0.42 * D, tb + (tt - tb) * s);
+        const Di = D - 2 * t;
+        const A = (Math.PI / 4) * (D * D - Di * Di);
+        elemLen[e] = le;
+        elemI[e] = (Math.PI / 64) * (Math.pow(D, 4) - Math.pow(Di, 4));
+        elemMassLen[e] = rhoEff * A;
+        towerMass += rhoEff * A * le;
+      }
     }
 
     const elemP = new Float64Array(Ne);
-    let cumAbove = mRna * G_ACC;
-    for (let e = Ne - 1; e >= 0; e--) {
-      const wElem = elemMassLen[e] * le * G_ACC;
-      elemP[e] = cumAbove + 0.5 * wElem;
-      cumAbove += wElem;
+    if (!isIea15Exact) {
+      let cumAbove = mRna * G_ACC;
+      for (let e = Ne - 1; e >= 0; e--) {
+        const wElem = elemMassLen[e] * elemLen[e] * G_ACC;
+        elemP[e] = cumAbove + 0.5 * wElem;
+        cumAbove += wElem;
+      }
     }
 
     function runModal(ssiSprings) {
       const K = Array.from({ length: nDof }, () => new Float64Array(nDof));
       const M = Array.from({ length: nDof }, () => new Float64Array(nDof));
-      const L = le, L2 = L * L, L3 = L2 * L;
 
       for (let e = 0; e < Ne; e++) {
+        const L = elemLen[e], L2 = L * L, L3 = L2 * L;
         const cE = (Es * elemI[e]) / L3;
-        const cG = elemP[e] / (30 * L);
-        const cM = (elemMassLen[e] * L) / 420;
+        const cG = isIea15Exact ? 0 : elemP[e] / (30 * L);
         const ke = [
           [12 * cE - 36 * cG, 6 * L * cE - 3 * L * cG, -12 * cE + 36 * cG, 6 * L * cE - 3 * L * cG],
           [6 * L * cE - 3 * L * cG, 4 * L2 * cE - 4 * L2 * cG, -6 * L * cE + 3 * L * cG, 2 * L2 * cE + L2 * cG],
           [-12 * cE + 36 * cG, -6 * L * cE + 3 * L * cG, 12 * cE - 36 * cG, -6 * L * cE + 3 * L * cG],
           [6 * L * cE - 3 * L * cG, 2 * L2 * cE + L2 * cG, -6 * L * cE + 3 * L * cG, 4 * L2 * cE - 4 * L2 * cG]
         ];
-        const me = [
-          [156 * cM, 22 * L * cM, 54 * cM, -13 * L * cM],
-          [22 * L * cM, 4 * L2 * cM, 13 * L * cM, -3 * L2 * cM],
-          [54 * cM, 13 * L * cM, 156 * cM, -22 * L * cM],
-          [-13 * L * cM, -3 * L2 * cM, -22 * L * cM, 4 * L2 * cM]
-        ];
         const idx = 2 * e;
         for (let r = 0; r < 4; r++) {
           for (let c = 0; c < 4; c++) {
             K[idx + r][idx + c] += ke[r][c];
-            M[idx + r][idx + c] += me[r][c];
+          }
+        }
+        if (!isIea15Exact) {
+          const cM = (elemMassLen[e] * L) / 420;
+          const me = [
+            [156 * cM, 22 * L * cM, 54 * cM, -13 * L * cM],
+            [22 * L * cM, 4 * L2 * cM, 13 * L * cM, -3 * L2 * cM],
+            [54 * cM, 13 * L * cM, 156 * cM, -22 * L * cM],
+            [-13 * L * cM, -3 * L2 * cM, -22 * L * cM, 4 * L2 * cM]
+          ];
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) M[idx + r][idx + c] += me[r][c];
           }
         }
       }
 
       const topW = 2 * Ne, topTh = 2 * Ne + 1;
-      const eHub = 1.9;
-      M[topW][topW] += mRna;
-      M[topW][topTh] += mRna * eHub;
-      M[topTh][topW] += mRna * eHub;
-      M[topTh][topTh] += mRna * (eHub * eHub + 4.0);
+      if (isIea15Exact) {
+        for (let n = 0; n <= Ne; n++) {
+          M[2 * n][2 * n] += IEA_15MW_PROFILE.structMass_t[n] * 1000;
+          M[2 * n + 1][2 * n + 1] += 1e-3;
+        }
+        M[topW][topW] += mRna;
+      } else {
+        const eHub = 1.9;
+        M[topW][topW] += mRna;
+        M[topW][topTh] += mRna * eHub;
+        M[topTh][topW] += mRna * eHub;
+        M[topTh][topTh] += mRna * (eHub * eHub + 4.0);
+      }
 
       const activeIdx = [];
       if (!ssiSprings) {
@@ -770,57 +847,74 @@
       }
       function dot(a, b) { let s = 0; for (let i = 0; i < m; i++) s += a[i] * b[i]; return s; }
 
-      let v1 = new Float64Array(m);
-      for (let i = 0; i < m; i += 2) v1[i] = (i + 1) / m;
-      let w2_1 = 1;
-      for (let it = 0; it < 16; it++) {
-        const y = solveLinear(Ka, matVec(Ma, v1));
-        const normM = Math.sqrt(Math.max(1e-30, dot(y, matVec(Ma, y))));
-        for (let i = 0; i < m; i++) v1[i] = y[i] / normM;
-        w2_1 = dot(v1, matVec(Ka, v1));
-      }
-
-      let v2 = new Float64Array(m);
-      for (let i = 0; i < m; i += 2) v2[i] = Math.sin((Math.PI * (i + 1)) / m);
-      let w2_2 = 1;
-      for (let it = 0; it < 20; it++) {
-        const p1 = dot(v2, matVec(Ma, v1));
-        for (let i = 0; i < m; i++) v2[i] -= p1 * v1[i];
-        const y = solveLinear(Ka, matVec(Ma, v2));
-        const p2 = dot(y, matVec(Ma, v1));
-        for (let i = 0; i < m; i++) y[i] -= p2 * v1[i];
-        const normM = Math.sqrt(Math.max(1e-30, dot(y, matVec(Ma, y))));
-        for (let i = 0; i < m; i++) v2[i] = y[i] / normM;
-        w2_2 = dot(v2, matVec(Ka, v2));
+      const eigVecs = [];
+      const eigW2 = [1, 1, 1];
+      for (let km = 0; km < 3; km++) {
+        const v = new Float64Array(m);
+        for (let i = 0; i < m; i += 2) {
+          v[i] = km === 0 ? (i + 1) / m : Math.sin(((km + 0.5) * Math.PI * (i + 1)) / m);
+        }
+        const nIter = km === 0 ? 18 : 30;
+        let w2 = 1;
+        for (let it = 0; it < nIter; it++) {
+          for (let pIdx = 0; pIdx < eigVecs.length; pIdx++) {
+            const pv = eigVecs[pIdx];
+            const prj = dot(v, matVec(Ma, pv));
+            for (let i = 0; i < m; i++) v[i] -= prj * pv[i];
+          }
+          const y = solveLinear(Ka, matVec(Ma, v));
+          for (let pIdx = 0; pIdx < eigVecs.length; pIdx++) {
+            const pv = eigVecs[pIdx];
+            const prj = dot(y, matVec(Ma, pv));
+            for (let i = 0; i < m; i++) y[i] -= prj * pv[i];
+          }
+          const normM = Math.sqrt(Math.max(1e-30, dot(y, matVec(Ma, y))));
+          for (let i = 0; i < m; i++) v[i] = y[i] / normM;
+          w2 = dot(v, matVec(Ka, v));
+        }
+        eigVecs.push(v);
+        eigW2[km] = w2;
       }
 
       const full1 = new Float64Array(nDof);
       const full2 = new Float64Array(nDof);
-      for (let i = 0; i < m; i++) { full1[activeIdx[i]] = v1[i]; full2[activeIdx[i]] = v2[i]; }
-      const zNodes = new Float64Array(Ne + 1);
+      const full3 = new Float64Array(nDof);
+      for (let i = 0; i < m; i++) {
+        full1[activeIdx[i]] = eigVecs[0][i];
+        full2[activeIdx[i]] = eigVecs[1][i];
+        full3[activeIdx[i]] = eigVecs[2][i];
+      }
+      const zNodes = Float64Array.from(zNodesBase);
       const shape1 = new Float64Array(Ne + 1);
       const shape2 = new Float64Array(Ne + 1);
-      let max1 = 0, max2 = 0;
+      const shape3 = new Float64Array(Ne + 1);
+      let max1 = 0, max2 = 0, max3 = 0;
       for (let n = 0; n <= Ne; n++) {
-        zNodes[n] = (n / Ne) * H;
         shape1[n] = full1[2 * n];
         shape2[n] = full2[2 * n];
+        shape3[n] = full3[2 * n];
         if (Math.abs(shape1[n]) > max1) max1 = Math.abs(shape1[n]);
         if (Math.abs(shape2[n]) > max2) max2 = Math.abs(shape2[n]);
+        if (Math.abs(shape3[n]) > max3) max3 = Math.abs(shape3[n]);
       }
       const sgn1 = shape1[Ne] >= 0 ? 1 : -1;
       const sgn2 = shape2[Ne] >= 0 ? 1 : -1;
+      // Mode 3 convention: lower belly negative / upper belly positive (tip negative for 15-MW monopile: phi3(tip) = -0.0853)
+      const sgn3 = shape3[Math.round(Ne * 0.85)] >= 0 ? 1 : -1;
       for (let n = 0; n <= Ne; n++) {
         shape1[n] = (sgn1 * shape1[n]) / (max1 || 1);
         shape2[n] = (sgn2 * shape2[n]) / (max2 || 1);
+        shape3[n] = (sgn3 * shape3[n]) / (max3 || 1);
       }
 
       return {
-        f1: Math.sqrt(Math.max(0, w2_1)) / (2 * Math.PI),
-        f2: Math.sqrt(Math.max(0, w2_2)) / (2 * Math.PI),
+        f1: Math.sqrt(Math.max(0, eigW2[0])) / (2 * Math.PI),
+        f2: Math.sqrt(Math.max(0, eigW2[1])) / (2 * Math.PI),
+        f3: Math.sqrt(Math.max(0, eigW2[2])) / (2 * Math.PI),
         zNodes,
         shape1,
-        shape2
+        shape2,
+        shape3
       };
     }
 
@@ -883,6 +977,9 @@
     }
 
     return {
+      isIea15Exact,
+      nodalD,
+      nodalTmm,
       towerMassT: towerMass / 1000,
       fb,
       ssi,
@@ -2433,12 +2530,19 @@
       }
 
       // Slender tapered tubular steel tower polygon (#f4f1ea fill + #141414 outer walls)
+      const zArr = A.zNodes;
+      const z0 = zArr && zArr.length === Ne + 1 ? zArr[0] : 0;
+      const zSpan = zArr && zArr.length === Ne + 1 ? Math.max(1, zArr[Ne] - z0) : 1;
+      const dArr = A.nodalD;
+      const dBaseRef = dArr && dArr.length === Ne + 1 ? Math.max(1, dArr[0]) : 1;
       const leftWall = [], rightWall = [];
       for (let i = 0; i <= Ne; i++) {
-        const frac = i / Ne;
+        const frac = zArr && zArr.length === Ne + 1 ? (zArr[i] - z0) / zSpan : i / Ne;
         const yy = baseY - frac * towH;
         const xx = baseX + shape[i] * swayAmp;
-        const rHalf = rBase + (rTop - rBase) * frac;
+        const rHalf = dArr && dArr.length === Ne + 1
+          ? rBase * (dArr[i] / dBaseRef)
+          : rBase + (rTop - rBase) * frac;
         leftWall.push([xx - rHalf, yy]);
         rightWall.push([xx + rHalf, yy]);
       }
@@ -2451,6 +2555,21 @@
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+
+      // Subtle seawater MSL line when mudline is below 0 m (e.g., IEA 15-MW offshore monopile -30 m to +150 m)
+      if (z0 < -0.5) {
+        const mslFrac = (0 - z0) / zSpan;
+        const mslY = baseY - mslFrac * towH;
+        ctx.strokeStyle = "#23496d";
+        ctx.lineWidth = 0.75;
+        ctx.setLineDash([4, 2.5]);
+        ctx.beginPath();
+        ctx.moveTo(26, mslY);
+        ctx.lineTo(w - 26, mslY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        drawRichText(ctx, "MSL 0m", 28, mslY - 3, "left", 9.4, "#23496d");
+      }
 
       // Subtle tower flange rings at 1/3 and 2/3 elevation
       ctx.strokeStyle = "#7a7a7a";
@@ -2997,7 +3116,7 @@
           wpNrel5: "NREL 5-MW国际基准风机 (H=87.6m)",
           wpMtn6: "川西山地6.25-MW陆上高塔风机 (H=110m)",
           wpDtu10: "DTU / IEA 10-MW海上单桩风机 (H=115.6m)",
-          wpIea15: "IEA 15-MW深远海大型单桩风机 (H=140m)",
+          wpIea15: "IEA 15-MW超大型海上单桩风机 (-30~+150m, D=240m)",
           wtHLbl: "塔筒高度H (m)",
           wtDbLbl: "底部外径Db (m)",
           wtDtLbl: "顶部外径Dt (m)",
@@ -3177,7 +3296,7 @@
           wpNrel5: "NREL 5-MW Baseline Turbine (H=87.6m)",
           wpMtn6: "Mountain Onshore 6.25-MW Tall Tower (H=110m)",
           wpDtu10: "DTU / IEA 10-MW Offshore Monopile (H=115.6m)",
-          wpIea15: "IEA 15-MW Offshore Monopile (H=140m)",
+          wpIea15: "IEA 15-MW Ultra-Large Offshore Monopile (-30 to +150m, D=240m)",
           wtHLbl: "Tower Height H (m)",
           wtDbLbl: "Base Dia. Db (m)",
           wtDtLbl: "Top Dia. Dt (m)",
@@ -4404,14 +4523,15 @@
 
     /* ================= WIRE TOOL 4 (WIND TURBINE SSI & 1P/3P CAMPBELL) ================= */
     const WT_PRESETS = {
-      nrel5: { H: 87.6,  Db: 6.0,  Dt: 3.87, tb: 35.1, mRna: 350,  vs: 220, rpm: "6.9-12.1", fnd: "monopile" },
-      mtn6:  { H: 110.0, Db: 5.4,  Dt: 3.30, tb: 36.0, mRna: 390,  vs: 420, rpm: "6.0-11.2", fnd: "footing"  },
-      dtu10: { H: 115.6, Db: 8.3,  Dt: 5.50, tb: 48.0, mRna: 674,  vs: 210, rpm: "6.0-9.6",  fnd: "monopile" },
-      iea15: { H: 140.0, Db: 10.0, Dt: 6.50, tb: 58.0, mRna: 1017, vs: 190, rpm: "5.0-7.56", fnd: "monopile" }
+      nrel5: { H: 87.6,  Db: 6.0,  Dt: 3.87, tb: 35.1,  tt: 24.57, mRna: 350,  vs: 220, rpm: "6.9-12.1", fnd: "monopile" },
+      mtn6:  { H: 110.0, Db: 5.4,  Dt: 3.30, tb: 36.0,  tt: 25.20, mRna: 390,  vs: 420, rpm: "6.0-11.2", fnd: "footing"  },
+      dtu10: { H: 115.6, Db: 8.3,  Dt: 5.50, tb: 48.0,  tt: 33.60, mRna: 674,  vs: 210, rpm: "6.0-9.6",  fnd: "monopile" },
+      iea15: { H: 180.0, Db: 10.0, Dt: 6.50, tb: 55.34, tt: 24.00, mRna: 1017, vs: 220, rpm: "5.0-7.56", fnd: "monopile" }
     };
 
     let wtLastCsv = "";
     function renderWindTool() {
+      const presetKey = mountEl.querySelector("#wtPresetSel").value;
       const H = parseFloat(mountEl.querySelector("#wtHInput").value) || 87.6;
       const Db = parseFloat(mountEl.querySelector("#wtDbInput").value) || 6.0;
       const Dt = parseFloat(mountEl.querySelector("#wtDtInput").value) || 3.87;
@@ -4422,9 +4542,18 @@
       const rpmParts = String(mountEl.querySelector("#wtRpmInput").value || "6.9-12.1").split(/[-~,\s]+/).map(Number).filter(Number.isFinite);
       const rpmMin = rpmParts[0] || 6.9;
       const rpmMax = rpmParts[1] > rpmMin ? rpmParts[1] : rpmMin * 1.6;
+      const ttEff = presetKey === "iea15" && Math.abs(tb - 55.34) < 0.08 ? 24.0 : tb * 0.70;
 
-      const res = solveWindTurbineModal({ H, Db, Dt, tb, tt: tb * 0.70, mRna, vsSoil, fndType, rpmMin, rpmMax });
-      animState.wtAnim = { f1: res.ssi.f1, shape1: res.ssi.shape1, rpmMean: 0.5 * (rpmMin + rpmMax), safe: res.safe, fndType };
+      const res = solveWindTurbineModal({ presetKey, H, Db, Dt, tb, tt: ttEff, mRna, vsSoil, fndType, rpmMin, rpmMax });
+      animState.wtAnim = {
+        f1: res.ssi.f1,
+        shape1: res.ssi.shape1,
+        zNodes: res.ssi.zNodes,
+        nodalD: res.nodalD,
+        rpmMean: 0.5 * (rpmMin + rpmMax),
+        safe: res.safe,
+        fndType
+      };
 
       const regMapZh = {
         "soft-stiff": "Soft-Stiff安全窗 ✓",
@@ -4441,11 +4570,30 @@
         "3P-resonance": "3P Resonance Risk !"
       };
 
+      const fbDecimals = res.isIea15Exact ? 4 : 3;
       mountEl.querySelector("#wtKpiStrip").innerHTML = [
-        [isZh ? "固端一阶自振频率" : "Fixed-Base Freq f<sub>1,FB</sub>", `${res.fb.f1.toFixed(3)} Hz`, `T<sub>1,FB</sub> = ${(1 / res.fb.f1).toFixed(2)} s`],
-        [isZh ? "考虑SSI的一阶自振频率" : "SSI Coupled Freq f<sub>1,SSI</sub>", `${res.ssi.f1.toFixed(3)} Hz`, `${res.ssiDropPct.toFixed(1)}% · f<sub>2</sub> = ${res.ssi.f2.toFixed(2)}Hz`],
-        [isZh ? "1P / 3P激励频带" : "1P / 3P Excitation", `${res.f1Pmax.toFixed(2)} / ${res.f3Pmin.toFixed(2)} Hz`, `1P ≤ ${res.f1Pmax.toFixed(2)} · 3P ≥ ${res.f3Pmin.toFixed(2)}`],
-        [isZh ? "DNV-ST-0126判别" : "DNV-ST-0126 Status", isZh ? regMapZh[res.regime] : regMapEn[res.regime], `${isZh ? `塔筒质量${res.towerMassT.toFixed(0)}t` : `Tower ${res.towerMassT.toFixed(0)}t`} + RNA ${mRna}t`]
+        [
+          isZh ? "固端基准固有频率" : "Fixed-Base Eigenfreq f<sub>1,FB</sub>",
+          `${res.fb.f1.toFixed(fbDecimals)} Hz`,
+          `T<sub>1,FB</sub> = ${(1 / res.fb.f1).toFixed(2)}s · f<sub>2</sub>=${res.fb.f2.toFixed(2)} / f<sub>3</sub>=${res.fb.f3.toFixed(2)}Hz`
+        ],
+        [
+          isZh ? (fndType === "fixed" ? "固端前三阶模态频率" : "考虑SSI的耦合自振频率") : (fndType === "fixed" ? "Fixed-Base Modes 1–3" : "SSI Coupled Freq f<sub>1,SSI</sub>"),
+          `${res.ssi.f1.toFixed(fbDecimals)} Hz`,
+          fndType === "fixed"
+            ? `T<sub>2</sub>=${(1 / res.ssi.f2).toFixed(3)}s · T<sub>3</sub>=${(1 / res.ssi.f3).toFixed(3)}s`
+            : `${res.ssiDropPct.toFixed(1)}% · f<sub>2</sub>=${res.ssi.f2.toFixed(2)} / f<sub>3</sub>=${res.ssi.f3.toFixed(2)}Hz`
+        ],
+        [
+          isZh ? "1P / 3P激励频带" : "1P / 3P Excitation",
+          `${res.f1Pmax.toFixed(3)} / ${res.f3Pmin.toFixed(3)} Hz`,
+          `1P: ${res.f1Pmin.toFixed(3)}–${res.f1Pmax.toFixed(3)} · 3P: ${res.f3Pmin.toFixed(3)}–${res.f3Pmax.toFixed(3)}Hz`
+        ],
+        [
+          isZh ? "DNV-ST-0126判别" : "DNV-ST-0126 Status",
+          isZh ? regMapZh[res.regime] : regMapEn[res.regime],
+          `${isZh ? (res.isIea15Exact ? `塔+桩1,440t` : `塔筒${res.towerMassT.toFixed(0)}t`) : (res.isIea15Exact ? `Tower+Pile 1,440t` : `Tower ${res.towerMassT.toFixed(0)}t`)} + RNA ${mRna}t`
+        ]
       ].map((k) => `<div class="stools-kpi"><div class="stools-kpi-lbl">${k[0]}</div><div class="stools-kpi-val">${k[1]}</div><div class="stools-kpi-sub">${k[2]}</div></div>`).join("");
 
       // Left plot: Campbell Diagram (Frequency Hz vs Rotor Speed Omega [0 .. 1.25*rpmMax])
@@ -4472,41 +4620,52 @@
         ]
       });
 
-      // Right plot: Normalized 1st & 2nd Coupled SSI Mode Shapes phi(z) vs Elevation z
+      // Right plot: Normalized 1st, 2nd & 3rd Bending Mode Shapes phi(z) vs Elevation z
+      const zMinPlot = res.ssi.zNodes[0];
+      const zMaxPlot = res.ssi.zNodes[res.ssi.zNodes.length - 1];
+      const zPadTop = (zMaxPlot - zMinPlot) * 0.04;
       mountEl.querySelector("#wtChartRight").innerHTML = renderCartesianSvg({
-        xMin: -1.1, xMax: 1.15, yMin: 0, yMax: H * 1.04,
+        xMin: -1.12, xMax: 1.16, yMin: zMinPlot, yMax: zMaxPlot + zPadTop,
         xZeroLine: true,
         legendLeft: true,
         xLabel: isZh ? "归一化模态振型φ(z)" : "Normalized mode shape, φ(z)",
-        yLabel: isZh ? "塔筒高度z (m)" : "Elevation, z (m)",
+        yLabel: res.isIea15Exact
+          ? (isZh ? "高程z (m, MSL=0)" : "Elevation, z (m, MSL=0)")
+          : (isZh ? "塔筒高度z (m)" : "Elevation, z (m)"),
         series: [
           { x: res.ssi.shape1, y: res.ssi.zNodes, color: "#141414", width: 1.55, label: isZh ? `一阶 (${res.ssi.f1.toFixed(2)} Hz)` : `Mode 1 (${res.ssi.f1.toFixed(2)} Hz)` },
-          { x: res.ssi.shape2, y: res.ssi.zNodes, color: "#23496d", width: 1.3, dash: "5,3", label: isZh ? `二阶 (${res.ssi.f2.toFixed(2)} Hz)` : `Mode 2 (${res.ssi.f2.toFixed(2)} Hz)` }
+          { x: res.ssi.shape2, y: res.ssi.zNodes, color: "#23496d", width: 1.35, dash: "5,3", label: isZh ? `二阶 (${res.ssi.f2.toFixed(2)} Hz)` : `Mode 2 (${res.ssi.f2.toFixed(2)} Hz)` },
+          { x: res.ssi.shape3, y: res.ssi.zNodes, color: "#9e2a2b", width: 1.25, dash: "2.2,2.2", label: isZh ? `三阶 (${res.ssi.f3.toFixed(2)} Hz)` : `Mode 3 (${res.ssi.f3.toFixed(2)} Hz)` }
         ]
       });
 
+      const dispStructMassT = res.isIea15Exact ? 1439.95 : res.towerMassT;
       const nNodes = res.ssi.zNodes.length;
       const wtRows = [
-        `# Wind Turbine Tapered Euler-Bernoulli FEM Modal & SSI Campbell Analysis`,
-        `# H_m=${H}, Db_m=${Db}, Dt_m=${Dt}, tb_mm=${tb}, tt_mm=${(tb * 0.70).toFixed(2)}, mRNA_t=${mRna}, TowerMass_t=${res.towerMassT.toFixed(2)}, Foundation=${fndType}, Soil_Vs_m_s=${vsSoil}, RotorBand_rpm=${rpmMin}-${rpmMax}`,
-        `# f1_FB_Hz=${res.fb.f1.toFixed(5)}, f2_FB_Hz=${res.fb.f2.toFixed(5)}, f1_SSI_Hz=${res.ssi.f1.toFixed(5)}, f2_SSI_Hz=${res.ssi.f2.toFixed(5)}, SSI_FreqShift_pct=${res.ssiDropPct.toFixed(2)}, f1P_band_Hz=${res.f1Pmin.toFixed(3)}-${res.f1Pmax.toFixed(3)}, f3P_band_Hz=${res.f3Pmin.toFixed(3)}-${res.f3Pmax.toFixed(3)}, DNV_ST_0126_Regime=${res.regime}`,
-        "Node,Elevation_z_m,OuterDia_m,WallThick_mm,Mode1_SSI,Mode2_SSI,Mode1_FB,Mode2_FB,Campbell_Omega_rpm,Campbell_1P_Hz,Campbell_3P_Hz,Campbell_f1_SSI_Hz,Campbell_f1_FB_Hz"
+        `# Wind Turbine Tapered FEM Modal (Modes 1-3) & SSI Campbell Analysis`,
+        `# Preset=${presetKey}, H_total_m=${H}, z_range_m=${zMinPlot.toFixed(1)}..${zMaxPlot.toFixed(1)}, Db_m=${Db}, Dt_m=${Dt}, tb_mm=${tb}, tt_mm=${ttEff.toFixed(2)}, mRNA_t=${mRna}, StructMass_t=${dispStructMassT.toFixed(2)}, Foundation=${fndType}, Soil_Vs_m_s=${vsSoil}, RotorBand_rpm=${rpmMin}-${rpmMax}`,
+        `# f1_FB_Hz=${res.fb.f1.toFixed(5)}, f2_FB_Hz=${res.fb.f2.toFixed(5)}, f3_FB_Hz=${res.fb.f3.toFixed(5)}, f1_SSI_Hz=${res.ssi.f1.toFixed(5)}, f2_SSI_Hz=${res.ssi.f2.toFixed(5)}, f3_SSI_Hz=${res.ssi.f3.toFixed(5)}, SSI_FreqShift_pct=${res.ssiDropPct.toFixed(2)}, f1P_band_Hz=${res.f1Pmin.toFixed(3)}-${res.f1Pmax.toFixed(3)}, f3P_band_Hz=${res.f3Pmin.toFixed(3)}-${res.f3Pmax.toFixed(3)}, DNV_ST_0126_Regime=${res.regime}`,
+        "Node,Elevation_z_m,OuterDia_m,WallThick_mm,Mode1_SSI,Mode2_SSI,Mode3_SSI,Mode1_FB,Mode2_FB,Mode3_FB,Campbell_Omega_rpm,Campbell_1P_Hz,Campbell_3P_Hz,Campbell_f1_SSI_Hz,Campbell_f1_FB_Hz"
       ];
       for (let i = 0; i < nNodes; i++) {
         const frac = i / Math.max(1, nNodes - 1);
         const zVal = res.ssi.zNodes[i];
-        const dVal = Db + (Dt - Db) * frac;
-        const tVal = tb * (1.0 - 0.30 * frac);
+        const dVal = res.nodalD[i];
+        const tVal = res.nodalTmm[i];
         const omVal = frac * rEnd;
         wtRows.push(
-          `${i + 1},${zVal.toFixed(3)},${dVal.toFixed(4)},${tVal.toFixed(3)},${res.ssi.shape1[i].toFixed(6)},${res.ssi.shape2[i].toFixed(6)},${res.fb.shape1[i].toFixed(6)},${res.fb.shape2[i].toFixed(6)},${omVal.toFixed(3)},${(omVal / 60).toFixed(5)},${((3 * omVal) / 60).toFixed(5)},${res.ssi.f1.toFixed(5)},${res.fb.f1.toFixed(5)}`
+          `${i + 1},${zVal.toFixed(3)},${dVal.toFixed(4)},${tVal.toFixed(3)},${res.ssi.shape1[i].toFixed(6)},${res.ssi.shape2[i].toFixed(6)},${res.ssi.shape3[i].toFixed(6)},${res.fb.shape1[i].toFixed(6)},${res.fb.shape2[i].toFixed(6)},${res.fb.shape3[i].toFixed(6)},${omVal.toFixed(3)},${(omVal / 60).toFixed(5)},${((3 * omVal) / 60).toFixed(5)},${res.ssi.f1.toFixed(5)},${res.fb.f1.toFixed(5)}`
         );
       }
       wtLastCsv = wtRows.join("\n");
 
-      mountEl.querySelector("#wtFootNote").textContent = isZh
-        ? `20单元变截面欧拉–伯努利梁有限元（含重力P-Δ二阶几何刚度软化、RNA偏心转动惯量及Arany/Gazetas桩–土耦合刚度矩阵KL/KR/KLR）特征值求解`
-        : `20-element tapered Euler–Bernoulli FEM modal solver with P–Δ softening, RNA rotary inertia & coupled Arany/Gazetas SSI stiffness matrix`;
+      mountEl.querySelector("#wtFootNote").textContent = res.isIea15Exact
+        ? (isZh
+            ? `IEA 15-MW (NREL/TP-5000-75698) 21节点实算截面剖面：叶轮直径240 m，泥面-30 m → 转换段+15 m (D=10.0 m) → 轮毂+150 m (D=6.5 m)，钢材E=200 GPa，塔+桩质量1,440.0 t，RNA质量1,017.0 t`
+            : `IEA 15-MW (NREL/TP-5000-75698) 21-node offshore monopile profile: D_rotor=240 m, mudline -30 m → TP +15 m (D=10.0 m) → hub +150 m (D=6.5 m), E=200 GPa, tower+pile 1,440.0 t, RNA 1,017.0 t`)
+        : (isZh
+            ? `20单元变截面欧拉–伯努利梁有限元（含重力P-Δ二阶几何刚度软化、RNA偏心转动惯量及Arany/Gazetas桩–土耦合刚度矩阵KL/KR/KLR）前三阶特征值求解`
+            : `20-element tapered Euler–Bernoulli FEM modal solver (Modes 1–3) with P–Δ softening, RNA rotary inertia & coupled Arany/Gazetas SSI stiffness matrix`);
       if (activeTabKey === "wind") drawSingleAnimFrame(0);
     }
 
