@@ -4890,8 +4890,19 @@
     let wvLastCsv = "";
     function renderWaveTool() {
       const mode = mountEl.querySelector("#wvModeSel").value;
-      const p1 = parseFloat(mountEl.querySelector("#wvP1Input").value) || 850;
-      const p2 = parseFloat(mountEl.querySelector("#wvP2Input").value) || 320;
+      const p1Input = mountEl.querySelector("#wvP1Input");
+      const p2Input = mountEl.querySelector("#wvP2Input");
+      let p1 = parseFloat(p1Input.value) || (mode === "mod" ? 0.54 : 850);
+      let p2 = parseFloat(p2Input.value) || (mode === "mod" ? 0.417 : 320);
+      if (mode === "mod") {
+        p1 = Math.min(1000, Math.max(0.001, p1));
+        p2 = Math.min(0.499, Math.max(0, p2));
+      } else {
+        p1 = Math.min(15000, Math.max(0.01, p1));
+        p2 = Math.min(9000, Math.max(0.001, p2));
+      }
+      if (Number(p1Input.value) !== p1) p1Input.value = String(p1);
+      if (Number(p2Input.value) !== p2) p2Input.value = String(p2);
       const rho = parseFloat(mountEl.querySelector("#wvRhoInput").value) || 1980;
       const fmax = parseFloat(mountEl.querySelector("#wvFmaxInput").value) || 15;
       const rb = parseFloat(mountEl.querySelector("#wvRbInput").value) || 100;
