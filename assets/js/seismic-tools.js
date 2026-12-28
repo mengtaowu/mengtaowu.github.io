@@ -5061,19 +5061,21 @@
       const detOrder = parseInt(mountEl.querySelector("#cvDetSel").value, 10);
       const hpInput = mountEl.querySelector("#cvHpInput");
       const lpInput = mountEl.querySelector("#cvLpInput");
-      const fHp = Math.max(0, parseFloat(hpInput.value) || 0);
       const nyq = 0.5 / Math.max(1e-6, Number(cvState.dt) || 0.01);
       const maxLp = Math.min(48, 0.94 * nyq);
+      const maxHp = Math.max(0, maxLp - 0.01);
+      let fHp = Math.max(0, parseFloat(hpInput.value) || 0);
+      if (fHp > maxHp) {
+        fHp = maxHp;
+        hpInput.value = fHp.toFixed(2);
+      }
       lpInput.max = maxLp.toFixed(3);
-      let fLp = Math.max(0, parseFloat(lpInput.value) || 0);
-      if (fLp > maxLp) {
-        fLp = maxLp;
-        lpInput.value = maxLp.toFixed(2);
+      let fLp = parseFloat(lpInput.value);
+      if (!Number.isFinite(fLp) || fLp <= fHp) {
+        fLp = Math.min(maxLp, Math.max(fHp + 0.01, 25));
       }
-      if (fHp > 0 && fLp > 0 && fLp <= fHp) {
-        fLp = Math.min(maxLp, Math.max(fHp + 0.01, fHp * 1.25));
-        lpInput.value = fLp.toFixed(2);
-      }
+      if (fLp > maxLp) fLp = maxLp;
+      lpInput.value = fLp.toFixed(2);
       const rotMode = mountEl.querySelector("#cvRotModeSel").value;
       const angleDeg = parseFloat(mountEl.querySelector("#cvAngInput").value) || 0;
       const viewMode = mountEl.querySelector("#cvViewSel").value;
