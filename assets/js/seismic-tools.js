@@ -668,6 +668,8 @@
   }
 
   function solveWindTurbineModal(cfg) {
+    const allowedFoundation = cfg.presetKey === "mtn6" ? ["footing", "fixed"] : ["monopile", "fixed"];
+    const fndType = allowedFoundation.includes(cfg.fndType) ? cfg.fndType : allowedFoundation[0];
     const H = Math.max(20, Number(cfg.H) || 87.6);
     const Db = Math.max(1.5, Number(cfg.Db) || 6.0);
     const tb = Math.max(0.006, (Number(cfg.tb) || 35.1) / 1000);
@@ -926,7 +928,7 @@
     const Esoil = 2 * Gs * (1 + nuS);
 
     let springs = null;
-    if (cfg.fndType === "footing") {
+    if (fndType === "footing") {
       // Gazetas (1991) circular gravity spread foundation (Rf = 1.6 * Db)
       const Rf = 1.55 * Db;
       springs = {
@@ -946,7 +948,7 @@
         KLR: -0.22 * Esoil * Math.pow(Dp, 2) * Math.pow(EpEq / Esoil, 0.50)
       };
     }
-    const ssi = cfg.fndType === "fixed" ? fb : runModal(springs);
+    const ssi = fndType === "fixed" ? fb : runModal(springs);
 
     const rpmMin = Math.max(1, Number(cfg.rpmMin) || 6.9);
     const rpmMax = Math.max(rpmMin + 0.5, Number(cfg.rpmMax) || 12.1);
@@ -4529,16 +4531,44 @@
       iea15: { H: 180.0, Db: 10.0, Dt: 6.50, tb: 55.34, tt: 24.00, mRna: 1017, vs: 220, rpm: "5.0-7.56", fnd: "monopile" }
     };
 
+    // Keep foundation choices physically consistent with the selected reference
+    // turbine. Offshore references use a flexible monopile or a fixed-base
+    // comparison. The spread footing model is reserved for the mountain onshore
+    // reference and must not be selectable for offshore turbines.
+    const WT_FOUNDATION_OPTIONS = {
+      nrel5: ["monopile", "fixed"],
+      mtn6: ["footing", "fixed"],
+      dtu10: ["monopile", "fixed"],
+      iea15: ["monopile", "fixed"]
+    };
+
+    function syncWindFoundationOptions(presetKey, preferredValue) {
+      const select = mountEl.querySelector("#wtFndSel");
+      if (!select) return "monopile";
+      const allowed = WT_FOUNDATION_OPTIONS[presetKey] || WT_FOUNDATION_OPTIONS.nrel5;
+      const current = preferredValue || select.value;
+      select.innerHTML = allowed.map((value) => {
+        const label = value === "monopile" ? T.wfMono : value === "footing" ? T.wfFoot : T.wfFixed;
+        return `<option value="${value}">${label}</option>`;
+      }).join("");
+      const next = allowed.includes(current) ? current : allowed[0];
+      select.value = next;
+      select.title = presetKey === "mtn6"
+        ? (isZh ? "山区陆上风机仅提供扩展重力基础或固端对比" : "Mountain onshore reference: spread footing or fixed-base comparison")
+        : (isZh ? "海上单桩风机仅提供柔性单桩或固端对比" : "Offshore monopile reference: flexible monopile or fixed-base comparison");
+      return next;
+    }
+
     let wtLastCsv = "";
     function renderWindTool() {
       const presetKey = mountEl.querySelector("#wtPresetSel").value;
+      const fndType = syncWindFoundationOptions(presetKey);
       const H = parseFloat(mountEl.querySelector("#wtHInput").value) || 87.6;
       const Db = parseFloat(mountEl.querySelector("#wtDbInput").value) || 6.0;
       const Dt = parseFloat(mountEl.querySelector("#wtDtInput").value) || 3.87;
       const tb = parseFloat(mountEl.querySelector("#wtTbInput").value) || 35.1;
       const mRna = parseFloat(mountEl.querySelector("#wtRnaInput").value) || 350;
       const vsSoil = parseFloat(mountEl.querySelector("#wtVsInput").value) || 220;
-      const fndType = mountEl.querySelector("#wtFndSel").value;
       const rpmParts = String(mountEl.querySelector("#wtRpmInput").value || "6.9-12.1").split(/[-~,\s]+/).map(Number).filter(Number.isFinite);
       const rpmMin = rpmParts[0] || 6.9;
       const rpmMax = rpmParts[1] > rpmMin ? rpmParts[1] : rpmMin * 1.6;
@@ -4678,7 +4708,7 @@
       mountEl.querySelector("#wtRnaInput").value = p.mRna;
       mountEl.querySelector("#wtVsInput").value = p.vs;
       mountEl.querySelector("#wtRpmInput").value = p.rpm;
-      mountEl.querySelector("#wtFndSel").value = p.fnd;
+      syncWindFoundationOptions(e.target.value, p.fnd);
       renderWindTool();
     });
     ["#wtFndSel", "#wtHInput", "#wtDbInput", "#wtDtInput", "#wtTbInput", "#wtRnaInput", "#wtVsInput", "#wtRpmInput"].forEach((s) => {
