@@ -4872,10 +4872,19 @@
 
     function syncWaveModeLabels() {
       const mode = mountEl.querySelector("#wvModeSel").value;
+      const p1Input = mountEl.querySelector("#wvP1Input");
+      const p2Input = mountEl.querySelector("#wvP2Input");
       mountEl.querySelector("#wvP1Lbl").textContent = mode === "vel" ? "Vp (m/s)" : "E (GPa)";
       mountEl.querySelector("#wvP2Lbl").textContent = mode === "vel" ? "Vs (m/s)" : (isZh ? "泊松比ν" : "Poisson ν");
-      mountEl.querySelector("#wvP1Input").step = mode === "vel" ? "10" : "0.5";
-      mountEl.querySelector("#wvP2Input").step = mode === "vel" ? "10" : "0.01";
+      p1Input.step = mode === "vel" ? "10" : "0.5";
+      p2Input.step = mode === "vel" ? "10" : "0.01";
+      p1Input.min = mode === "vel" ? "0.01" : "0.001";
+      p1Input.max = mode === "vel" ? "15000" : "1000";
+      p2Input.min = mode === "vel" ? "0.001" : "0";
+      p2Input.max = mode === "vel" ? "9000" : "0.499";
+      const p1 = Number(p1Input.value), p2 = Number(p2Input.value);
+      if (Number.isFinite(p1)) p1Input.value = String(Math.min(Number(p1Input.max), Math.max(Number(p1Input.min), p1)));
+      if (Number.isFinite(p2)) p2Input.value = String(Math.min(Number(p2Input.max), Math.max(Number(p2Input.min), p2)));
     }
 
     let wvLastCsv = "";
@@ -5039,8 +5048,21 @@
 
     function renderConvTool() {
       const detOrder = parseInt(mountEl.querySelector("#cvDetSel").value, 10);
-      const fHp = parseFloat(mountEl.querySelector("#cvHpInput").value) || 0;
-      const fLp = parseFloat(mountEl.querySelector("#cvLpInput").value) || 0;
+      const hpInput = mountEl.querySelector("#cvHpInput");
+      const lpInput = mountEl.querySelector("#cvLpInput");
+      const fHp = Math.max(0, parseFloat(hpInput.value) || 0);
+      const nyq = 0.5 / Math.max(1e-6, Number(cvState.dt) || 0.01);
+      const maxLp = Math.min(48, 0.94 * nyq);
+      lpInput.max = maxLp.toFixed(3);
+      let fLp = Math.max(0, parseFloat(lpInput.value) || 0);
+      if (fLp > maxLp) {
+        fLp = maxLp;
+        lpInput.value = maxLp.toFixed(2);
+      }
+      if (fHp > 0 && fLp > 0 && fLp <= fHp) {
+        fLp = Math.min(maxLp, Math.max(fHp + 0.01, fHp * 1.25));
+        lpInput.value = fLp.toFixed(2);
+      }
       const rotMode = mountEl.querySelector("#cvRotModeSel").value;
       const angleDeg = parseFloat(mountEl.querySelector("#cvAngInput").value) || 0;
       const viewMode = mountEl.querySelector("#cvViewSel").value;
