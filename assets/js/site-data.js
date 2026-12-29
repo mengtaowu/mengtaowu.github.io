@@ -79,13 +79,13 @@ window.SITE_DATA = {
     },
     "bio": {
       "en": [
-        "Dr. Mengtao Wu is an Associate Research Fellow in the Department of Civil Engineering and MOE Key Laboratory of Deep Earth Science and Engineering at Sichuan University. His research focuses on <strong>ground-motion simulation, seismic site effects, and soil–structure interaction</strong>, with applications to <strong>intelligent disaster prevention and mitigation and the seismic resilience of infrastructure</strong>. He earned his Ph.D. in Disaster Prevention and Mitigation Engineering at Tianjin University in 2022 under the supervision of Prof. Jianwen Liang and Prof. Zhenning Ba. He was a postdoctoral fellow with <a class='editorial-link' href='https://junyang.hku.hk/' target='_blank' rel='noopener'>Prof. Jun Yang</a> at The University of Hong Kong (2022–2023) and returned as a visiting scholar in the summers of 2025 and 2026.",
-        "He has published over 90 peer-reviewed papers (Scopus H-index 21; 3 ESI Highly Cited Papers including 1 ESI Hot Paper) in journals such as <em>Earthq. Eng. Struct. Dyn.</em>, <em>Geophys. J. Int.</em>, <em>Earthq. Spectra</em>, <em>Acta Geotech.</em>, <em>Eng. Geol.</em>, <em>Comput. Geotech.</em>, <em>Tunn. Undergr. Space Technol.</em>, <em>Eng. Struct.</em>, and <em>Ocean Eng.</em>, and co-authored a monograph published by Science Press. His analytical and multiscale numerical wavefield solutions have been adopted over 20 times as verification benchmarks by international research groups. He is Principal Investigator of 13 national, provincial, university, and industry grants—including the National Natural Science Foundation of China General Program and Young Scientists Fund and the National Postdoctoral Program for Researcher Funding—and Task PI or key member of three NSFC Joint Key and Hong Kong RGC GRF projects, supporting seismic design and risk evaluation for high-altitude mountain wind farms, offshore wind turbines, urban underground transit networks, and urban building clusters.",
+        "Dr. Mengtao Wu is an Associate Research Fellow in the Department of Civil Engineering and MOE Key Laboratory of Deep Earth Science and Engineering at Sichuan University. His research focuses on <strong>offshore/onshore ground-motion simulation, seismic site effects, and soil–structure interaction</strong>, with applications to <strong>intelligent disaster prevention and mitigation and the seismic resilience of infrastructure</strong>. He earned his Ph.D. in Disaster Prevention and Mitigation Engineering at Tianjin University in 2022 under the supervision of Prof. Jianwen Liang and Prof. Zhenning Ba. He was a postdoctoral fellow with <a class='editorial-link' href='https://junyang.hku.hk/' target='_blank' rel='noopener'>Prof. Jun Yang</a> at The University of Hong Kong (2022–2023) and returned as a visiting scholar in the summers of 2025 and 2026.",
+        "He has published over 90 peer-reviewed papers (Scopus H-index 21; 3 ESI Highly Cited Papers including 1 ESI Hot Paper) in journals such as <em>Earthq. Eng. Struct. Dyn.</em>, <em>Geophys. J. Int.</em>, <em>Earthq. Spectra</em>, <em>Acta Geotech.</em>, <em>Eng. Geol.</em>, <em>Comput. Geotech.</em>, <em>Tunn. Undergr. Space Technol.</em>, <em>Eng. Struct.</em>, and <em>Ocean Eng.</em>, and co-authored a monograph published by Science Press. His analytical and multiscale numerical wavefield solutions have been adopted over 20 times as verification benchmarks by international research groups. He is Principal Investigator of 13 national, provincial, university, and industry grants—including the National Natural Science Foundation of China General Program and Young Scientists Fund and the National Postdoctoral Program for Researcher Funding—and Task PI or key member of three NSFC Joint Key and Hong Kong RGC GRF projects, supporting seismic design and risk evaluation for offshore wind turbines, high-altitude mountain wind farms, urban underground transit networks, and urban building clusters.",
         "Dr. Wu is a member of three committees of the Seismological Society of China (on earthquake early warning and rapid intensity reporting, engineering investigation, and earthquake disaster mitigation for infrastructure) and of the Future Cities and Urban Safety Committee of the China Association for Engineering Construction Standardization. He is a Guest Editor for <em>Sustainability</em> and sits on seven youth editorial boards, including those of <em>Struct. Des. Tall Spec. Build.</em> and <em>J. Eng. Risk</em>. He evaluates grant proposals for the National Natural Science Foundation of China and the Sichuan Provincial Natural Science Foundation, and has reviewed manuscripts for over 50 international SCI journals, domestic EI and core journals, and AI conferences such as <em>CVPR</em>, <em>AAAI</em>, <em>IJCAI</em>, and <em>ACM MM</em>."
       ],
       "zh": [
-        "吴孟桃，工学博士，现任四川大学土木工程系及深地科学与工程教育部重点实验室副研究员。主要从事<strong>面向智能防灾减灾和基础设施抗震的地震动模拟、场地地震效应与土–结构相互作用研究</strong>。2022年获天津大学防灾减灾工程及防护工程专业工学博士学位（导师：梁建文教授、巴振宁教授）。2022–2023年在香港大学土木工程系从事博士后研究，并于2025年、2026年暑期再赴港大访问，与<a class='editorial-link' href='https://junyang.hku.hk/' target='_blank' rel='noopener'>杨峻教授（Jun Yang）</a>合作开展研究。",
-        "在<em>Earthq. Eng. Struct. Dyn.</em>、<em>Geophys. J. Int.</em>、<em>Earthq. Spectra</em>、<em>Acta Geotech.</em>、<em>Eng. Geol.</em>、<em>Comput. Geotech.</em>、<em>Tunn. Undergr. Space Technol.</em>、<em>Eng. Struct.</em>、<em>Ocean Eng.</em>等期刊发表学术论文90余篇（Scopus H指数21；入选科睿唯安ESI高被引论文3篇，含ESI热点论文1篇），合著科学出版社专著1部。所发展的解析与多尺度数值波场解答被国内外研究团队作为验证基准采用20余次。主持国家自然科学基金面上项目、青年项目、国家资助博士后研究人员计划等纵横向项目13项，作为任务负责人或主研参与国家自然科学基金联合基金重点项目与香港研究资助局优配研究金项目3项，成果应用于川西高海拔山区风电场、海上风电、城市地下轨道交通及城市建筑群的抗震设计与风险评估。",
+        "吴孟桃，工学博士，现任四川大学土木工程系及深地科学与工程教育部重点实验室副研究员。主要从事<strong>面向智能防灾减灾和基础设施抗震的海/陆域地震动模拟、场地地震效应与土–结构相互作用研究</strong>。2022年获天津大学防灾减灾工程及防护工程专业工学博士学位（导师：梁建文教授、巴振宁教授）。2022–2023年在香港大学土木工程系从事博士后研究，并于2025年、2026年暑期再赴港大访问，与<a class='editorial-link' href='https://junyang.hku.hk/' target='_blank' rel='noopener'>杨峻教授（Jun Yang）</a>合作开展研究。",
+        "在<em>Earthq. Eng. Struct. Dyn.</em>、<em>Geophys. J. Int.</em>、<em>Earthq. Spectra</em>、<em>Acta Geotech.</em>、<em>Eng. Geol.</em>、<em>Comput. Geotech.</em>、<em>Tunn. Undergr. Space Technol.</em>、<em>Eng. Struct.</em>、<em>Ocean Eng.</em>等期刊发表学术论文90余篇（Scopus H指数21；入选科睿唯安ESI高被引论文3篇，含ESI热点论文1篇），合著科学出版社专著1部。所发展的解析与多尺度数值波场解答被国内外研究团队作为验证基准采用20余次。主持国家自然科学基金面上项目、青年项目、国家资助博士后研究人员计划等纵横向项目13项，作为任务负责人或主研参与国家自然科学基金联合基金重点项目与香港研究资助局优配研究金项目3项，成果应用于海上风电、川西高海拔山区风电场、城市地下轨道交通及城市建筑群的抗震设计与风险评估。",
         "现为中国地震学会地震预警与烈度速报、工程勘察、基础设施工程防震减灾三个专委会及中国工程建设标准化协会未来城市与城市安全专委会委员，<em>Sustainability</em>客座编辑，<em>Struct. Des. Tall Spec. Build.</em>、<em>J. Eng. Risk</em>、《工程科学与技术》《地震工程学报》等7种期刊青年编委，以及国家及四川省自然科学基金项目评审专家。长期为50余种国际SCI期刊、国内EI与核心期刊及<em>CVPR</em>、<em>AAAI</em>、<em>IJCAI</em>、<em>ACM MM</em>等人工智能国际会议审稿。"
       ]
     },
@@ -408,8 +408,8 @@ window.SITE_DATA = {
         "zh": "研究方向"
       },
       "lead": {
-        "en": "Research centers on ground-motion simulation, seismic site effects, and soil–structure interaction (SSI) toward intelligent disaster prevention and mitigation and infrastructure seismic resilience, integrating multiscale wavefield modeling with data-driven assessment from fault rupture to structural response.",
-        "zh": "主要从事面向智能防灾减灾和基础设施抗震的地震动模拟、场地地震效应与土–结构相互作用研究，围绕震源破裂、复杂场地波动传播与工程结构地震响应开展多尺度模拟与智能评估。"
+        "en": "Research centers on offshore/onshore ground-motion simulation, seismic site effects, and soil–structure interaction (SSI) toward intelligent disaster prevention and mitigation and infrastructure seismic resilience, integrating multiscale wavefield modeling with data-driven assessment from fault rupture to structural response.",
+        "zh": "主要从事面向智能防灾减灾和基础设施抗震的海/陆域地震动模拟、场地地震效应与土–结构相互作用研究，围绕震源破裂、复杂场地波动传播与工程结构地震响应开展多尺度模拟与智能评估。"
       }
     },
     "themes": [
@@ -463,8 +463,8 @@ window.SITE_DATA = {
           "zh": "跨尺度波动理论与地震动场"
         },
         "shortDesc": {
-          "en": "Broadband wave simulation from fault rupture through layered crust to complex sites, fused with sparse station data.",
-          "zh": "模拟地震波自断层破裂经层状地壳至复杂场地的宽频传播过程，融合稀疏台站强震动观测数据，快速生成区域地震动场。"
+          "en": "Broadband wave simulation from fault rupture through layered crust to complex offshore/onshore sites, fused with sparse station data.",
+          "zh": "模拟地震波自断层破裂经层状地壳至海/陆域复杂场地的宽频传播过程，融合稀疏台站强震动观测数据，快速生成区域地震动场。"
         },
         "lead": {
           "en": "Rupture directivity and crustal structure jointly govern the spatial variability of near-fault ground motion. Regional wavefields in layered crust are computed with the frequency–wavenumber method (FK) and transferred through the domain reduction method (DRM) into local models, where the spectral element method (SEM) resolves wave propagation across complex sites and the finite element method (FEM) captures structural response. Fusing these broadband simulations with sparse strong-motion records further enables rapid post-earthquake generation of regional ground-motion fields.",
@@ -3529,8 +3529,8 @@ window.SITE_DATA = {
         "zh": "加入我们"
       },
       "lead": {
-        "en": "Motivated graduate and undergraduate students interested in ground-motion simulation, seismic site effects, soil–structure interaction, and physics-guided AI for disaster mitigation are warmly welcome to get in touch.",
-        "zh": "诚挚欢迎对地震动模拟、场地地震效应、土–结构相互作用及智能防震减灾交叉研究感兴趣的研究生与本科生联系。"
+        "en": "Motivated graduate and undergraduate students interested in offshore/onshore ground-motion simulation, seismic site effects, soil–structure interaction, and physics-guided AI for disaster mitigation are warmly welcome to get in touch.",
+        "zh": "诚挚欢迎对海/陆域地震动模拟、场地地震效应、土–结构相互作用及智能防震减灾交叉研究感兴趣的研究生与本科生联系。"
       }
     },
     "callout": {
@@ -3555,11 +3555,11 @@ window.SITE_DATA = {
         },
         "bullets": {
           "en": [
-            "<strong>Research topics:</strong> Broadband 3D ground-motion simulation, basin/canyon &amp; offshore site effects, periodic metamaterial isolation, and seismic resilience of wind farms, underground rail transit, and urban building clusters.",
+            "<strong>Research topics:</strong> Offshore/onshore 3D broadband ground-motion simulation, seabed &amp; basin/canyon site effects, periodic metamaterial isolation, and seismic resilience of offshore/mountain wind farms, underground rail transit, and urban building clusters.",
             "<strong>Research support:</strong> Direct participation in NSFC General/Key and Hong Kong RGC collaborative projects with abundant CPU–GPU cluster computing resources, hands-on guidance in numerical modeling and academic writing, and active support for doctoral applications at leading universities."
           ],
           "zh": [
-            "<strong>研究课题：</strong>三维宽频地震动模拟、盆地/高山峡谷与海域场地效应、周期超材料减隔震，以及山区/海上风电、城市地下轨道交通和建筑群基础设施抗震韧性。",
+            "<strong>研究课题：</strong>海/陆域三维宽频地震动模拟、海域及盆地/高山峡谷场地效应、周期超材料减隔震，以及海上/山区风电、城市地下轨道交通和建筑群基础设施抗震韧性。",
             "<strong>培养支持：</strong>深度参与国家自然科学基金面上项目、联合基金重点项目及香港研究资助局合作研究项目，提供充足CPU–GPU异构算力与代码框架，细致指导数值建模与学术论文写作，积极推荐赴国内外高校攻读博士学位。"
           ]
         }

@@ -3875,6 +3875,21 @@
     return true;
   }
 
+  function isOwnerProxyGeo(code, city) {
+    return String(code || "").trim().toUpperCase() === "SG" && /queenstown/i.test(String(city || ""));
+  }
+
+  function activateOwnerProxyExclude() {
+    visitorState.ownerExcluded = true;
+    visitorState.sessionGeo = null;
+    try {
+      localStorage.setItem(OWNER_STORE_KEY, "1");
+    } catch (e) {}
+    try {
+      sessionStorage.removeItem("visitor_geo_v1");
+    } catch (e) {}
+  }
+
   function syncCloudVisitorStats() {
     if (visitorState.cloudRequested || !window.fetch || window.location.protocol === "file:") return;
     visitorState.cloudRequested = true;
@@ -3897,32 +3912,52 @@
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!d) return;
-        if (Number(d.pv) > 0) visitorState.pv = Math.max(visitorState.pv || 0, Number(d.pv));
-        if (Number(d.uv) > 0) visitorState.uv = Math.max(visitorState.uv || 0, Number(d.uv));
+        let proxySelfHits = 0;
+        let proxySelfUv = 0;
+        if (Array.isArray(d.markers)) {
+          const cleanMarkers = [];
+          d.markers.forEach((m) => {
+            if (m && isOwnerProxyGeo(m.code, m.city || m.key)) {
+              proxySelfHits += Math.max(0, Number(m.hits) || 0);
+              proxySelfUv += 1;
+            } else if (m) {
+              cleanMarkers.push(m);
+            }
+          });
+          visitorState.cloudMarkers = cleanMarkers;
+        }
+        const cleanPv = Math.max(0, (Number(d.pv) || 0) - proxySelfHits);
+        const cleanUv = Math.max(0, (Number(d.uv) || 0) - proxySelfUv);
+        if (cleanPv > 0) visitorState.pv = Math.max(visitorState.pv || 0, cleanPv);
+        if (cleanUv > 0) visitorState.uv = Math.max(visitorState.uv || 0, cleanUv);
         if (d.countries && typeof d.countries === "object") {
           Object.keys(d.countries).forEach((cc) => {
             const code = String(cc || "").trim().toUpperCase();
-            const n = Number(d.countries[cc]) || 0;
+            let n = Number(d.countries[cc]) || 0;
+            if (code === "SG" && proxySelfHits > 0) {
+              n = Math.max(0, n - proxySelfHits);
+            }
             if (/^[A-Z]{2}$/.test(code) && n > 0) {
               visitorState.cloudCountries.set(code, Math.max(visitorState.cloudCountries.get(code) || 0, n));
             }
           });
         }
-        if (Array.isArray(d.markers)) {
-          visitorState.cloudMarkers = d.markers;
-        }
-        if (d.geo && d.geo.code && !visitorState.sessionGeo) {
+        if (d.geo && d.geo.code) {
           const g = d.geo;
-          visitorState.sessionGeo = {
-            code: String(g.code).toUpperCase(),
-            country: resolveCountryName(g.code, "", false) || g.code,
-            city: g.city || g.region || "",
-            lat: Number.isFinite(Number(g.lat)) ? Number(g.lat) : null,
-            lon: Number.isFinite(Number(g.lon)) ? Number(g.lon) : null
-          };
-          try {
-            sessionStorage.setItem("visitor_geo_v1", JSON.stringify(visitorState.sessionGeo));
-          } catch (e) {}
+          if (isOwnerProxyGeo(g.code, g.city || g.region)) {
+            activateOwnerProxyExclude();
+          } else if (!visitorState.sessionGeo) {
+            visitorState.sessionGeo = {
+              code: String(g.code).toUpperCase(),
+              country: resolveCountryName(g.code, "", false) || g.code,
+              city: g.city || g.region || "",
+              lat: Number.isFinite(Number(g.lat)) ? Number(g.lat) : null,
+              lon: Number.isFinite(Number(g.lon)) ? Number(g.lon) : null
+            };
+            try {
+              sessionStorage.setItem("visitor_geo_v1", JSON.stringify(visitorState.sessionGeo));
+            } catch (e) {}
+          }
         }
         updateVisitorStatsDom();
         syncLiveMapMarkers();
@@ -3938,12 +3973,25 @@
     if (!visitorState.sessionGeo) {
       try {
         const cached = sessionStorage.getItem("visitor_geo_v1");
-        if (cached) visitorState.sessionGeo = JSON.parse(cached);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed && isOwnerProxyGeo(parsed.code, parsed.city)) {
+            activateOwnerProxyExclude();
+          } else {
+            visitorState.sessionGeo = parsed;
+          }
+        }
       } catch (e) {}
     }
-    if (!visitorState.sessionGeo && window.fetch) {
+    if (!visitorState.sessionGeo && !visitorState.ownerExcluded && window.fetch) {
       const applyGeo = (code, country, city, lat, lon) => {
         if (!code) return false;
+        if (isOwnerProxyGeo(code, city)) {
+          activateOwnerProxyExclude();
+          updateVisitorStatsDom();
+          syncLiveMapMarkers();
+          return true;
+        }
         visitorState.sessionGeo = {
           code: String(code).toUpperCase(),
           country: country || code,
