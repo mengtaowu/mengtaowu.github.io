@@ -1214,7 +1214,7 @@
     const showLangBtn = CFG.enableChineseSwitch || hasValidUrlLang;
 
     const navItems = [
-      { key: "about", href: "home.html", label: navLabels.about },
+      { key: "about", href: "index.html", label: navLabels.about },
       { key: "research", href: "research.html", label: navLabels.research },
       { key: "publications", href: "publications.html", label: navLabels.publications },
       { key: "opportunities", href: "opportunities.html", label: navLabels.opportunities },
@@ -1231,7 +1231,7 @@
     const headerEl = document.getElementById("siteHeader");
     headerEl.innerHTML = `
       <div class="container header-inner">
-        <a class="brand" href="${escapeAttr(withLangParam("home.html"))}">${brandHtml}</a>
+        <a class="brand" href="${escapeAttr(withLangParam("index.html"))}">${brandHtml}</a>
         <div class="nav-cluster">
           <nav class="site-nav" id="siteNav" aria-label="Primary Navigation">
             ${navItems
