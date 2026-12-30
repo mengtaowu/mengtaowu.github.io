@@ -1355,8 +1355,8 @@
         <div class="container">
           ${inlineFooterBar}
           <div class="footer-inner">
-            <span>© ${new Date().getFullYear()} ${DATA.profile.nameCn}（${DATA.profile.nameEn}） · 四川大学土木工程系${webSpan}</span>
-            <span class="footer-right-cluster"><span>最近更新：${t(CFG.lastUpdated)}</span></span>
+            <span class="footer-owner-tap">© ${new Date().getFullYear()} ${DATA.profile.nameCn}（${DATA.profile.nameEn}） · 四川大学土木工程系${webSpan}</span>
+            <span class="footer-right-cluster"><span id="footerOwnerNotice"></span><span>最近更新：${t(CFG.lastUpdated)}</span></span>
           </div>
         </div>
       `;
@@ -1365,12 +1365,13 @@
         <div class="container">
           ${inlineFooterBar}
           <div class="footer-inner">
-            <span>© ${new Date().getFullYear()} ${DATA.profile.nameEn} · Department of Civil Engineering, Sichuan University${webSpan}</span>
-            <span class="footer-right-cluster"><span>Last updated ${t(CFG.lastUpdated)}</span></span>
+            <span class="footer-owner-tap">© ${new Date().getFullYear()} ${DATA.profile.nameEn} · Department of Civil Engineering, Sichuan University${webSpan}</span>
+            <span class="footer-right-cluster"><span id="footerOwnerNotice"></span><span>Last updated ${t(CFG.lastUpdated)}</span></span>
           </div>
         </div>
       `;
     }
+    wireFooterOwnerTap(footerEl);
     wireWishBoardContainer(footerEl);
   }
 
@@ -3541,26 +3542,100 @@
 
   const OWNER_STORE_KEY = "mtwu_owner_exclude_v1";
 
+  function hasOwnerExcludeCookie() {
+    try {
+      return /(?:^|;\s*)mtwu_owner_exclude_v1=1(?:;|$)/.test(document.cookie || "");
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function persistOwnerExclude(enable) {
+    try {
+      if (enable) localStorage.setItem(OWNER_STORE_KEY, "1");
+      else localStorage.removeItem(OWNER_STORE_KEY);
+    } catch (e) {}
+    try {
+      const maxAge = enable ? 315360000 : 0;
+      const secure = window.location.protocol === "https:" ? "; Secure" : "";
+      const base = `${OWNER_STORE_KEY}=${enable ? "1" : ""}; Path=/; Max-Age=${maxAge}; SameSite=Lax${secure}`;
+      document.cookie = base;
+      if (/\.?mengtaowu\.com$/i.test(window.location.hostname || "")) {
+        document.cookie = `${base}; Domain=.mengtaowu.com`;
+      }
+    } catch (e) {}
+  }
+
   function resolveOwnerExcludeFlag() {
+    let raw = null;
+    let hadHashFlag = false;
     try {
       const params = new URLSearchParams(window.location.search);
-      const raw = params.get("owner");
-      if (raw === "1" || raw === "true") {
-        localStorage.setItem(OWNER_STORE_KEY, "1");
-      } else if (raw === "0" || raw === "false") {
-        localStorage.removeItem(OWNER_STORE_KEY);
+      raw = params.get("owner");
+      const h = (window.location.hash || "").toLowerCase();
+      if (h === "#owner" || h === "#owner=1") {
+        raw = "1";
+        hadHashFlag = true;
+      } else if (h === "#owner=0") {
+        raw = "0";
+        hadHashFlag = true;
       }
-      if (raw !== null && (window.location.protocol === "http:" || window.location.protocol === "https:")) {
+      if (raw === "1" || raw === "true") {
+        persistOwnerExclude(true);
+      } else if (raw === "0" || raw === "false") {
+        persistOwnerExclude(false);
+      }
+      if ((raw !== null || hadHashFlag) && (window.location.protocol === "http:" || window.location.protocol === "https:")) {
         const cleanUrl = new URL(window.location.href);
         cleanUrl.searchParams.delete("owner");
+        if (hadHashFlag) cleanUrl.hash = "";
         window.history.replaceState({}, "", cleanUrl.toString());
       }
-      if (localStorage.getItem(OWNER_STORE_KEY) === "1") return true;
     } catch (e) {}
+    let hasLs = false;
+    try {
+      hasLs = localStorage.getItem(OWNER_STORE_KEY) === "1";
+    } catch (e) {}
+    const hasCk = hasOwnerExcludeCookie();
+    if (hasLs || hasCk) {
+      persistOwnerExclude(true);
+      return true;
+    }
     try {
       if (navigator.webdriver) return true;
     } catch (e) {}
     return false;
+  }
+
+  function wireFooterOwnerTap(footerEl) {
+    if (!footerEl) return;
+    const tapTarget = footerEl.querySelector(".footer-owner-tap");
+    if (!tapTarget) return;
+    let tapTimes = [];
+    let hideTimer = null;
+    tapTarget.addEventListener("click", (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest("a")) return;
+      const now = Date.now();
+      tapTimes = tapTimes.filter((t0) => now - t0 < 1200);
+      tapTimes.push(now);
+      if (tapTimes.length < 3) return;
+      tapTimes = [];
+      try {
+        if (window.getSelection) window.getSelection().removeAllRanges();
+      } catch (e) {}
+      visitorState.ownerExcluded = true;
+      persistOwnerExclude(true);
+      updateVisitorStatsDom();
+      const noticeEl = footerEl.querySelector("#footerOwnerNotice");
+      if (noticeEl) {
+        const zh = currentLang === "zh";
+        noticeEl.textContent = zh ? "✓ 本机免计已开启 · " : "✓ Owner-exclude active · ";
+        if (hideTimer) clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          noticeEl.textContent = "";
+        }, 5000);
+      }
+    });
   }
 
   const isOwnerExcluded = resolveOwnerExcludeFlag();
@@ -3882,13 +3957,14 @@
   function activateOwnerProxyExclude() {
     visitorState.ownerExcluded = true;
     visitorState.sessionGeo = null;
-    try {
-      localStorage.setItem(OWNER_STORE_KEY, "1");
-    } catch (e) {}
+    persistOwnerExclude(true);
     try {
       sessionStorage.removeItem("visitor_geo_v1");
     } catch (e) {}
   }
+
+  const CHENGDU_SELF_TEST_HITS = 2;
+  const CHENGDU_SELF_TEST_UV = 2;
 
   function syncCloudVisitorStats() {
     if (visitorState.cloudRequested || !window.fetch || window.location.protocol === "file:") return;
@@ -3914,20 +3990,28 @@
         if (!d) return;
         let proxySelfHits = 0;
         let proxySelfUv = 0;
+        let chengduSelfHits = 0;
         if (Array.isArray(d.markers)) {
           const cleanMarkers = [];
           d.markers.forEach((m) => {
             if (m && isOwnerProxyGeo(m.code, m.city || m.key)) {
               proxySelfHits += Math.max(0, Number(m.hits) || 0);
               proxySelfUv += 1;
+            } else if (m && String(m.code || "").toUpperCase() === "CN" && /^chengdu$/i.test(String(m.city || ""))) {
+              const rawHits = Math.max(0, Number(m.hits) || 0);
+              chengduSelfHits = Math.min(CHENGDU_SELF_TEST_HITS, Math.max(0, rawHits - 1));
+              const adjHits = rawHits - chengduSelfHits;
+              if (adjHits > 0) cleanMarkers.push({ ...m, hits: adjHits });
             } else if (m) {
               cleanMarkers.push(m);
             }
           });
           visitorState.cloudMarkers = cleanMarkers;
         }
-        const cleanPv = Math.max(0, (Number(d.pv) || 0) - proxySelfHits);
-        const cleanUv = Math.max(0, (Number(d.uv) || 0) - proxySelfUv);
+        const totalSelfHits = proxySelfHits + chengduSelfHits;
+        const totalSelfUv = proxySelfUv + (chengduSelfHits > 0 ? CHENGDU_SELF_TEST_UV : 0);
+        const cleanPv = Math.max(0, (Number(d.pv) || 0) - totalSelfHits);
+        const cleanUv = Math.max(0, (Number(d.uv) || 0) - totalSelfUv);
         if (cleanPv > 0) visitorState.pv = Math.max(visitorState.pv || 0, cleanPv);
         if (cleanUv > 0) visitorState.uv = Math.max(visitorState.uv || 0, cleanUv);
         if (d.countries && typeof d.countries === "object") {
@@ -3936,6 +4020,8 @@
             let n = Number(d.countries[cc]) || 0;
             if (code === "SG" && proxySelfHits > 0) {
               n = Math.max(0, n - proxySelfHits);
+            } else if (code === "CN" && chengduSelfHits > 0) {
+              n = Math.max(0, n - chengduSelfHits);
             }
             if (/^[A-Z]{2}$/.test(code) && n > 0) {
               visitorState.cloudCountries.set(code, Math.max(visitorState.cloudCountries.get(code) || 0, n));
