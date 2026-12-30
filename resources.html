@@ -29,10 +29,28 @@
     var _hmt = _hmt || [];
     (function() {
       try {
+        var K = "mtwu_owner_exclude_v1";
         var q = new URLSearchParams(window.location.search).get("owner");
-        if (q === "1" || q === "true") localStorage.setItem("mtwu_owner_exclude_v1", "1");
-        else if (q === "0" || q === "false") localStorage.removeItem("mtwu_owner_exclude_v1");
-        if (localStorage.getItem("mtwu_owner_exclude_v1") === "1" || navigator.webdriver) return;
+        var h = (window.location.hash || "").toLowerCase();
+        if (h === "#owner" || h === "#owner=1") q = "1";
+        else if (h === "#owner=0") q = "0";
+        var hasCk = /(?:^|;\s*)mtwu_owner_exclude_v1=1(?:;|$)/.test(document.cookie || "");
+        var setAll = function(on) {
+          try { if (on) localStorage.setItem(K, "1"); else localStorage.removeItem(K); } catch (e) {}
+          var ma = on ? 315360000 : 0;
+          var sec = window.location.protocol === "https:" ? "; Secure" : "";
+          var base = K + "=" + (on ? "1" : "") + "; Path=/; Max-Age=" + ma + "; SameSite=Lax" + sec;
+          document.cookie = base;
+          if (/\.?mengtaowu\.com$/i.test(window.location.hostname || "")) {
+            document.cookie = base + "; Domain=.mengtaowu.com";
+          }
+        };
+        if (q === "1" || q === "true") { setAll(true); hasCk = true; }
+        else if (q === "0" || q === "false") { setAll(false); hasCk = false; }
+        var hasLs = false;
+        try { hasLs = localStorage.getItem(K) === "1"; } catch (e) {}
+        if (hasCk || hasLs) { setAll(true); return; }
+        if (navigator.webdriver) return;
       } catch (e) {}
       var hm = document.createElement("script");
       hm.src = "https://hm.baidu.com/hm.js?468039774c09271bec521f76042e8c65";
@@ -64,7 +82,7 @@
 
   <script src="assets/js/site-data.js?v=20261229f"></script>
   <script src="assets/js/seismic-tools.js?v=20261228d"></script>
-  <script src="assets/js/app.js?v=20261229f"></script>
+  <script src="assets/js/app.js?v=20261231a"></script>
   <script src="assets/js/tool-walkthroughs.js?v=20261229e"></script>
 </body>
 </html>
