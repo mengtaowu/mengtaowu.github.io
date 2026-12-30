@@ -1355,8 +1355,8 @@
         <div class="container">
           ${inlineFooterBar}
           <div class="footer-inner">
-            <span class="footer-owner-tap">© ${new Date().getFullYear()} ${DATA.profile.nameCn}（${DATA.profile.nameEn}） · 四川大学土木工程系${webSpan}</span>
-            <span class="footer-right-cluster"><span id="footerOwnerNotice"></span><span>最近更新：${t(CFG.lastUpdated)}</span></span>
+            <span class="footer-owner-tap" style="touch-action:manipulation;-webkit-tap-highlight-color:transparent;">© ${new Date().getFullYear()} ${DATA.profile.nameCn}（${DATA.profile.nameEn}） · 四川大学土木工程系${webSpan}<strong id="footerOwnerNotice" style="margin-left:0.5rem;font-weight:600;"></strong></span>
+            <span class="footer-right-cluster"><span>最近更新：${t(CFG.lastUpdated)}</span></span>
           </div>
         </div>
       `;
@@ -1365,8 +1365,8 @@
         <div class="container">
           ${inlineFooterBar}
           <div class="footer-inner">
-            <span class="footer-owner-tap">© ${new Date().getFullYear()} ${DATA.profile.nameEn} · Department of Civil Engineering, Sichuan University${webSpan}</span>
-            <span class="footer-right-cluster"><span id="footerOwnerNotice"></span><span>Last updated ${t(CFG.lastUpdated)}</span></span>
+            <span class="footer-owner-tap" style="touch-action:manipulation;-webkit-tap-highlight-color:transparent;">© ${new Date().getFullYear()} ${DATA.profile.nameEn} · Department of Civil Engineering, Sichuan University${webSpan}<strong id="footerOwnerNotice" style="margin-left:0.5rem;font-weight:600;"></strong></span>
+            <span class="footer-right-cluster"><span>Last updated ${t(CFG.lastUpdated)}</span></span>
           </div>
         </div>
       `;
@@ -3613,13 +3613,18 @@
     if (!tapTarget) return;
     let tapTimes = [];
     let hideTimer = null;
-    tapTarget.addEventListener("click", (ev) => {
+    let lastTouchTs = 0;
+
+    const handleTap = (ev) => {
       if (ev.target && ev.target.closest && ev.target.closest("a")) return;
       const now = Date.now();
-      tapTimes = tapTimes.filter((t0) => now - t0 < 1200);
+      tapTimes = tapTimes.filter((t0) => now - t0 < 1800);
       tapTimes.push(now);
       if (tapTimes.length < 3) return;
       tapTimes = [];
+      try {
+        if (ev.cancelable) ev.preventDefault();
+      } catch (e) {}
       try {
         if (window.getSelection) window.getSelection().removeAllRanges();
       } catch (e) {}
@@ -3629,12 +3634,46 @@
       const noticeEl = footerEl.querySelector("#footerOwnerNotice");
       if (noticeEl) {
         const zh = currentLang === "zh";
-        noticeEl.textContent = zh ? "✓ 本机免计已开启 · " : "✓ Owner-exclude active · ";
+        noticeEl.textContent = zh ? "（✓ 本机免计已开启）" : "(✓ Owner-exclude active)";
         if (hideTimer) clearTimeout(hideTimer);
         hideTimer = setTimeout(() => {
           noticeEl.textContent = "";
-        }, 5000);
+        }, 6000);
       }
+    };
+
+    let touchX0 = 0;
+    let touchY0 = 0;
+    let touchT0 = 0;
+
+    tapTarget.addEventListener(
+      "touchstart",
+      (ev) => {
+        if (ev.touches && ev.touches.length === 1) {
+          touchX0 = ev.touches[0].clientX;
+          touchY0 = ev.touches[0].clientY;
+          touchT0 = Date.now();
+        }
+      },
+      { passive: true }
+    );
+
+    tapTarget.addEventListener(
+      "touchend",
+      (ev) => {
+        if (!ev.changedTouches || ev.changedTouches.length !== 1) return;
+        const dx = ev.changedTouches[0].clientX - touchX0;
+        const dy = ev.changedTouches[0].clientY - touchY0;
+        if (Math.hypot(dx, dy) > 20 || Date.now() - touchT0 > 450) return;
+        lastTouchTs = Date.now();
+        handleTap(ev);
+      },
+      { passive: false }
+    );
+
+    tapTarget.addEventListener("click", (ev) => {
+      if (Date.now() - lastTouchTs < 650) return;
+      handleTap(ev);
     });
   }
 
@@ -3963,8 +4002,8 @@
     } catch (e) {}
   }
 
-  const CHENGDU_SELF_TEST_HITS = 2;
-  const CHENGDU_SELF_TEST_UV = 2;
+  const CHENGDU_SELF_TEST_HITS = 5;
+  const CHENGDU_SELF_TEST_UV = 3;
 
   function syncCloudVisitorStats() {
     if (visitorState.cloudRequested || !window.fetch || window.location.protocol === "file:") return;
